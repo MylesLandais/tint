@@ -1,5 +1,6 @@
 export { default as Slider } from './Slider.svelte'
 export { default as MediaPlaceholder } from './MediaPlaceholder.svelte'
+export { default as MediaThumb } from './MediaThumb.svelte'
 export { default as Waveform } from './Waveform.svelte'
 export { default as MediaScrubber } from './MediaScrubber.svelte'
 export { default as VolumeControl } from './VolumeControl.svelte'

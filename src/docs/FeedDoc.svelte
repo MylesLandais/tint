@@ -32,6 +32,8 @@
     { prop: 'SelectionToolbar onAction', type: '(actionId: string) => void', description: 'Emits the activated action ID for the host to handle.' },
     { prop: 'ViewModeToggle options', type: 'readonly FeedLayoutVariant[]', description: 'Restricts the layout choices displayed by the toggle.' },
     { prop: 'ViewModeToggle disabled', type: 'boolean', description: 'Disables layout choice buttons.' },
+    { prop: 'ViewModeToggle modes', type: 'readonly { value, label }[]', description: 'Any set of labelled modes instead of feed layouts; value and onChange take the mode type.' },
+    { prop: 'ViewModeToggle label', type: 'string', description: 'Accessible name of the group; defaults to Feed layout.' },
     { prop: 'SourceHealthBadge health', type: 'SourceHealth', description: 'Text and tone for healthy, unreachable, inactive, or dormant sources.' },
     { prop: 'SplitPane start / middle / end', type: 'Snippet / Snippet / Snippet?', description: 'Required first and middle panes, with an optional third pane.' },
     { prop: 'SplitPane startWidth / middleWidth / endWidth', type: 'string', description: 'Host-provided CSS grid sizes; defaults are 14rem, 1fr, and 22rem.' },

@@ -42,6 +42,7 @@
     "./settings-popout": "./src/svelte/components/media/index.ts",
     "./chat": "./src/svelte/components/chat/index.ts",
     "./table": "./src/svelte/components/table/index.ts",
+    "./collection": "./src/svelte/components/collection/index.ts",
     "./collab": "./src/core/collab/index.ts",
     "./graph": "./src/svelte/components/graph/index.ts",
     "./graph/styles.css": "./src/components/graph/graph.css",

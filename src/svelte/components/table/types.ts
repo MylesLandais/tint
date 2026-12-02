@@ -65,6 +65,8 @@ export type DataTableProps<TRow> = LegacyWorkspaceTableProps & {
   editing?: TableEditConfig<TRow>
   activeRowId?: TableRowId | null
   onActiveRowChange?: (rowId: TableRowId) => void
+  /** Clicking a row (outside its controls) makes it active. Arrow, Home and End keys always move the active row when onActiveRowChange is set. */
+  activateOnRowClick?: boolean
   /** Fixed-height virtual rows use TanStack Virtual; expanded rows render normally. */
   virtual?: boolean
   virtualHeight?: number

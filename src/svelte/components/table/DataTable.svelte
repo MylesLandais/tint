@@ -24,7 +24,7 @@
     selectionModel, onSelectionModelChange, selectionQueryKey, selectionLabel,
     expanded, onExpandedChange, renderExpanded, hiddenColumns = [],
     resizing, columnWidths, rowHeights, onColumnWidthsChange, onRowHeightsChange,
-    onResize, editing, activeRowId, onActiveRowChange, virtual = false,
+    onResize, editing, activeRowId, onActiveRowChange, activateOnRowClick = false, virtual = false,
     virtualHeight = 480, workspaceResponsive, class: className, ...legacyProps
   }: DataTableProps<TRow> = $props()
 
@@ -237,6 +237,44 @@
     return Boolean(editing?.adapter.update &&
       (typeof column.editable === 'function' ? column.editable(row) : column.editable))
   }
+
+  // Roving row focus: with onActiveRowChange, rows are one tab stop and the
+  // arrow, Home and End keys move the active row.
+  function focusRow(id: TableRowId) {
+    void tick().then(() => viewport?.querySelector<HTMLElement>(`tr[data-row-id="${CSS.escape(String(id))}"]`)?.focus())
+  }
+  function rowKeydown(event: KeyboardEvent) {
+    if (!onActiveRowChange || rows.length === 0) return
+    const target = event.target as HTMLElement | null
+    if (!target || target.closest('input, textarea, select, [data-edit-input]')) return
+    const ids = rows.map(idOf)
+    const current = activeRowId == null ? -1 : ids.indexOf(activeRowId)
+    let next: number
+    switch (event.key) {
+      case 'ArrowDown': next = Math.min(ids.length - 1, current + 1); break
+      case 'ArrowUp': next = Math.max(0, current - 1); break
+      case 'Home': next = 0; break
+      case 'End': next = ids.length - 1; break
+      case 'Enter':
+        if (target.matches('tr[data-row-id]')) { event.preventDefault(); onActiveRowChange(target.dataset.rowId as TableRowId) }
+        return
+      default: return
+    }
+    event.preventDefault()
+    if (next !== current) onActiveRowChange(ids[next])
+    focusRow(ids[next])
+  }
+  function rowClick(event: MouseEvent, id: TableRowId) {
+    if (!activateOnRowClick || !onActiveRowChange) return
+    const target = event.target as HTMLElement | null
+    if (target?.closest('button, a, input, label, textarea, select')) return
+    onActiveRowChange(id)
+  }
+  const rowTabIndex = (id: TableRowId, index: number) => {
+    if (!onActiveRowChange) return undefined
+    const anchorId = activeRowId != null && rows.some((row) => idOf(row) === activeRowId) ? activeRowId : rows.length ? idOf(rows[0]) : null
+    return id === anchorId || (anchorId == null && index === 0) ? 0 : -1
+  }
 </script>
 
 <div bind:this={viewport} data-table="" data-density={density} data-scrolled={scrolledRight || undefined} data-virtual={virtualActive || undefined} data-workspace-responsive={responsive || undefined} {...legacyResponsiveAttributes(responsive)} class={className} class:virtual={virtualActive} style:max-height={virtualActive ? `${virtualHeight}px` : undefined} onscroll={() => scrolledRight = (viewport?.scrollLeft ?? 0) > 0}>
@@ -281,14 +319,16 @@
         </th>
       {/each}
     </tr></thead>
-    <tbody>
+    <!-- Rows are focusable (roving tabindex); the body delegates their arrow-key navigation. -->
+    <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+    <tbody onkeydown={rowKeydown}>
       {#if virtualActive && topPad > 0}<tr aria-hidden="true" class="spacer"><td colspan={columnSpan} style:height={`${topPad}px`}></td></tr>{/if}
       {#each renderIndexes as index (idOf(rows[index]))}
         {@const row = rows[index]}
         {@const id = idOf(row)}
         {@const selected = isRowSelected(selectionForPage, id)}
         {@const isExpanded = expanded?.includes(id) ?? false}
-        <tr data-row-id={id} data-selected={selected || undefined} data-active={activeRowId === id || undefined} data-expanded={isExpanded || undefined} aria-rowindex={virtualActive ? index + 2 : undefined} style:height={resolvedRowHeights[id] ? `${resolvedRowHeights[id]}px` : undefined}>
+        <tr data-row-id={id} data-selected={selected || undefined} data-active={activeRowId === id || undefined} data-expanded={isExpanded || undefined} aria-rowindex={virtualActive ? index + 2 : undefined} aria-current={activeRowId === id ? 'true' : undefined} tabindex={rowTabIndex(id, index)} onclick={(event) => rowClick(event, id)} style:height={resolvedRowHeights[id] ? `${resolvedRowHeights[id]}px` : undefined}>
           {#if expandable}
             <td class="gutter"><button type="button" class="expand" aria-expanded={isExpanded} aria-label={`${isExpanded ? 'Collapse' : 'Expand'} ${rowLabel(row)}`} onclick={() => toggleExpanded(id)}>›</button></td>
           {/if}
@@ -343,6 +383,7 @@
   tbody th { color: var(--tint-ink); }
   tr[data-selected] { background: var(--tint-accent-soft); }
   tr[data-active] { box-shadow: inset 3px 0 var(--tint-accent); }
+  tr[data-row-id]:focus-visible { outline: var(--tint-focus-width) solid var(--tint-focus); outline-offset: -2px; }
   tbody tr:not(.spacer):hover { background: var(--tint-accent-soft); }
   [data-density='compact'] tbody tr[data-row-id] { height: 1.75rem; }
   [data-density='comfortable'] tbody tr[data-row-id] { height: 2.5rem; }

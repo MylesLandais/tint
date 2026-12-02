@@ -74,7 +74,7 @@ export type {
   BoardDocument, BoardId, BoardLane, BoardLaneId, BoardLayoutVariant,
 } from './components/board'
 export {
-  Slider, MediaPlaceholder, Waveform, MediaScrubber, VolumeControl,
+  Slider, MediaPlaceholder, MediaThumb, Waveform, MediaScrubber, VolumeControl,
   PlaybackQueue, MediaPlayer, VideoPlayer, SettingsPopout,
 } from './components/media'
 export type {
@@ -175,3 +175,9 @@ export type { ReactiveSnapshot, ReactiveCapability } from './client'
 export * from '../core/collab'
 
 export * from './components/session'
+export { CollectionCell, CollectionGallery, CollectionView, EntityInspector, ViewSettings } from './components/collection'
+export type {
+  CollectionAction, CollectionAsset, CollectionDensity, CollectionEntityRef, CollectionField, CollectionFilterOp,
+  CollectionGraph, CollectionMultiplicity, CollectionRefValue, CollectionRenderer, CollectionRendererKind, CollectionRow,
+  CollectionValueType, GalleryVariant, MediaFit, MediaState, ViewFilterDraft, ViewSaveScope, ViewSettingsDraft, ViewSortDraft,
+} from './components/collection'

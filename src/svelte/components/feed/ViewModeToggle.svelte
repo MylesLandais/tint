@@ -1,12 +1,14 @@
-<script lang="ts">
+<script lang="ts" generics="T extends string = FeedLayoutVariant">
   import { DEFAULT_FEED_LAYOUT_OPTIONS, feedLayoutLabel } from '../../../core/feed'
+  import type { FeedLayoutVariant } from '../../../core/feed'
   import type { ViewModeToggleProps } from './types'
-  let { value, onChange, options = DEFAULT_FEED_LAYOUT_OPTIONS, disabled = false, class: className }: ViewModeToggleProps = $props()
+  let { value, onChange, options, modes, label = 'Feed layout', disabled = false, class: className }: ViewModeToggleProps<T> = $props()
+  let entries = $derived<readonly { value: T; label: string }[]>(modes ?? ((options ?? DEFAULT_FEED_LAYOUT_OPTIONS) as readonly T[]).map((variant) => ({ value: variant, label: feedLayoutLabel(variant as FeedLayoutVariant) })))
 </script>
 
-<div data-tint-view-mode-toggle="" role="group" aria-label="Feed layout" class={['view-mode-toggle', className].filter(Boolean).join(' ')}>
-  {#each options as variant (variant)}
-    <button type="button" aria-pressed={value === variant} {disabled} onclick={() => onChange(variant)}>{feedLayoutLabel(variant)}</button>
+<div data-tint-view-mode-toggle="" role="group" aria-label={label} class={['view-mode-toggle', className].filter(Boolean).join(' ')}>
+  {#each entries as entry (entry.value)}
+    <button type="button" aria-pressed={value === entry.value} {disabled} onclick={() => onChange(entry.value)}>{entry.label}</button>
   {/each}
 </div>
 

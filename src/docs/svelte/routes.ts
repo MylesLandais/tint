@@ -21,6 +21,7 @@ import FormFieldsDoc from '../form/FormFieldsDoc.svelte'
 import RoleplayFormsDoc from '../form/RoleplayFormsDoc.svelte'
 import TreeDoc from '../TreeDoc.svelte'
 import TableDoc from '../TableDoc.svelte'
+import CollectionDoc from '../CollectionDoc.svelte'
 import AuthDoc from '../auth/AuthDoc.svelte'
 import AuthFormsDoc from '../auth/AuthFormsDoc.svelte'
 import CharacterCardDoc from '../character-card/CharacterCardDoc.svelte'
@@ -70,6 +71,7 @@ export const SVELTE_DOC_PAGES: ReadonlyArray<SvelteDocRoute & { component: Compo
   { path: 'components/status', label: 'Status', group: 'Feedback', description: 'Loading, empty, error, and connection states.', component: StatusDoc },
   { path: 'components/toast', label: 'Toast', group: 'Feedback', description: 'Transient notifications from a scoped provider.', component: ToastDoc },
   { path: 'components/tree', label: 'Tree', group: 'Interaction', description: 'Controlled hierarchical navigation and selection.', component: TreeDoc },
+  { path: 'components/collection', label: 'Collection', group: 'Data', description: 'Table, gallery and graph presentations of one saved view with a shared entity inspector.', component: CollectionDoc },
   { path: 'components/table', label: 'Dataset Editor', group: 'Data', description: 'Typed fields, saved views, record pages, and spreadsheet keyboard editing over large datasets.', component: TableDoc },
   { path: 'components/code', label: 'Code', group: 'Data', description: 'Safe syntax highlighting and accessible code tabs.', component: CodeDoc },
   { path: 'components/calendar', label: 'Calendar', group: 'Data', description: 'Controlled month grid over plain TypeScript event models.', component: CalendarDoc },

@@ -10,7 +10,7 @@ export { default as SelectionToolbar } from './SelectionToolbar.svelte'
 export { default as SourceHealthBadge } from './SourceHealthBadge.svelte'
 export { default as SplitPane } from './SplitPane.svelte'
 export { default as ViewModeToggle } from './ViewModeToggle.svelte'
-export type { AutomationQueueItem, AutomationQueuePanelProps, FeedEntryCardProps, FeedEntryRowProps, FeedLayoutProps, HighlightLayerProps, NarrationTransportProps, ReaderPaneProps, SelectionToolbarAction, SelectionToolbarProps, SourceHealthBadgeProps, SplitPaneProps, ViewModeToggleProps } from './types'
+export type { AutomationQueueItem, AutomationQueuePanelProps, FeedEntryCardProps, FeedEntryRowProps, FeedLayoutProps, HighlightLayerProps, NarrationTransportProps, ReaderPaneProps, SelectionToolbarAction, SelectionToolbarProps, SourceHealthBadgeProps, SplitPaneProps, ViewModeOption, ViewModeToggleProps } from './types'
 export type { ArtifactStatus, AutomationStep, Channel, ContentKind, DownloadProgress, FeedDocument, FeedEntry, FeedId, FeedLayoutVariant, PolicyDisposition, PolicyMatch, ReadState, RevisionToken, Source, SourceHealth, SourcePlatform, TextHighlight } from '../../../core/feed'
 export { channelForSource, channelPath, entriesForChannel, nextFeedRevision,
   resolveAttribution, sourcesForChannel } from '../../../core/feed'

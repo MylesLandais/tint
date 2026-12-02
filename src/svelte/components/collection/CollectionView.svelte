@@ -1,0 +1,158 @@
+<script lang="ts">
+  import type { Snippet } from 'svelte'
+  import DataTable from '../table/DataTable.svelte'
+  import ForceGraphView from '../graph/ForceGraphView.svelte'
+  import ViewModeToggle from '../feed/ViewModeToggle.svelte'
+  import CollectionCell from './CollectionCell.svelte'
+  import CollectionGallery from './CollectionGallery.svelte'
+  import type { TableColumn } from '../table/types'
+  import type { GraphSelection } from '../../../core/graph/document'
+  import {
+    entityKey, humanize, toGraphDocument,
+    type CollectionDensity, type CollectionEntityRef, type CollectionField, type CollectionGraph,
+    type CollectionRenderer, type CollectionRendererKind, type CollectionRow,
+  } from '../../../core/collection'
+
+  type FieldCell = { field: CollectionField; value: unknown }
+  type Props = {
+    fields: readonly CollectionField[]
+    rows: readonly CollectionRow[]
+    renderers: readonly CollectionRenderer[]
+    mode: CollectionRendererKind
+    onModeChange?: (mode: CollectionRendererKind) => void
+    /** One selection shared by every renderer and the inspector. */
+    selected?: CollectionEntityRef | null
+    onSelect?: (entity: CollectionEntityRef) => void
+    density?: CollectionDensity
+    /** Current sort, by field id. */
+    sort?: { field: string; direction: 'asc' | 'desc' } | null
+    onSortChange?: (sort: { field: string; direction: 'asc' | 'desc' } | null) => void
+    total?: number | null
+    hasMore?: boolean
+    loading?: boolean
+    onLoadMore?: () => void
+    /** Neighborhood for the graph renderer, fetched by the host. */
+    graph?: CollectionGraph | null
+    label: string
+    toolbar?: Snippet
+    inspector?: Snippet
+    empty?: Snippet
+    class?: string
+  }
+  let {
+    fields, rows, renderers, mode, onModeChange, selected = null, onSelect, density = 'compact',
+    sort = null, onSortChange, total = null, hasMore = false, loading = false, onLoadMore, graph = null,
+    label, toolbar, inspector, empty, class: className,
+  }: Props = $props()
+
+  const byId = $derived(new Map(fields.map((f) => [f.id, f])))
+  const active = $derived(renderers.find((r) => r.kind === mode) ?? renderers[0])
+  const modes = $derived(renderers.map((r) => ({ value: r.kind as CollectionRendererKind, label: humanize(r.kind) })))
+  const keyOf = (row: CollectionRow) => entityKey(row.entity)
+  const rowByKey = $derived(new Map(rows.map((r) => [keyOf(r), r])))
+
+  const tableColumns = $derived.by((): TableColumn<CollectionRow>[] => {
+    if (active?.kind !== 'table') return []
+    const cols: TableColumn<CollectionRow>[] = []
+    const leading = active.leading_media ? byId.get(active.leading_media) : undefined
+    for (const column of active.columns) {
+      const field = byId.get(column.field)
+      if (!field) continue
+      cols.push({
+        id: field.id,
+        label: field.label,
+        header: field.label,
+        sortable: field.capabilities.sort && Boolean(onSortChange),
+        width: column.width ?? undefined,
+        // Cells carry their field so one snippet renders every column.
+        accessor: (row: CollectionRow): FieldCell => ({ field, value: row.values[field.id] }),
+        renderCell: field.semantic_role === 'core.title' && leading ? titleCell : valueCell,
+      } as TableColumn<CollectionRow>)
+    }
+    return cols
+  })
+  const leadingField = $derived(active?.kind === 'table' && active.leading_media ? byId.get(active.leading_media) : undefined)
+  const tableSort = $derived(sort ? { column: sort.field, direction: sort.direction } : null)
+
+  const graphRoots = $derived(new Set(rows.map((r) => r.entity.id)))
+  const graphDocument = $derived(graph ? toGraphDocument(graph, graphRoots) : null)
+  const graphSelection = $derived<GraphSelection>({ nodeIds: new Set(selected ? [selected.id] : []), edgeIds: new Set(), groupIds: new Set() })
+  function graphSelect(selection: GraphSelection) {
+    const id = [...selection.nodeIds][0]
+    const node = graph?.nodes.find((n) => n.entity.id === id)
+    if (node) onSelect?.(node.entity)
+  }
+</script>
+
+{#snippet valueCell(_row: CollectionRow, cell: unknown)}
+  {@const c = cell as FieldCell}
+  <CollectionCell field={c.field} value={c.value} />
+{/snippet}
+
+{#snippet titleCell(row: CollectionRow, cell: unknown)}
+  {@const c = cell as FieldCell}
+  <span class="title-cell">
+    {#if leadingField}<CollectionCell field={leadingField} value={row.values[leadingField.id]} mediaWidth={density === 'compact' ? 28 : 40} />{/if}
+    <CollectionCell field={c.field} value={c.value} />
+  </span>
+{/snippet}
+
+<section class={['tint-collection-view', className].filter(Boolean).join(' ')} aria-label={label} data-mode={active?.kind} data-has-inspector={inspector ? '' : undefined}>
+  <div class="bar">
+    {#if modes.length > 1}
+      <ViewModeToggle value={active?.kind ?? mode} {modes} label="Presentation" onChange={(m: CollectionRendererKind) => onModeChange?.(m)} />
+    {/if}
+    {#if toolbar}<div class="toolbar">{@render toolbar()}</div>{/if}
+    {#if total !== null}<span class="count" aria-live="polite">{total.toLocaleString()} {total === 1 ? 'item' : 'items'}</span>{/if}
+  </div>
+  <div class="body">
+    <div class="results">
+      {#if rows.length === 0 && !loading}
+        <div class="empty">{#if empty}{@render empty()}{:else}Nothing matches this view.{/if}</div>
+      {:else if active?.kind === 'table'}
+        <DataTable
+          rows={rows}
+          columns={tableColumns}
+          rowId={keyOf}
+          {label}
+          density={density}
+          sort={tableSort}
+          onSortChange={(s) => onSortChange?.(s ? { field: s.column, direction: s.direction } : null)}
+          activeRowId={selected ? entityKey(selected) : null}
+          onActiveRowChange={(id) => { const row = rowByKey.get(String(id)); if (row) onSelect?.(row.entity) }}
+          activateOnRowClick
+        />
+        {#if hasMore}
+          <div class="more"><button type="button" disabled={loading} onclick={() => onLoadMore?.()}>{loading ? 'Loading…' : 'Load more'}</button></div>
+        {/if}
+      {:else if active?.kind === 'gallery'}
+        <CollectionGallery {rows} {fields} config={active} {selected} {onSelect} {label} {hasMore} {loading} {onLoadMore} />
+      {:else if active?.kind === 'graph'}
+        {#if graphDocument}
+          <ForceGraphView document={graphDocument} selection={graphSelection} onSelectionChange={graphSelect} height={520} />
+        {:else}
+          <p class="empty" role="status">Loading graph…</p>
+        {/if}
+      {/if}
+    </div>
+    {#if inspector}<div class="inspector">{@render inspector()}</div>{/if}
+  </div>
+</section>
+
+<style>
+  .tint-collection-view { display: flex; min-width: 0; min-height: 0; flex-direction: column; gap: var(--tint-space-2); }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tint-space-2); }
+  .toolbar { display: flex; min-width: 0; flex: 1; flex-wrap: wrap; align-items: center; gap: var(--tint-space-2); }
+  .count { margin-left: auto; color: var(--tint-muted); font-size: var(--tint-font-size-sm); font-variant-numeric: tabular-nums; }
+  .body { display: grid; min-height: 0; grid-template-columns: minmax(0, 1fr); gap: var(--tint-space-3); }
+  [data-has-inspector] .body { grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem); }
+  .results { min-width: 0; }
+  .inspector { min-width: 0; border-left: 1px solid var(--tint-border); }
+  .title-cell { display: inline-flex; min-width: 0; align-items: center; gap: var(--tint-space-2); font-weight: 500; }
+  .more { display: flex; justify-content: center; padding: var(--tint-space-3); }
+  .more button { min-height: 2rem; border: 1px solid var(--tint-border); border-radius: var(--tint-radius-sm); background: var(--tint-panel); padding: 0 var(--tint-space-4); color: var(--tint-ink); cursor: pointer; font: inherit; }
+  .more button:focus-visible { outline: var(--tint-focus-width) solid var(--tint-focus); outline-offset: 2px; }
+  .empty { padding: var(--tint-space-6) var(--tint-space-3); color: var(--tint-muted); text-align: center; }
+  @container (max-width: 48rem) { [data-has-inspector] .body { grid-template-columns: minmax(0, 1fr); } .inspector { border-top: 1px solid var(--tint-border); border-left: 0; } }
+  @media (max-width: 48rem) { [data-has-inspector] .body { grid-template-columns: minmax(0, 1fr); } .inspector { border-top: 1px solid var(--tint-border); border-left: 0; } }
+</style>

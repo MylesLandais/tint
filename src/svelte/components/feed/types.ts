@@ -68,10 +68,17 @@ export type SelectionToolbarProps = Omit<HTMLAttributes<HTMLDivElement>, 'childr
   onAction: (actionId: string) => void
 }
 
-export type ViewModeToggleProps = {
-  value: FeedLayoutVariant
-  onChange: (variant: FeedLayoutVariant) => void
-  options?: readonly FeedLayoutVariant[]
+export type ViewModeOption<T extends string = string> = { value: T; label: string }
+
+/** Feed layouts by default; pass `modes` (with labels) for any other set of views. */
+export type ViewModeToggleProps<T extends string = FeedLayoutVariant> = {
+  value: T
+  onChange: (variant: T) => void
+  /** Feed layout variants to offer when `modes` is not given. */
+  options?: readonly T[]
+  modes?: readonly ViewModeOption<T>[]
+  /** Accessible name of the group. */
+  label?: string
   class?: string
   disabled?: boolean
 }
