@@ -11,7 +11,7 @@ How to add a component: [CONTRIBUTING.md](CONTRIBUTING.md). Design rules:
 
 | Import | Components | Docs page | Purpose |
 |---|---|---|---|
-| `@nebula/tint` | 102 re-exported | All pages | Root barrel: every public Svelte component. |
+| `@nebula/tint` | 103 re-exported | All pages | Root barrel: every public Svelte component. |
 
 ## Foundation
 
@@ -59,7 +59,7 @@ How to add a component: [CONTRIBUTING.md](CONTRIBUTING.md). Design rules:
 | `@nebula/tint/board` | `BoardCard`, `BoardDetail`, `BoardLayout`, `BoardLayoutToggle` | Board (`#/components/board`) | Controlled masonry and kanban board with a selected detail. |
 | `@nebula/tint/calendar` | `CalendarMonthView`, `CalendarToolbar` | Calendar (`#/components/calendar`) | Controlled month grid over plain TypeScript event models. |
 | `@nebula/tint/charts` | `BarChart`, `MetricCard`, `TimeSeriesChart` | Time Series and Bars (`#/components/charts`) | Responsive native SVG charts with exact-value data tables. |
-| `@nebula/tint/chat` | `ChatActionButton`, `ChatApproval`, `ChatArtifact`, `ChatAudio`, `ChatBuiltInPart`, `ChatCodeBlock`, `ChatComposer`, `ChatComposerAttachments`, `ChatComposerFooter`, `ChatComposerInput`, `ChatConversation`, `ChatDateDivider`, `ChatEmptyState`, `ChatError`, `ChatFile`, `ChatImage`, `ChatImages`, `ChatMediaLightbox`, `ChatMessage`, `ChatMessageActions`, `ChatMessageAlternatives`, `ChatMessageContent`, `ChatMessageEditor`, `ChatMessageList`, `ChatMessagePartView`, `ChatPart`, `ChatPartContainer`, `ChatPreference`, `ChatReasoning`, `ChatScrollToBottom`, `ChatSources`, `ChatText`, `ChatTool`, `ChatTypingIndicator` | Chat (`#/components/chat`) | Controlled conversation, rich parts, approvals, and preferences. |
+| `@nebula/tint/chat` | `ChatActionButton`, `ChatApproval`, `ChatArtifact`, `ChatAudio`, `ChatBuiltInPart`, `ChatCodeBlock`, `ChatComposer`, `ChatComposerAttachments`, `ChatComposerFooter`, `ChatComposerInput`, `ChatConversation`, `ChatDateDivider`, `ChatDocument`, `ChatEmptyState`, `ChatError`, `ChatFile`, `ChatImage`, `ChatImages`, `ChatMediaLightbox`, `ChatMessage`, `ChatMessageActions`, `ChatMessageAlternatives`, `ChatMessageContent`, `ChatMessageEditor`, `ChatMessageList`, `ChatMessagePartView`, `ChatPart`, `ChatPartContainer`, `ChatPreference`, `ChatReasoning`, `ChatScrollToBottom`, `ChatSources`, `ChatText`, `ChatTool`, `ChatTypingIndicator` | Chat (`#/components/chat`) | Controlled conversation, rich parts, approvals, and preferences. |
 | `@nebula/tint/client` | — | Application Client (`#/components/client`) | Plain TypeScript capabilities with Svelte context and reactive snapshots. |
 | `@nebula/tint/code` | `CodeTabs`, `HighlightedCode`, `JsonView` | Code (`#/components/code`) | Safe syntax highlighting and accessible code tabs. |
 | `@nebula/tint/code-editor` | `CodeEditor` | Code Editor (`#/components/code-editor`) | CodeMirror Lua editing over a host-owned Yjs session. |
@@ -134,4 +134,4 @@ How to add a component: [CONTRIBUTING.md](CONTRIBUTING.md). Design rules:
 - `#/components/form-fields`: Form Fields
 - `#/components/roleplay-forms`: Roleplay Forms
 
-Totals: 63 module subpaths, 15 stylesheets, 282 component exports across subpaths (a component exported from two subpaths counts twice).
+Totals: 63 module subpaths, 15 stylesheets, 283 component exports across subpaths (a component exported from two subpaths counts twice).

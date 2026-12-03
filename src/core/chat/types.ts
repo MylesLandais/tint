@@ -240,7 +240,24 @@ export type ChatApprovalPart = ChatPartBase & {
   approval: ChatApprovalData
 }
 
-export type ChatArtifactPart = ChatPartBase & {
+export type ChatDocumentData = {
+  title: string
+  summary: string
+  markdown?: string
+  href?: string
+  source?: ChatSourceData
+  status: ChatPartStatus
+}
+
+export type ChatDocumentArtifactPart = ChatPartBase & {
+  type: 'artifact'
+  kind: 'document'
+  title: string
+  data: ChatDocumentData
+  description?: string
+}
+
+export type ChatArtifactPart = ChatDocumentArtifactPart | (ChatPartBase & {
   type: 'artifact'
   /** Application-defined discriminator, shown under the title. */
   kind: string
@@ -248,7 +265,7 @@ export type ChatArtifactPart = ChatPartBase & {
   /** Serialized as JSON by the built-in renderer; override via `renderPart`. */
   data: unknown
   description?: string
-}
+})
 
 export type ChatErrorPart = ChatPartBase & {
   type: 'error'
