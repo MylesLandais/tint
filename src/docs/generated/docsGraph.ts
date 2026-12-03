@@ -30,7 +30,7 @@ export const docsGraphNodes: readonly DocsGraphNode[] = [
   { id: "calendar", imports: ["icon"], position: {"x": 340, "y": -525} },
   { id: "character-card", imports: ["form", "identity"], position: {"x": 1020, "y": -150} },
   { id: "charts", imports: ["surface"], position: {"x": 340, "y": -375} },
-  { id: "chat", imports: ["code", "identity", "media", "media-assets"], position: {"x": 1020, "y": 0} },
+  { id: "chat", imports: ["button", "code", "identity", "media", "media-assets"], position: {"x": 1020, "y": 0} },
   { id: "code", imports: ["button", "icon"], position: {"x": 680, "y": -525} },
   { id: "code-editor", imports: [], position: {"x": 0, "y": -975} },
   { id: "context-menu", imports: ["menu"], position: {"x": 340, "y": -225} },

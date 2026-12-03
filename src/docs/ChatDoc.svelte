@@ -15,6 +15,11 @@
       { id: 'intro', type: 'text', format: 'markdown', text: 'Welcome! **Send a message**, inspect this safe [source](https://example.com), or try the controls below.' },
       { id: 'code', type: 'code', language: 'ts', code: 'const answer = 42' },
       { id: 'source', type: 'sources', sources: [{ id: 'docs', title: 'Example source', url: 'https://example.com', description: 'An external citation.' }] },
+      { id: 'guide', type: 'artifact', kind: 'document', title: 'Review checklist', data: {
+        title: 'Review checklist', summary: 'Check the changes and record the result.',
+        status: 'complete', source: { id: 'example', title: 'Example source', url: 'https://example.com' },
+        markdown: '# Review checklist\n\n| Step | Evidence |\n| --- | --- |\n| Verify | [Read the source](https://example.com) |',
+      } },
       { id: 'reasoning', type: 'reasoning', text: 'A concise summary of how the sample answer was prepared.', title: 'Reasoning summary', copyable: true },
     ] },
     { id: 'tool', actor: assistant, createdAt: '2026-08-02T15:00:10Z', status: 'complete', parts: [
@@ -118,6 +123,7 @@
   const api: ApiRow[] = [
     { prop: 'ChatMessageList messages / currentActorId', type: 'ChatMessageData[] / ChatId', description: 'Host-owned transcript, alignment, grouping, and reader identity.' },
     { prop: 'onMessageAction / onToolApproval', type: 'callbacks', description: 'Reply, retry, image, speak, and approval intent; copy acknowledges a successful current clipboard write. The host updates data.' },
+    { prop: 'ChatArtifact kind / data', type: '"document" / ChatDocumentData', description: 'A collapsed article with an inline Markdown reader and optional source and copy links. Use ChatPart.onOpenDocument to supply Markdown on demand.' },
     { prop: 'renderPart / onRenderError', type: 'ChatPartRenderer / callback', description: 'Svelte Snippet override for custom parts, with a per-part error boundary.' },
     { prop: 'ChatReasoning part.copyable / copyLabel', type: 'boolean / string', description: 'Explicit opt-in copy for plain reasoning text; message copy still excludes reasoning. Copy acknowledgements belong to the current source/message/part and expire after 1.5 seconds. Failed clipboard access remains retryable.' },
     { prop: 'ChatReasoning part.defaultExpanded', type: 'boolean', description: 'Initial disclosure state. Streaming/status changes preserve the reader’s choice; the host owns content visibility and product labels.' },

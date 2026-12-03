@@ -3,19 +3,21 @@
   import type { HTMLAttributes } from 'svelte/elements'
   import { AlertCircle, ArrowUpRight, FileText, Music2, RotateCcw, Wrench } from '@lucide/svelte'
   import {
-    chatJsonPreview, chatReadableSize, renderChatMarkdown, safeHref, stripBidi,
-    type ChatCustomPart, type ChatId, type ChatImageItem, type ChatMessageAction,
+    chatJsonPreview, chatReadableSize, safeHref, stripBidi,
+    type ChatArtifactPart, type ChatDocumentArtifactPart, type ChatDocumentData, type ChatCustomPart, type ChatId, type ChatImageItem, type ChatMessageAction,
     type ChatMessageActionPayload, type ChatMessageData, type ChatMessagePart, type ChatToolApprovalPayload,
   } from '../../../core/chat'
   import { createChatClipboard, type ChatCopyState } from '../../../core/chat/clipboard'
   import HighlightedCode from '../code/HighlightedCode.svelte'
   import MediaPlayer from '../media/MediaPlayer.svelte'
   import ChatMediaLightbox from './ChatMediaLightbox.svelte'
+  import ChatDocument from './ChatDocument.svelte'
+  import ChatMarkdown from './ChatMarkdown.svelte'
   import type { ChatPartRenderer } from './types'
 
   type Part = ChatMessagePart<ChatCustomPart>
   let { part, message, renderPart, onAction, onToolApproval, onRetry,
-    messageId, onDecision,
+    messageId, onDecision, onOpenDocument,
     speakingMessageId, speakGeneration, onSpeak, onClearSpeak, onRenderError,
     class: className, className: legacyClassName, ...rest }: Omit<HTMLAttributes<HTMLElement>, 'children' | 'part'> & {
       part: Part
@@ -25,6 +27,7 @@
       onAction?: (payload: ChatMessageActionPayload) => void
       onToolApproval?: (payload: ChatToolApprovalPayload) => void
       onRetry?: () => void
+      onOpenDocument?: (part: ChatDocumentArtifactPart) => void
       onDecision?: (approved: boolean, reason?: string) => void
       speakingMessageId?: ChatId | null
       speakGeneration?: number
@@ -71,6 +74,12 @@
     void clipboard.copy()
   }
 
+  function isDocument(artifact: ChatArtifactPart): artifact is ChatDocumentArtifactPart {
+    const data = artifact.data as Partial<ChatDocumentData> | null | undefined
+    return artifact.kind === 'document' && typeof data?.title === 'string'
+      && typeof data.summary === 'string' && typeof data.status === 'string'
+  }
+
   function preview(value: unknown) { return chatJsonPreview(value) }
   function humanize(status: string) {
     const label = status.replace(/[-_]+/g, ' ').trim().slice(0, 32)
@@ -94,7 +103,7 @@
   {@render override()}
 {:else if part.type === 'text'}
   {#if part.format === 'markdown'}
-    <div {...rest} data-chat-part="markdown" data-status={part.status} class={['markdown min-w-0 break-words text-[0.9375rem] leading-7', className, legacyClassName]}>{@html renderChatMarkdown(part.text)}</div>
+    <ChatMarkdown {...rest} data-chat-part="markdown" data-status={part.status} class={[className, legacyClassName]} markdown={part.text} />
   {:else}
     <div {...rest} data-chat-part="text" data-status={part.status} class={['whitespace-pre-wrap text-[0.9375rem] leading-7', className, legacyClassName]}>{part.text}</div>
   {/if}
@@ -225,12 +234,18 @@
     {:else}<p class="mt-3 text-xs font-medium text-tint-warning-ink">{part.approval.status === 'approved' ? 'Approved' : 'Denied'}</p>{/if}
   </section>
 {:else if part.type === 'artifact'}
+  {#if isDocument(part)}
+    {@const documentPart = part}
+    <ChatDocument {...rest} class={[className, legacyClassName]} document={documentPart.data}
+      onOpen={onOpenDocument ? () => onOpenDocument?.(documentPart) : undefined} />
+  {:else}
   {@const result = preview(part.data)}
   <section {...rest} data-chat-part="artifact" data-status={part.status} class={['overflow-hidden rounded-xl border border-tint-border bg-tint-panel', className, legacyClassName]}>
     <header class="border-b border-tint-border px-3 py-2.5"><h4 class="m-0 truncate text-sm font-medium">{part.title}</h4><p class="m-0 text-xs text-tint-muted">{part.kind}</p></header>
     {#if part.description}<p class="px-3 pt-3 text-sm text-tint-muted">{part.description}</p>{/if}
     <pre class="m-3 overflow-x-auto rounded-lg bg-tint-surface p-3 text-xs">{result.text}</pre>{#if result.truncated}<small class="mx-3">Showing the first 8,000 of {result.total} characters.</small>{/if}
   </section>
+  {/if}
 {:else if part.type === 'error'}
   <section {...rest} role="alert" data-chat-part="error" data-status={part.status} class={['flex items-start gap-3 rounded-xl border border-tint-danger/35 bg-tint-danger-soft p-3 text-tint-danger-ink', className, legacyClassName]}>
     <AlertCircle size={18} /><div class="min-w-0 flex-1"><p class="m-0 text-sm">{part.message}</p>{#if part.code}<p class="mt-1 text-xs">{part.code}</p>{/if}</div>
@@ -250,16 +265,6 @@
 </svelte:boundary>
 
 <style>
-  .markdown :global(p) { margin: .5rem 0; }
-  .markdown :global(p:first-child) { margin-top: 0; }
-  .markdown :global(p:last-child) { margin-bottom: 0; }
-  .markdown :global(a) { color: var(--tint-accent); text-decoration: underline; }
-  .markdown :global(blockquote) { padding-left: 1rem; border-left: 2px solid var(--tint-border); }
-  .markdown :global(code) { padding: .125rem .25rem; border-radius: .25rem; background: var(--tint-surface); }
-  .markdown :global(pre) { overflow-x: auto; }
-  .markdown :global(table) { width: 100%; margin: .75rem 0; border-collapse: collapse; }
-  .markdown :global(th), .markdown :global(td) { padding: .5rem; border: 1px solid var(--tint-border); }
-  .markdown :global(ul), .markdown :global(ol) { margin: .5rem 0; padding-left: 1.25rem; }
   pre { max-width: 100%; overflow-x: auto; overflow-wrap: anywhere; white-space: pre-wrap; }
   h5 { margin: 0 0 .375rem; color: var(--tint-muted); font-size: .6875rem; text-transform: uppercase; }
   button:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px solid var(--tint-accent); outline-offset: 2px; }
