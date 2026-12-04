@@ -4,6 +4,7 @@ activity
 annotation
 audio-engine
 audio-input
+avatar
 audio-workspace
 auth
 badge

@@ -95,6 +95,8 @@ export { Editor, CodeTabsExtension, editorDocumentToHTML, editorHTMLToDocument, 
 export type { EditorProps, EditorDocument, EditorSerializationOptions, EditorCommandContext, EditorSlashCommand, EditorCodeTab } from './components/editor'
 export { ThemePicker, ThemeToggle, themeNameStore, colorSchemeStore, displayScaleStore, DEFAULT_THEME, DISPLAY_SCALE_OPTIONS, DISPLAY_SCALE_STORAGE_KEY, THEME_STORAGE_KEY, COLOR_SCHEME_STORAGE_KEY } from './components/theme'
 export type { ThemePickerProps, ThemeToggleProps, ColorSchemePreference, ResolvedColorScheme, ColorSchemeState, DisplayScale, DisplayScaleState, ThemeNameState, ThemeOption } from './components/theme'
+export { AvatarStage } from './components/avatar'
+export type { AvatarClip, AvatarClipKind, AvatarFraming, AvatarPerformance, AvatarStageStatus } from './components/avatar'
 export { AudioInput } from './components/audio-input'
 export type { AudioTranscriber, TranscriptChunk, AudioCaptureMeta } from './components/audio-input'
 export { ReleaseChart } from './components/release-chart'

@@ -10,11 +10,11 @@ Rows reflect source files and local migration gates; behavior parity and consume
 - Imports from react-dom: **0**
 - React-specific direct dependency entries: **0**
 - React findings: **0**
-- Svelte files (excluding the retired smoke fixture): **364**
-- Packages with extracted core modules: **44**
+- Svelte files (excluding the retired smoke fixture): **366**
+- Packages with extracted core modules: **45**
 - Carbon imports outside approved Tint implementation paths: **0**
 - Public component packages still React-backed: **0**
-- Public UI packages with local gates met: **50/55 (91%)**
+- Public UI packages with local gates met: **51/56 (91%)**
 
 | Package | Core extracted | Svelte component | Tests | Docs | A11y | React removed | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -26,6 +26,7 @@ Rows reflect source files and local migration gates; behavior parity and consume
 | audio-workspace | — | Yes | Yes | Yes | Reviewed | Yes | Local gates met |
 | auth | Yes | Yes | Yes | Yes | Reviewed | Yes | Local gates met |
 | auth/client | — | — | — | — | — | Yes | Plain TS |
+| avatar | Yes | Yes | Yes | Yes | Reviewed | Yes | Local gates met |
 | badge | — | Yes | Yes | Yes | Reviewed | Yes | Local gates met |
 | board | Yes | Yes | Yes | Yes | Reviewed | Yes | Local gates met |
 | button | — | Yes | Yes | Yes | Reviewed | Yes | Local gates met |

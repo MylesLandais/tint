@@ -110,7 +110,8 @@
     "./popover": "./src/svelte/components/popover/index.ts",
     "./tabs": "./src/svelte/components/tabs/index.ts",
     "./session": "./src/svelte/components/session/index.ts",
-    "./themes/nebula-beta.css": "./src/styles/themes/nebula-beta.css"
+    "./themes/nebula-beta.css": "./src/styles/themes/nebula-beta.css",
+    "./avatar": "./src/svelte/components/avatar/index.ts"
   },
   "dependencies": {
     "@codemirror/commands": "^6.11.0",
@@ -120,6 +121,8 @@
     "@codemirror/view": "^6.43.11",
     "@lezer/highlight": "1.2.3",
     "@lucide/svelte": "^1.49.0",
+    "@pixiv/three-vrm": "3.4.2",
+    "@pixiv/three-vrm-animation": "3.4.2",
     "@tanstack/svelte-virtual": "^3.13.39",
     "@tiptap/core": "^3.29.2",
     "@tiptap/extension-code-block-lowlight": "^3.29.2",
@@ -141,6 +144,7 @@
     "remark-parse": "^11.0.0",
     "remark-rehype": "^11.1.2",
     "tailwind-merge": "^3.6.0",
+    "three": "0.179.1",
     "unified": "^11.0.5",
     "y-codemirror.next": "^0.3.5",
     "y-indexeddb": "^9.0.12",
@@ -156,6 +160,7 @@
     "@testing-library/jest-dom": "^7.0.0",
     "@testing-library/svelte": "^5.4.2",
     "@types/node": "^24.13.3",
+    "@types/three": "0.179.0",
     "@webgpu/types": "^0.1.72",
     "jsdom": "^30.0.1",
     "oxlint": "^1.75.0",
