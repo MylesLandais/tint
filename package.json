@@ -1,6 +1,6 @@
 {
   "name": "@nebula/tint",
-  "version": "0.3.0",
+  "version": "2026.1204.0",
   "type": "module",
   "description": "Tint — controlled Svelte 5 components and plain TypeScript engines.",
   "license": "UNLICENSED",

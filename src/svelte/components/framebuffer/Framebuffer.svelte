@@ -1,19 +1,21 @@
 <script lang="ts">
   import type { HTMLCanvasAttributes } from 'svelte/elements'
-  import { FramebufferStream, type FrameEncoding, type FrameMode } from '../../../core/framebuffer'
+  import { FramebufferStream, type FrameEncoding, type FrameMode, type FrameSocket } from '../../../core/framebuffer'
 
   type Props = {
     url: string
     accountId: string
     encoding?: FrameEncoding
     mode?: FrameMode
+    /** Opens the frame source. Defaults to a `WebSocket` on `url`. */
+    connect?: (url: string) => FrameSocket
     onStatus?: (status: string) => void
     showStatus?: boolean
     canvasProps?: HTMLCanvasAttributes
     class?: string
   }
   let {
-    url, accountId, encoding = 'rgba', mode = 'frame', onStatus,
+    url, accountId, encoding = 'rgba', mode = 'frame', connect, onStatus,
     showStatus = true, canvasProps, class: className,
   }: Props = $props()
   let canvas = $state<HTMLCanvasElement | null>(null)
@@ -23,7 +25,7 @@
   $effect(() => {
     if (!canvas) return
     const stream = new FramebufferStream(canvas, {
-      url, accountId, encoding, mode,
+      url, accountId, encoding, mode, connect,
       forceWebGL: canvasGeneration > 0,
       onContextLost: () => { canvasGeneration += 1 },
     }, (next) => {

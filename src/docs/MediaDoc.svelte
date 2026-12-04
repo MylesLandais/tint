@@ -18,7 +18,7 @@
   ]
   const waveform = [0.12, 0.4, 0.25, 0.7, 0.45, 0.8, 0.32, 0.56, 0.94, 0.63, 0.4, 0.72, 0.25, 0.51, 0.82, 0.35]
   let showLinked = $state(false)
-  let previewSource = $state('/audio/avery.wav')
+  let previewSource = $state(`${import.meta.env.BASE_URL}audio/avery.wav`)
   let seekRequest = $state<MediaPlayerAudioProps['seekRequest']>()
   let seekId = 0
   let previewError = $state('')
@@ -67,9 +67,9 @@ let currentId = $state('track-1')
       <button type="button" aria-pressed={kind === 'video'} onclick={() => kind = 'video'}>Video</button>
     </div>
     {#if kind === 'audio'}
-      <MediaPlayer kind="audio" src="/audio/avery.wav" label={playerTitle} title={playerTitle} artist="Tint demo" duration={2} {waveform} />
+      <MediaPlayer kind="audio" src="{import.meta.env.BASE_URL}audio/avery.wav" label={playerTitle} title={playerTitle} artist="Tint demo" duration={2} {waveform} />
     {:else}
-      <MediaPlayer kind="video" src="/videos/big-buck-bunny.mp4" label="Demo video" title="Big Buck Bunny" autoHideControls={false} />
+      <MediaPlayer kind="video" src="{import.meta.env.BASE_URL}videos/big-buck-bunny.mp4" label="Demo video" title="Big Buck Bunny" autoHideControls={false} />
     {/if}
     <div class="below">
       <PlaybackQueue items={queue} currentItemId={currentId} status="paused" onSelect={(item) => currentId = item.id} />
@@ -83,10 +83,10 @@ let currentId = $state('track-1')
       <section aria-label="Linked playback previews">
         <h2>Linked playback previews</h2>
         <Button onclick={() => { seekRequest = { id: ++seekId, src: previewSource, positionSeconds: 1, play: true } }}>Play chapter at 1 second</Button>
-        <Button onclick={() => { previewSource = '/audio/missing-preview.wav'; previewError = '' }}>Use missing preview</Button>
+        <Button onclick={() => { previewSource = `${import.meta.env.BASE_URL}audio/missing-preview.wav`; previewError = '' }}>Use missing preview</Button>
         <MediaPlayer kind="audio" src={previewSource} label="First preview" title="First preview" preload="none"
           playbackGroup="docs-linked-previews" {seekRequest} onError={(source) => { previewError = 'Preview unavailable: ' + source }} />
-        <MediaPlayer kind="audio" src="/audio/avery.wav" label="Second preview" title="Second preview" preload="none" playbackGroup="docs-linked-previews" />
+        <MediaPlayer kind="audio" src="{import.meta.env.BASE_URL}audio/avery.wav" label="Second preview" title="Second preview" preload="none" playbackGroup="docs-linked-previews" />
         {#if previewError}<p role="status">{previewError}</p>{/if}
       </section>
     {/if}

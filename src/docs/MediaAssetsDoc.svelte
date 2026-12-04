@@ -4,10 +4,10 @@
   import type { ApiRow } from './svelte/types'
 
   const assets: MediaAsset[] = [
-    { id: 'one', src: '/images/gallery-1.svg', alt: 'Abstract teal circles', caption: 'Teal circles' },
-    { id: 'two', src: '/images/gallery-2.svg', alt: 'Abstract orange shapes', caption: 'Orange shapes' },
-    { id: 'three', src: '/images/gallery-3.svg', alt: 'Abstract blue pattern', caption: 'Blue pattern' },
-    { id: 'four', src: '/images/gallery-4.svg', alt: 'Abstract pink pattern', caption: 'Pink pattern' },
+    { id: 'one', src: `${import.meta.env.BASE_URL}images/gallery-1.svg`, alt: 'Abstract teal circles', caption: 'Teal circles' },
+    { id: 'two', src: `${import.meta.env.BASE_URL}images/gallery-2.svg`, alt: 'Abstract orange shapes', caption: 'Orange shapes' },
+    { id: 'three', src: `${import.meta.env.BASE_URL}images/gallery-3.svg`, alt: 'Abstract blue pattern', caption: 'Blue pattern' },
+    { id: 'four', src: `${import.meta.env.BASE_URL}images/gallery-4.svg`, alt: 'Abstract pink pattern', caption: 'Pink pattern' },
   ]
   let open = $state(false)
   let index = $state(0)

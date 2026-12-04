@@ -2,21 +2,6 @@ import { defineConfig } from 'vite'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
 import tailwindcss from '@tailwindcss/vite'
 import path from 'node:path'
-import { resolveWorkspaceTarget, workspaceProxyPrefixes } from './src/core/compatibility/workspace.js'
-
-const workspaceTarget = resolveWorkspaceTarget(process.env)
-const workspaceProxy: import('vite').ProxyOptions = {
-  target: workspaceTarget, ws: true, changeOrigin: true,
-  configure(proxy) {
-    proxy.on('proxyReq', (outgoing, request) => {
-      if (request.headers.origin === `http://${request.headers.host}`) outgoing.setHeader('Origin', workspaceTarget)
-    })
-    proxy.on('proxyReqWs', (outgoing, request, socket) => {
-      if (request.headers.origin !== `http://${request.headers.host}`) { outgoing.destroy(); socket.destroy(); return }
-      outgoing.setHeader('Origin', workspaceTarget)
-    })
-  },
-}
 
 export default defineConfig({
   plugins: [svelte(), tailwindcss()],
@@ -41,14 +26,12 @@ export default defineConfig({
     host: '127.0.0.1',
     port: 45173,
     strictPort: true,
-    proxy: Object.fromEntries(workspaceProxyPrefixes.map(prefix => [prefix, workspaceProxy])),
     allowedHosts: ['tint.localhost'],
   },
   preview: {
     host: '127.0.0.1',
     port: 45174,
     strictPort: true,
-    proxy: Object.fromEntries(workspaceProxyPrefixes.map(prefix => [prefix, workspaceProxy])),
   },
   resolve: {
     alias: {

@@ -145,11 +145,11 @@ ${'<'}/script>
       </div>
 
       <div class="proto-links">
-        <a class="proto-link" href="/gta6-map.html" target="_blank" rel="noopener noreferrer">
+        <a class="proto-link" href="{import.meta.env.BASE_URL}gta6-map.html" target="_blank" rel="noopener noreferrer">
           <span>GTA VI Map</span>
           <Icon icon={ExternalLink} size="sm" />
         </a>
-        <a class="proto-link" href="/satisfactory-map.html" target="_blank" rel="noopener noreferrer">
+        <a class="proto-link" href="{import.meta.env.BASE_URL}satisfactory-map.html" target="_blank" rel="noopener noreferrer">
           <span>Satisfactory Map</span>
           <Icon icon={ExternalLink} size="sm" />
         </a>
@@ -203,7 +203,7 @@ ${'<'}/script>
       <p>
         For the full-screen GTA VI interactive map prototype (333 GTADB <code>day</code> tiles,
         Cartesian Y-up registration, local cache persistence, and image/video attachments), open the standalone
-        <a href="/gta6-map.html">GTA VI Map Prototype</a>.
+        <a href="{import.meta.env.BASE_URL}gta6-map.html">GTA VI Map Prototype</a>.
       </p>
     </section>
   {/snippet}

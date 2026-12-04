@@ -125,7 +125,7 @@
 <div class="proto-shell">
   <header class="proto-bar">
     <div class="bar-left">
-      <a class="back-link" href="/svelte-docs.html#/components/canvas" title="Back to Tint Canvas docs">
+      <a class="back-link" href="{import.meta.env.BASE_URL}#/components/canvas" title="Back to Tint Canvas docs">
         <Icon icon={ArrowLeft} size="sm" />
         <span>Tint Docs</span>
       </a>

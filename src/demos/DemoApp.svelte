@@ -37,7 +37,7 @@
 
 <main class="demo-page">
   <header class="demo-header"><div><p class="demo-kicker">TINT / MOCK LAB</p><h1>Promises, clients, and host-owned contracts</h1><p class="demo-lede">Deterministic fixtures for the surfaces Kino and Gateway consume. Nothing here calls a provider or mutates a server.</p></div>
-    <nav aria-label="Related applications" class="demo-links"><a href="http://localhost:4000/">Kino Theater</a><a href="http://localhost:4000/watch">Kino Cinema</a><a href="/discord-bot-panel.html">Ludis bot panel</a><a href="http://tint.localhost/">Tint docs</a></nav></header>
+    <nav aria-label="Related applications" class="demo-links">{#if import.meta.env.DEV}<a href="http://localhost:4000/">Kino Theater</a><a href="http://localhost:4000/watch">Kino Cinema</a>{/if}<a href="{import.meta.env.BASE_URL}discord-bot-panel.html">Ludis bot panel</a><a href={import.meta.env.BASE_URL}>Tint docs</a></nav></header>
 
   <section class="demo-card" aria-labelledby="client-heading"><div class="demo-card-heading"><div><p class="demo-kicker">CLIENT PROMISES</p><h2 id="client-heading">Lifecycle and capability status</h2></div><div class="demo-button-row" role="group" aria-label="Client scenarios">
     {#each SCENARIOS as item (item.id)}<button type="button" class={['demo-button', scenario === item.id && 'active']} onclick={() => { scenario = item.id }}>{item.label}</button>{/each}

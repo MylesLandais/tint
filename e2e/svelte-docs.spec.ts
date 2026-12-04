@@ -504,16 +504,12 @@ test('Voice Input docs keep draft and availability controlled', async ({ page })
   await expect(page.getByRole('textbox', { name: 'Draft' })).toHaveValue('Existing words')
 })
 
-test('Framebuffer docs discover sessions and keep selection keyboard accessible', async ({ page }) => {
-  await page.route('**/api/workspace/list_sessions', async (route) => {
-    await route.fulfill({ contentType: 'application/json', body: JSON.stringify({ sessions: [
-      { account_id: 'alpha' }, { account_id: 'beta' },
-    ] }) })
-  })
+test('Framebuffer docs stream mock sessions and keep selection keyboard accessible', async ({ page }) => {
   await page.goto('/#/components/framebuffer')
   const tabs = page.getByRole('tablist', { name: 'Game clients' })
   await expect(tabs.getByRole('tab', { name: 'alpha' })).toHaveAttribute('aria-selected', 'true')
   await expect(page.getByRole('img', { name: 'alpha native framebuffer' })).toBeVisible()
+  await expect(page.getByText('alpha · Live')).toBeVisible()
   await tabs.getByRole('tab', { name: 'beta' }).click()
   await expect(page.getByRole('img', { name: 'beta native framebuffer' })).toBeVisible()
   await page.keyboard.press('ArrowLeft')

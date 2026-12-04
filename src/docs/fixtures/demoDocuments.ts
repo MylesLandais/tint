@@ -24,7 +24,7 @@ export const DEMO_FEED: FeedDocument = {
       slug: 'ACME',
       name: 'Acme Tech',
       description: 'Default demo room — YouTube, Reddit, TikTok fan-out with stale media snapshots',
-      avatarUrl: '/images/snapshots/acme-yt-nas.svg',
+      avatarUrl: `${import.meta.env.BASE_URL}images/snapshots/acme-yt-nas.svg`,
     },
     {
       id: 'ch-nova',
@@ -185,7 +185,7 @@ export const DEMO_FEED: FeedDocument = {
       readState: 'unread',
       contentKind: 'video',
       artifactStatus: 'ready',
-      media: { kind: 'image', url: '/images/snapshots/yt-stale.svg', width: 640, height: 360 },
+      media: { kind: 'image', url: `${import.meta.env.BASE_URL}images/snapshots/yt-stale.svg`, width: 640, height: 360 },
       body: 'Full lookbook notes.\n\nSoft daylight, linen textures, and a short narration track you can cache offline.',
     },
     {
@@ -199,7 +199,7 @@ export const DEMO_FEED: FeedDocument = {
       readState: 'read',
       contentKind: 'video',
       artifactStatus: 'none',
-      media: { kind: 'image', url: '/images/snapshots/yt-stale.svg', width: 640, height: 360 },
+      media: { kind: 'image', url: `${import.meta.env.BASE_URL}images/snapshots/yt-stale.svg`, width: 640, height: 360 },
       body: 'Recap chapters and links from the stream.',
     },
     {
@@ -212,7 +212,7 @@ export const DEMO_FEED: FeedDocument = {
       tags: ['vlog'],
       readState: 'unread',
       contentKind: 'video',
-      media: { kind: 'image', url: '/images/snapshots/yt-stale.svg', width: 640, height: 360 },
+      media: { kind: 'image', url: `${import.meta.env.BASE_URL}images/snapshots/yt-stale.svg`, width: 640, height: 360 },
       body: 'Tour chapters with timestamps for the lighting rack and audio chain.',
     },
     // Nova · TikTok
@@ -268,7 +268,7 @@ export const DEMO_FEED: FeedDocument = {
       artifactStatus: 'ready',
       media: {
         kind: 'image',
-        url: '/images/snapshots/acme-yt-nas.svg',
+        url: `${import.meta.env.BASE_URL}images/snapshots/acme-yt-nas.svg`,
         width: 640,
         height: 360,
       },
@@ -297,7 +297,7 @@ export const DEMO_FEED: FeedDocument = {
       contentKind: 'video',
       media: {
         kind: 'image',
-        url: '/images/snapshots/acme-yt-wan.svg',
+        url: `${import.meta.env.BASE_URL}images/snapshots/acme-yt-wan.svg`,
         width: 640,
         height: 360,
       },
@@ -320,7 +320,7 @@ export const DEMO_FEED: FeedDocument = {
       artifactStatus: 'queued',
       media: {
         kind: 'image',
-        url: '/images/snapshots/acme-yt-gpu.svg',
+        url: `${import.meta.env.BASE_URL}images/snapshots/acme-yt-gpu.svg`,
         width: 640,
         height: 360,
       },
@@ -374,7 +374,7 @@ export const DEMO_FEED: FeedDocument = {
       contentKind: 'video',
       media: {
         kind: 'image',
-        url: '/images/snapshots/acme-tt-cables.svg',
+        url: `${import.meta.env.BASE_URL}images/snapshots/acme-tt-cables.svg`,
         width: 360,
         height: 640,
       },
@@ -392,7 +392,7 @@ export const DEMO_FEED: FeedDocument = {
       contentKind: 'video',
       media: {
         kind: 'image',
-        url: '/images/snapshots/acme-tt-lab.svg',
+        url: `${import.meta.env.BASE_URL}images/snapshots/acme-tt-lab.svg`,
         width: 360,
         height: 640,
       },
