@@ -1,5 +1,7 @@
 import {
   PRESENTATION_SCHEMA_VERSION,
+  validateCommandEnvelope,
+  validateGeometry,
   type CommandReceipt,
   type EntityDetail,
   type EntitySummary,
@@ -481,6 +483,16 @@ export function createSatisfactoryClient(
   }
 
   function dispatchCommand(command: PresentationCommand): CommandReceipt {
+    const envelope = validateCommandEnvelope(command)
+    if (!envelope.ok) return { ok: false, operationId: command?.operationId ?? '', code: 'VALIDATION_ERROR', message: envelope.message }
+    if ('geometry' in command.payload) {
+      const { frameRef, geometry } = command.payload
+      if (frameRef.id !== FRAME.id || frameRef.revision !== FRAME.revision) {
+        return { ok: false, operationId: command.operationId, code: 'VALIDATION_ERROR', message: 'Unknown map frame.' }
+      }
+      const shape = validateGeometry(geometry, FRAME)
+      if (!shape.ok) return { ok: false, operationId: command.operationId, code: 'VALIDATION_ERROR', message: shape.message }
+    }
     const attachmentError = checkPersistentAttachments(command)
     if (attachmentError) return attachmentError
     const receipt = applyCommand(command)

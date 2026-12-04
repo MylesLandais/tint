@@ -9,6 +9,7 @@ import {
   logicalPlaneToGtadb,
   screenToWorld,
   validateGeometry,
+  validateCommandEnvelope,
   worldToScreen,
   zoomAroundScreenPoint,
 } from './index'
@@ -283,5 +284,13 @@ describe('createMockPresentationClient invariants', () => {
     const batch = await client.pollEvents('gta6.map', snap.snapshot.eventCursor)
     expect(batch.events.length).toBe(1)
     expect(batch.events[0].commandType).toBe('annotation.create')
+  })
+})
+
+describe('presentation wire commands', () => {
+  it('rejects malformed and unknown operations before dispatch dereferences their payloads', () => {
+    for (const type of ['annotation.create', 'anchor.move', 'layout.move', 'drawing.create', 'unknown']) {
+      expect(validateCommandEnvelope({ type, operationId: 'client-1', payload: { viewId: 'gta6.map' } }).ok).toBe(false)
+    }
   })
 })

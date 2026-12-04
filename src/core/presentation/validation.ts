@@ -2,11 +2,11 @@
  * Runtime validation for spatial frames, geometry, and command envelopes.
  * Compile-time TypeScript types do not validate wire bytes or user input.
  */
-import type { FrameBounds, Geometry, Position, PresentationCommand, SpatialFrame } from './contracts'
+import type { FrameBounds, Geometry, Position, SpatialFrame } from './contracts'
 
 export type ValidationResult = { ok: true } | { ok: false; message: string }
 
-export function isFinitePosition(pos: Position, expectedDimension?: 2 | 3): boolean {
+export function isFinitePosition(pos: unknown, expectedDimension?: 2 | 3): pos is Position {
   if (!Array.isArray(pos)) return false
   if (pos.length !== 2 && pos.length !== 3) return false
   if (expectedDimension !== undefined && pos.length !== expectedDimension) return false
@@ -113,15 +113,54 @@ export function intersectsBounds(
   return !(box.maxX < min[0] || box.minX > max[0] || box.maxY < min[1] || box.minY > max[1])
 }
 
-export function validateCommandEnvelope(command: PresentationCommand): ValidationResult {
-  if (!command || typeof command !== 'object') {
-    return { ok: false, message: 'Command object is required.' }
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function isOwner(value: unknown): boolean {
+  return isRecord(value) && (value.kind === 'group' || value.kind === 'individual')
+    && typeof value.id === 'string' && typeof value.label === 'string'
+}
+
+function isAttachment(value: unknown): boolean {
+  return isRecord(value) && typeof value.id === 'string' && typeof value.title === 'string'
+    && (value.kind === 'image' || value.kind === 'video') && typeof value.url === 'string'
+    && (value.posterUrl === undefined || typeof value.posterUrl === 'string')
+    && (value.status === 'ready' || value.status === 'pending_ingestion')
+}
+
+function validPayload(type: unknown, p: Record<string, unknown>): boolean {
+  const has = (...fields: string[]) => fields.every(key => typeof p[key] === 'string' && p[key] !== '')
+  const frame = isRecord(p.frameRef) && typeof p.frameRef.id === 'string' && typeof p.frameRef.revision === 'string'
+  const point = isRecord(p.geometry) && p.geometry.kind === 'point' && isFinitePosition(p.geometry.position, 2)
+  switch (type) {
+    case 'annotation.create':
+      return has('viewId', 'partitionId', 'title') && typeof p.body === 'string' && frame && point
+        && (p.kind === undefined || p.kind === 'post' || p.kind === 'objective')
+        && (p.progressOwner === undefined || isOwner(p.progressOwner))
+        && (p.attachments === undefined || (Array.isArray(p.attachments) && p.attachments.every(isAttachment)))
+        && (p.attachmentIds === undefined || (Array.isArray(p.attachmentIds) && p.attachmentIds.every(id => typeof id === 'string')))
+    case 'anchor.move': return has('anchorId', 'expectedRevision', 'partitionId') && frame && point
+    case 'anchor.remove': return has('anchorId', 'expectedRevision')
+    case 'layout.move': return has('placementId', 'viewId', 'expectedRevision') && isFinitePosition(p.position, 2)
+    case 'objective.progress.set':
+      return has('objectiveId', 'contextId', 'expectedRevision') && isOwner(p.ownerRef)
+        && ['planned', 'active', 'blocked', 'done'].some(state => state === p.state)
+    case 'drawing.create':
+      return has('viewId', 'partitionId') && frame && isRecord(p.geometry)
+        && isRecord(p.style) && (p.style.kind === 'stroke' || p.style.kind === 'arrow' || p.style.kind === 'text')
+        && (p.style.label === undefined || typeof p.style.label === 'string')
+    case 'drawing.remove': return has('drawingId', 'expectedRevision')
+    default: return false
   }
-  if (typeof command.operationId !== 'string' || command.operationId.trim() === '') {
+}
+
+export function validateCommandEnvelope(command: unknown): ValidationResult {
+  if (!isRecord(command) || typeof command.operationId !== 'string' || !command.operationId.trim()) {
     return { ok: false, message: 'Command requires a non-empty operationId.' }
   }
-  if (!command.payload || typeof command.payload !== 'object') {
-    return { ok: false, message: 'Command payload is required.' }
+  if (!isRecord(command.payload) || !validPayload(command.type, command.payload)) {
+    return { ok: false, message: 'Invalid payload for the requested presentation command.' }
   }
   return { ok: true }
 }
