@@ -41,7 +41,7 @@
 
   async function ingestFiles(fileList: FileList | File[]) {
     error = null
-    const files = Array.from(fileList)
+    const files = multiple ? Array.from(fileList) : Array.from(fileList).slice(0, 1)
     if (files.length === 0) return
 
     const added: AttachmentSummary[] = []
@@ -54,19 +54,15 @@
       }
       const kind: 'image' | 'video' = isVideo ? 'video' : 'image'
       let url: string
-      let attribution: string | undefined
-
-      if (file.size <= maxInlineBytes) {
-        try {
-          url = await readAsDataUrl(file)
-          attribution = 'Saved in local browser cache'
-        } catch {
-          error = `Failed to read ${file.name}`
-          continue
-        }
-      } else {
-        url = URL.createObjectURL(file)
-        attribution = 'Local session only (exceeds browser cache size limit)'
+      if (file.size > maxInlineBytes) {
+        error = `Choose a smaller file. ${file.name} exceeds the ${maxInlineBytes.toLocaleString()} byte attachment limit.`
+        continue
+      }
+      try {
+        url = await readAsDataUrl(file)
+      } catch {
+        error = `Failed to read ${file.name}`
+        continue
       }
 
       added.push({
@@ -75,7 +71,6 @@
         title: file.name,
         url,
         status: 'ready',
-        attribution,
       })
     }
 
@@ -133,6 +128,7 @@
   <input
     bind:this={fileInput}
     type="file"
+    aria-label={label}
     {accept}
     {multiple}
     class="sr-only"
@@ -309,8 +305,8 @@
     inset: 0;
     display: grid;
     place-items: center;
-    background: rgba(0, 0, 0, 0.45);
-    color: #fff;
+    background: var(--tint-chrome);
+    color: var(--tint-chrome-ink);
   }
 
   .video-fallback {

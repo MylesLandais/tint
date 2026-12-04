@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { attachmentPresets, crewOwners } from '../demos/gta6-map/composer'
   import { onMount } from 'svelte'
   import { ExternalLink } from '@lucide/svelte'
   import {
@@ -98,6 +99,8 @@
     { prop: 'presence', type: 'readonly PresenceParticipant[]', description: 'Optional ephemeral cursor/selection presence overlays. No network transport is implied.' },
     { prop: 'showToolbar', type: 'boolean', description: 'Attach floating tool, layer, and camera docks directly to the canvas edges (default true).' },
     { prop: 'showInspector', type: 'boolean', description: 'Open the floating Inspector card when an item is selected (default true).' },
+    { prop: 'attachmentPresets', type: 'readonly AttachmentPreset[]', description: 'Optional host-supplied media choices for the post composer.' },
+    { prop: 'progressOwners', type: "readonly ObjectiveProgress['ownerRef'][]", description: 'Optional owner choices for new objectives. The host supplies the default when omitted.' },
     { prop: 'height', type: 'number | string', description: 'Canvas container height in pixels or any CSS length such as "100%" (default 540).' },
     { prop: 'onSelectionChange', type: '(selection: CanvasSelection) => void', description: 'Called when a spatial pin, drawing, graph node, or list item is selected.' },
     { prop: 'onCommand', type: '(command: PresentationCommand) => void', description: 'Emits idempotent, revision-checked mutation intents (annotation.create, anchor.move, layout.move, drawing.create, objective.progress.set).' },
@@ -143,6 +146,8 @@
 
     {#if snapshot}
       <Canvas
+        {attachmentPresets}
+        progressOwners={mode === 'campaign.tavern.upper' ? [{ kind: 'individual', id: 'campaign.gm', label: 'Game master' }] : crewOwners}
         {snapshot}
         {selection}
         {selectedEntity}
@@ -165,10 +170,18 @@
       <pre class="code-block"><code>{toolbarUsage}</code></pre>
     </section>
 
+    <section class="doc-section" id="attachments">
+      <h2>Attachments</h2>
+      <p>Import <code>AttachmentPicker</code> and <code>AttachmentList</code> from
+        <code>@nebula/tint/attachments</code>. Pass the picker an attachments array and
+        an <code>onChange</code> callback. It reads selected images and videos into data URLs.
+        The host owns saving the resulting array and reporting storage errors.</p>
+    </section>
+
     <section class="doc-section" id="architecture">
       <h2>Contract split</h2>
       <p>
-        <code>Canvas</code> enforces Tint's four-contract presentation split: domain identity is owned by the host
+        Import the framework-neutral contracts from <code>@nebula/tint/presentation</code>. In a <code>Canvas</code> host, domain identity is owned by the host
         service, read projections are filtered and bounded per principal, mutations flow through idempotent
         <code>PresentationCommand</code> envelopes with optimistic revision tokens, and camera/pan/zoom state stays
         strictly local to the viewport.

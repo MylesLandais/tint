@@ -3,6 +3,7 @@
 
 /** Subpaths documented on another package's page (subpath -> route slug). */
 export const GROUPED_DOCS = {
+  toolbar: 'canvas', attachments: 'canvas', presentation: 'canvas',
   session: 'watch-together',
   'media-player': 'media', 'video-player': 'media', 'settings-popout': 'media',
   'workspace-grid': 'workspace', 'media-workspace': 'workspace',

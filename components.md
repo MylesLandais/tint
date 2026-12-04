@@ -54,6 +54,7 @@ How to add a component: [CONTRIBUTING.md](CONTRIBUTING.md). Design rules:
 |---|---|---|---|
 | `@nebula/tint/activity` | `ActivityFeed`, `ActivityFeedRow` | Activity (`#/components/activity`) | Ranked activity with controlled sort and selection. |
 | `@nebula/tint/annotation` | `AnnotationCanvas` | Annotation Canvas (`#/components/annotation`) | Controlled image regions and vector drawing gestures. |
+| `@nebula/tint/attachments` | `AttachmentList`, `AttachmentPicker` | Canvas & Maps (`#/components/canvas`) | Shares the Canvas & Maps page. |
 | `@nebula/tint/audio-engine` | `AudioEngineProvider` | DJ and Audio Controls (`#/components/dj`) | Shares the DJ and Audio Controls page. |
 | `@nebula/tint/audio-workspace` | `Midnight128Workspace`, `TrackImportController` | Midnight 128 Workspace (`#/components/midnight-128`) | Shares the Midnight 128 Workspace page. |
 | `@nebula/tint/board` | `BoardCard`, `BoardDetail`, `BoardLayout`, `BoardLayoutToggle` | Board (`#/components/board`) | Controlled masonry and kanban board with a selected detail. |
@@ -76,6 +77,7 @@ How to add a component: [CONTRIBUTING.md](CONTRIBUTING.md). Design rules:
 | `@nebula/tint/media-player` | `MediaPlaceholder`, `MediaPlayer`, `MediaScrubber`, `MediaThumb`, `PlaybackQueue`, `SettingsPopout`, `Slider`, `VideoPlayer`, `VolumeControl`, `Waveform` | Media (`#/components/media`) | Shares the Media page. |
 | `@nebula/tint/media-workspace` | `CellPopover`, `CollectionWorkspace`, `DataFilterControls`, `DataMasonry`, `DataTable`, `DatasetEditor`, `DatasetGrid`, `EventReviewControls`, `InfiniteRows`, `MediaWorkspace`, `RecordPanel`, `RowMenu`, `TableColumnsMenu`, `TablePager`, `TableToolbar`, `ViewBar`, `WorkspaceGrid` | Workspace Layouts (`#/components/workspace`) | Shares the Workspace Layouts page. |
 | `@nebula/tint/policy` | `PolicyDryRun`, `PolicyEditor`, `PolicyTable` | Policy (`#/components/policy`) | Controlled rule editor, dry-run, table, and workflow graph. |
+| `@nebula/tint/presentation` | — | Canvas & Maps (`#/components/canvas`) | Shares the Canvas & Maps page. |
 | `@nebula/tint/release-chart` | `ReleaseChart` | Charts (`#/components/release-chart`) | Accessible SVG scatter and release score charts. |
 | `@nebula/tint/scatter-plot` | `ScatterPlot` | Charts (`#/components/release-chart`) | Shares the Charts page. |
 | `@nebula/tint/session` | `ParticipantList`, `RequestQueue`, `SessionHeader`, `StageView`, `SyncStatus` | Watch together (`#/components/watch-together`) | Shares the Watch together page. |
@@ -85,6 +87,7 @@ How to add a component: [CONTRIBUTING.md](CONTRIBUTING.md). Design rules:
 | `@nebula/tint/terminal` | `TerminalConsole` | Terminal (`#/components/terminal`) | xterm over a host-owned session and connection state. |
 | `@nebula/tint/tile-map` | `TileMapViewport` | Tile Map (`#/components/tile-map`) | Keyboard-controlled map over a host-owned exploration client. |
 | `@nebula/tint/timeline` | `AutomationLane`, `BeatGridOverlay`, `TransitionRegion`, `WaveformCanvas` | Graph and Timeline (`#/components/graph`) | Shares the Graph and Timeline page. |
+| `@nebula/tint/toolbar` | `FloatingToolbar`, `ToolbarAction`, `ToolbarDivider` | Canvas & Maps (`#/components/canvas`) | Shares the Canvas & Maps page. |
 | `@nebula/tint/video-player` | `MediaPlaceholder`, `MediaPlayer`, `MediaScrubber`, `MediaThumb`, `PlaybackQueue`, `SettingsPopout`, `Slider`, `VideoPlayer`, `VolumeControl`, `Waveform` | Media (`#/components/media`) | Shares the Media page. |
 | `@nebula/tint/workspace-grid` | `CellPopover`, `CollectionWorkspace`, `DataFilterControls`, `DataMasonry`, `DataTable`, `DatasetEditor`, `DatasetGrid`, `EventReviewControls`, `InfiniteRows`, `MediaWorkspace`, `RecordPanel`, `RowMenu`, `TableColumnsMenu`, `TablePager`, `TableToolbar`, `ViewBar`, `WorkspaceGrid` | Workspace Layouts (`#/components/workspace`) | Shares the Workspace Layouts page. |
 
@@ -105,14 +108,6 @@ How to add a component: [CONTRIBUTING.md](CONTRIBUTING.md). Design rules:
 | `@nebula/tint/auth-client` | — | — | 9 runtime exports; no docs page. |
 | `@nebula/tint/client/svelte` | — | — | 11 runtime exports; no docs page. |
 | `@nebula/tint/socket` | — | — | 0 runtime exports; no docs page. |
-
-## Undocumented
-
-| Import | Components | Docs page | Purpose |
-|---|---|---|---|
-| `@nebula/tint/attachments` | `AttachmentList`, `AttachmentPicker` | — | 0 runtime exports; no docs page. |
-| `@nebula/tint/presentation` | — | — | 0 runtime exports; no docs page. |
-| `@nebula/tint/toolbar` | `FloatingToolbar`, `ToolbarAction`, `ToolbarDivider` | — | 0 runtime exports; no docs page. |
 
 ## Stylesheets
 

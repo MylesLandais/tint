@@ -20,7 +20,7 @@ export type DocsGraphNode = {
 export const docsGraphNodes: readonly DocsGraphNode[] = [
   { id: "activity", imports: ["badge", "identity"], position: {"x": 340, "y": -1125} },
   { id: "annotation", imports: [], position: {"x": 0, "y": -1425} },
-  { id: "attachments", imports: ["icon"], position: {"x": 340, "y": -975} },
+  { id: "attachments", imports: ["dialog", "icon"], position: {"x": 340, "y": -975} },
   { id: "audio-engine", imports: [], position: {"x": 0, "y": -1275} },
   { id: "audio-input", imports: ["icon"], position: {"x": 340, "y": -825} },
   { id: "audio-workspace", imports: ["audio-engine", "dj"], position: {"x": 680, "y": -675} },

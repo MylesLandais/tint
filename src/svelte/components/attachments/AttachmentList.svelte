@@ -1,6 +1,7 @@
 <script lang="ts">
-  import { Play, X } from '@lucide/svelte'
+  import { Play } from '@lucide/svelte'
   import type { AttachmentSummary } from '../../../core/presentation'
+  import Dialog from '../dialog/Dialog.svelte'
   import Icon from '../icon/Icon.svelte'
 
   type Props = {
@@ -65,23 +66,9 @@
   </div>
 {/if}
 
-{#if lightbox}
-  <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-  <div
-    class="lightbox"
-    role="dialog"
-    aria-modal="true"
-    aria-label={lightbox.title}
-    tabindex="-1"
-    onclick={() => (lightbox = null)}
-    onkeydown={(event) => { if (event.key === 'Escape') lightbox = null }}
-  >
-    <button type="button" class="lightbox-close" aria-label="Close preview" onclick={() => (lightbox = null)}>
-      <Icon icon={X} size="sm" />
-    </button>
-    <img src={lightbox.url} alt={lightbox.title} class="lightbox-img" />
-  </div>
-{/if}
+<Dialog open={Boolean(lightbox)} title={lightbox?.title ?? 'Image preview'} onOpenChange={(open) => { if (!open) lightbox = null }}>
+  {#if lightbox}<img src={lightbox.url} alt={lightbox.title} class="lightbox-img" />{/if}
+</Dialog>
 
 <style>
   .tint-attachment-list {
@@ -150,7 +137,7 @@
     max-height: 13rem;
     object-fit: cover;
     border-radius: 0.3rem;
-    background: #000;
+    background: var(--tint-chrome);
   }
 
   .play-label {
@@ -161,8 +148,8 @@
     gap: 0.35rem;
     padding: 0.3rem 0.65rem;
     border-radius: 999px;
-    background: rgba(15, 23, 42, 0.84);
-    color: #fff;
+    background: var(--tint-chrome);
+    color: var(--tint-chrome-ink);
     font-size: 0.72rem;
     font-weight: 600;
   }
@@ -172,36 +159,12 @@
     color: var(--tint-muted);
   }
 
-  .lightbox {
-    position: fixed;
-    inset: 0;
-    z-index: 80;
-    display: grid;
-    place-items: center;
-    padding: 2rem;
-    background: rgba(8, 12, 20, 0.85);
-    backdrop-filter: blur(6px);
-  }
-
-  .lightbox-close {
-    position: fixed;
-    top: 1rem;
-    right: 1rem;
-    display: inline-grid;
-    place-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    border-radius: 999px;
-    background: rgba(15, 23, 42, 0.8);
-    color: #fff;
-    cursor: pointer;
-  }
-
   .lightbox-img {
-    max-width: min(92vw, 72rem);
-    max-height: 88vh;
+    display: block;
+    max-width: 100%;
+    margin-inline: auto;
+    max-height: 70dvh;
     border-radius: var(--tint-radius-md);
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+    box-shadow: 0 20px 60px var(--tint-shadow-color);
   }
 </style>
