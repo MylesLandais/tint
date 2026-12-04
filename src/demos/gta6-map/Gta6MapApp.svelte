@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { attachmentPresets, crewOwners } from './composer'
   import { untrack } from 'svelte'
   import { ArrowLeft, Moon, Sun } from '@lucide/svelte'
   import {
@@ -117,6 +118,8 @@
   <main class="proto-stage">
     {#if mapSnapshot}
       <Canvas
+        {attachmentPresets}
+        progressOwners={crewOwners}
         snapshot={mapSnapshot}
         {selection}
         {selectedEntity}

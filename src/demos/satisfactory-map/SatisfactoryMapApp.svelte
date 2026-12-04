@@ -160,6 +160,10 @@
         {snapshot}
         {selection}
         {selectedEntity}
+        progressOwners={[
+          { kind: 'group', id: 'pioneers', label: 'Factory team' },
+          { kind: 'individual', id: 'pioneer', label: 'My progress' },
+        ]}
         {filterFields}
         {filterModel}
         onFilterModelChange={(next) => (filterModel = next)}
