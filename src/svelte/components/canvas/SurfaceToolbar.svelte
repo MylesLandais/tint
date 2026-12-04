@@ -58,6 +58,7 @@
     onToggleList,
   }: Props = $props()
 
+  let topDock = $state<HTMLDivElement>()
   let openPanel = $state<'layers' | 'filters' | null>(null)
 
   type ToolItem = {
@@ -87,13 +88,25 @@
     openPanel = openPanel === panel ? null : panel
   }
 
+  export function closePanel(): boolean {
+    if (!openPanel) return false
+    const trigger = openPanel === 'layers' ? 'Layers' : 'Filters'
+    openPanel = null
+    topDock?.querySelector<HTMLButtonElement>(`button[aria-label="${trigger}"]`)?.focus()
+    return true
+  }
+
+  export function focusItems() {
+    topDock?.querySelector<HTMLButtonElement>('button[aria-label="Items"]')?.focus()
+  }
+
   function removeFilter(filterId: string) {
     onFilterModelChange?.({ items: filterModel.items.filter((item) => item.id !== filterId) })
   }
 </script>
 
 <!-- Top-left: Layers, Filters, and Items attached directly to the canvas -->
-<div class="top-left-cluster">
+<div class="top-left-cluster" bind:this={topDock}>
   <div class="top-left-row">
     <FloatingToolbar label="Layers, filters, and items">
       {#if layers.length > 0}
@@ -152,7 +165,7 @@
             <button type="button" class="mini-link" onclick={() => onSetAllLayers(true)}>All</button>
             <button type="button" class="mini-link" onclick={() => onSetAllLayers(false)}>None</button>
           {/if}
-          <button type="button" class="close-mini" aria-label="Close layers" onclick={() => (openPanel = null)}>×</button>
+          <button type="button" class="close-mini" aria-label="Close layers" onclick={closePanel}>×</button>
         </div>
       </div>
       <div class="layers-list">
@@ -183,7 +196,7 @@
           {#if activeFilterCount > 0}
             <button type="button" class="mini-link" onclick={() => onFilterModelChange({ items: [] })}>Clear</button>
           {/if}
-          <button type="button" class="close-mini" aria-label="Close filters" onclick={() => (openPanel = null)}>×</button>
+          <button type="button" class="close-mini" aria-label="Close filters" onclick={closePanel}>×</button>
         </div>
       </div>
       <DataFilterControls

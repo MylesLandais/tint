@@ -243,12 +243,15 @@
   }
 
   .brand {
+    min-width: 0;
     display: flex;
     align-items: center;
     gap: 0.5rem;
   }
 
   .brand h1 {
+    overflow: hidden;
+    text-overflow: ellipsis;
     margin: 0;
     font-size: 0.88rem;
     font-weight: 600;
@@ -325,6 +328,9 @@
   }
 
   @media (max-width: 780px) {
+    .bar-left { gap: 0.35rem; }
+    .bar-right { flex: 0 0 auto; }
+    .sep { display: none; }
     .pill,
     .back-link span {
       display: none;

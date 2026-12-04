@@ -77,6 +77,7 @@
   let manifestLoading = $state(false)
   let tileStates = $state<Record<string, TileLoadState>>({})
   let tileRetries = $state<Record<string, number>>({})
+  let detailsButton = $state<HTMLButtonElement>()
   let detailsOpen = $state(false)
   let copiedDigest = $state(false)
   let loadSeq = 0
@@ -372,6 +373,13 @@
     return url.href
   }
 
+  export function closeSourceDetails(): boolean {
+    if (!detailsOpen) return false
+    detailsOpen = false
+    detailsButton?.focus()
+    return true
+  }
+
   function copyDigest() {
     if (!manifestDigest || typeof navigator === 'undefined') return
     void navigator.clipboard?.writeText(manifestDigest).then(() => {
@@ -610,7 +618,7 @@
 <div class="map-shell">
   <span id={keyboardHelpId} hidden>Use the arrow keys to pan. Enter places the active post or objective at the center. For drawing, press Enter to start, move with arrow keys, then press Enter to finish. Escape cancels.</span>
   <!-- The spatial application handles pan, placement and drawing from its focus target. -->
-  <!-- svelte-ignore a11y_no_noninteractive_tabindex a11y_no_noninteractive_element_interactions -->
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
   <div
     bind:this={stageEl}
     class="map-stage"
@@ -830,7 +838,7 @@
             <button type="button" class="retry-btn" onclick={retryLoad}>Retry</button>
           {/if}
           {#if isTileSource}
-            <button type="button" class="meta-btn" aria-expanded={detailsOpen} onclick={() => (detailsOpen = !detailsOpen)}>
+            <button type="button" class="meta-btn" bind:this={detailsButton} aria-expanded={detailsOpen} onclick={() => (detailsOpen = !detailsOpen)}>
               Source details
             </button>
             {#if primarySource?.attributionUrl}
@@ -978,14 +986,15 @@
     box-shadow: 0 2px 6px var(--tint-shadow-color);
   }
   .pin[data-symbol='place'] {
-    background: var(--pin-color, var(--tint-info));
-    color: var(--tint-on-accent);
+    border-color: var(--pin-color, var(--tint-info));
+    background: var(--tint-panel);
+    color: var(--tint-ink);
   }
   .pin[data-symbol='place'][data-uncertain] {
-    background: var(--tint-warning);
-    color: var(--tint-ink);
+    background: var(--tint-warning-soft);
+    color: var(--tint-warning-ink);
     border-style: dashed;
-    border-color: var(--tint-ink);
+    border-color: var(--tint-warning);
   }
   .pin[data-symbol='post'] {
     min-width: 1rem;
