@@ -15,7 +15,6 @@
     SelectionRef,
     ViewSnapshot,
   } from '../../../core/presentation'
-  import { DEMO_ATTACHMENTS } from '../../../core/presentation'
   import type { DataFilterField, DataFilterModel } from '../../../core/table/filterTypes'
   import { AttachmentPicker, type AttachmentPreset } from '../attachments'
   import AccessibleItemList from './AccessibleItemList.svelte'
@@ -32,6 +31,8 @@
     presence?: readonly PresenceParticipant[]
     showToolbar?: boolean
     showInspector?: boolean
+    attachmentPresets?: readonly AttachmentPreset[]
+    progressOwners?: readonly ObjectiveProgress['ownerRef'][]
     filterFields?: readonly DataFilterField[]
     filterModel?: DataFilterModel
     onFilterModelChange?: (model: DataFilterModel) => void
@@ -51,6 +52,8 @@
     presence = [],
     showToolbar = true,
     showInspector = true,
+    attachmentPresets = [],
+    progressOwners = [],
     filterFields = [],
     filterModel = { items: [] },
     onFilterModelChange,
@@ -65,7 +68,7 @@
   let localTool = $state<CanvasTool>('select')
   let activeTool = $derived(controlledTool ?? localTool)
   let listOpen = $state(false)
-  let hiddenLayers = $state<Set<string>>(new Set())
+  let layerOverrides = $state<Record<string, boolean>>({})
   let transform = $state<OrthoTransform>({ panX: 0, panY: 0, scale: 1 })
   let lastViewId = ''
   let opCounter = 0
@@ -78,12 +81,16 @@
   let draftTitle = $state('')
   let draftBody = $state('')
   let draftAttachments = $state<AttachmentSummary[]>([])
-  let draftOwner = $state<'group' | 'individual'>('group')
+  let draftOwnerIndex = $state(0)
+  let primarySelection = $derived(selection?.primary?.viewId === snapshot.view.id ? selection.primary : undefined)
 
-  const samplePresets: AttachmentPreset[] = [
-    { id: 'sample-img', label: 'Sample image', attachment: DEMO_ATTACHMENTS['asset.demo.screenshot'] },
-    { id: 'sample-clip', label: 'Sample clip', attachment: DEMO_ATTACHMENTS['asset.demo.clip'] },
-  ]
+  function clearComposer() {
+    pendingPlace = null
+    draftTitle = ''
+    draftBody = ''
+    draftAttachments = []
+    draftOwnerIndex = 0
+  }
 
   let toolHint = $derived.by(() => {
     if (pendingPlace) return null
@@ -100,7 +107,7 @@
   }
 
   let visibleLayerIds = $derived(
-    new Set(snapshot.layers.filter((layer) => !hiddenLayers.has(layer.id)).map((layer) => layer.id)),
+    new Set(snapshot.layers.filter((layer) => layerOverrides[layer.id] ?? layer.defaultVisible).map((layer) => layer.id)),
   )
 
   let visibleItems = $derived(snapshot.items.filter((item) => visibleLayerIds.has(item.layerId)))
@@ -111,8 +118,10 @@
   $effect(() => {
     if (snapshot.view.id !== lastViewId) {
       lastViewId = snapshot.view.id
-      hiddenLayers = new Set()
-      pendingPlace = null
+      layerOverrides = {}
+      listOpen = false
+      localTool = 'select'
+      clearComposer()
       queueMicrotask(() => {
         if (snapshot.view.kind === 'graph') graphRenderer?.fitView()
         else mapRenderer?.fitView('initial')
@@ -123,18 +132,15 @@
   function setTool(next: CanvasTool) {
     localTool = next
     onToolChange?.(next)
-    if (next !== 'post' && next !== 'objective') pendingPlace = null
+    clearComposer()
   }
 
   function toggleLayer(layerId: string) {
-    const next = new Set(hiddenLayers)
-    if (next.has(layerId)) next.delete(layerId)
-    else next.add(layerId)
-    hiddenLayers = next
+    layerOverrides = { ...layerOverrides, [layerId]: !visibleLayerIds.has(layerId) }
   }
 
   function setAllLayers(visible: boolean) {
-    hiddenLayers = visible ? new Set() : new Set(snapshot.layers.map((l) => l.id))
+    layerOverrides = Object.fromEntries(snapshot.layers.map((layer) => [layer.id, visible]))
   }
 
   function handleSelect(ref: SelectionRef | null) {
@@ -231,25 +237,16 @@
         geometry: { kind: 'point', position: [pendingPlace.position[0], pendingPlace.position[1]] },
         kind: pendingPlace.kind,
         attachments: draftAttachments.length > 0 ? draftAttachments.map((a) => ({ ...a })) : undefined,
-        progressOwner:
-          pendingPlace.kind === 'objective'
-            ? draftOwner === 'group'
-              ? { kind: 'group', id: 'group.crew.alpha', label: 'Crew Alpha (Shared)' }
-              : { kind: 'individual', id: 'crew.editor', label: 'My Progress' }
-            : undefined,
+        progressOwner: pendingPlace.kind === 'objective' ? progressOwners[draftOwnerIndex] : undefined,
       },
     })
-    draftTitle = ''
-    draftBody = ''
-    draftAttachments = []
-    pendingPlace = null
     setTool('select')
   }
 
   function handleKeyDown(event: KeyboardEvent) {
     if (event.key === 'Escape') {
       if (pendingPlace) {
-        pendingPlace = null
+        clearComposer()
       } else if (activeTool !== 'select') {
         setTool('select')
       } else {
@@ -285,7 +282,7 @@
           viewId={snapshot.view.id}
           items={graphItems}
           links={snapshot.links}
-          selectedEntityId={selection?.primary?.entityId}
+          selectedEntityId={primarySelection?.entityId}
           tool={activeTool}
           canMoveLayout={snapshot.capabilities.moveLayout}
           presence={viewPresence}
@@ -301,8 +298,8 @@
           frame={snapshot.frames[0]}
           sources={snapshot.sources}
           items={spatialItems}
-          selectedEntityId={selection?.primary?.entityId}
-          selectedItemId={selection?.primary?.renderItemId}
+          selectedEntityId={primarySelection?.entityId}
+          selectedItemId={primarySelection?.renderItemId}
           tool={activeTool}
           canMoveAnchor={snapshot.capabilities.moveAnchor}
           pendingPosition={pendingPlace?.position ?? null}
@@ -343,16 +340,16 @@
           <AccessibleItemList
             viewId={snapshot.view.id}
             items={visibleItems}
-            selectedEntityId={selection?.primary?.entityId}
+            selectedEntityId={primarySelection?.entityId}
             onSelect={handleSelect}
           />
         </div>
       {/if}
 
-      {#if showInspector && selectedEntity}
+      {#if showInspector && selectedEntity && primarySelection?.entityId === selectedEntity.id}
         <div class="floating-inspector">
           <InspectorHost
-            selection={selection?.primary}
+            selection={primarySelection}
             entity={selectedEntity}
             capabilities={snapshot.capabilities}
             frameLabel={`${snapshot.view.frameRef.id}@${snapshot.view.frameRef.revision}`}
@@ -376,7 +373,7 @@
           </div>
           <label>
             Title
-            <input type="text" required bind:value={draftTitle} placeholder={pendingPlace.kind === 'objective' ? 'Meet here next session' : 'This landing went badly'} />
+            <input type="text" required bind:value={draftTitle} placeholder={pendingPlace.kind === 'objective' ? 'Objective title' : 'Post title'} />
           </label>
           <label>
             Details
@@ -386,19 +383,20 @@
             <AttachmentPicker
               attachments={draftAttachments}
               onChange={(next) => (draftAttachments = next)}
-              presets={samplePresets}
+              presets={attachmentPresets}
             />
-          {:else}
+          {:else if progressOwners.length}
             <label>
               Progress owner
-              <select bind:value={draftOwner}>
-                <option value="group">Crew Alpha (Shared progress)</option>
-                <option value="individual">My progress (Personal)</option>
+              <select bind:value={draftOwnerIndex}>
+                {#each progressOwners as owner, index}
+                  <option value={index}>{owner.label}</option>
+                {/each}
               </select>
             </label>
           {/if}
           <div class="composer-actions">
-            <button type="button" onclick={() => { pendingPlace = null; draftAttachments = [] }}>Cancel</button>
+            <button type="button" onclick={clearComposer}>Cancel</button>
             <button type="submit" class="primary">Publish</button>
           </div>
         </form>

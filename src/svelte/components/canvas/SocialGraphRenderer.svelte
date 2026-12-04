@@ -121,14 +121,18 @@
     stageEl?.setPointerCapture(event.pointerId)
   }
 
-  function handleNodePointerDown(event: PointerEvent, item: GraphNodeItem) {
-    event.stopPropagation()
+  function selectNode(item: GraphNodeItem) {
     onSelect({
       viewId,
       renderItemId: item.id,
       entityId: item.entityId,
       placementId: item.placement.placementId,
     })
+  }
+
+  function handleNodePointerDown(event: PointerEvent, item: GraphNodeItem) {
+    event.stopPropagation()
+    selectNode(item)
     if (tool === 'select' && canMoveLayout) {
       const world = screenToWorld(localPoint(event), transform)
       nodeDrag = {
@@ -247,6 +251,7 @@
         style:width={`${item.placement.size?.width ?? 220}px`}
         aria-pressed={selected}
         onpointerdown={(event) => handleNodePointerDown(event, item)}
+        onclick={(event) => { if (event.detail === 0) selectNode(item) }}
       >
         <div class="node-head">
           <span class="node-kind">{item.entityKind.replace('_', ' ')}</span>

@@ -45,8 +45,47 @@ describe('Canvas (Svelte host)', () => {
     expect(screen.getByRole('button', { name: 'Draw' })).toBeDisabled()
     unmount()
 
-    render(Canvas, { props: { snapshot: graphSnap } })
+    const onSelectionChange = vi.fn()
+    render(Canvas, { props: { snapshot: graphSnap, onSelectionChange } })
     expect(screen.getByText('Jack of Hearts Club (unlocated)')).toBeInTheDocument()
     expect(screen.getByText('unlocated')).toBeInTheDocument()
+    await fireEvent.click(screen.getByRole('button', { name: /Jack of Hearts Club/ }), { detail: 0 })
+    expect(onSelectionChange).toHaveBeenCalledWith(expect.objectContaining({
+      primary: expect.objectContaining({ viewId: 'gta6.graph', placementId: expect.any(String) }),
+    }))
+  })
+
+  it('uses host layer defaults, preserves user overrides on refresh, and resets them for another view', async () => {
+    const client = createMockPresentationClient()
+    const map = await client.queryView({ viewId: 'gta6.map' })
+    const snapshot = { ...map, layers: map.layers.map(layer => ({
+      ...layer, defaultVisible: layer.id !== 'places',
+    })) }
+    const { rerender } = render(Canvas, { props: { snapshot } })
+    expect(screen.queryByText('L1')).toBeNull()
+    await fireEvent.click(screen.getByRole('button', { name: 'Layers' }))
+    await fireEvent.click(screen.getByRole('button', { name: 'All' }))
+    expect(screen.getByText('L1')).toBeInTheDocument()
+    await rerender({ snapshot: { ...snapshot, projectionId: 'refreshed' } })
+    expect(screen.getByText('L1')).toBeInTheDocument()
+    await rerender({ snapshot: { ...snapshot, view: { ...map.view, id: 'another-view' } } })
+    expect(screen.queryByText('L1')).toBeNull()
+  })
+
+  it('opens the inspector only for a matching entity and primary selection in the current view', async () => {
+    const client = createMockPresentationClient()
+    const snapshot = await client.queryView({ viewId: 'gta6.map' })
+    const selectedEntity = await client.getEntity('place.gtadb.L1')
+    const props = { snapshot, selectedEntity }
+    const primary = { entityId: 'place.gtadb.L1', renderItemId: 'item.L1', viewId: snapshot.view.id }
+    const { rerender } = render(Canvas, { props })
+    const inspector = () => screen.queryByRole('complementary', { name: 'Selected item inspector' })
+    expect(inspector()).toBeNull()
+    await rerender({ ...props, selection: { items: [primary], primary } })
+    expect(inspector()).toBeInTheDocument()
+    await rerender({ ...props, selection: { items: [primary], primary: { ...primary, entityId: 'place.gtadb.L2' } } })
+    expect(inspector()).toBeNull()
+    await rerender({ ...props, selection: { items: [primary], primary: { ...primary, viewId: 'gta6.graph' } } })
+    expect(inspector()).toBeNull()
   })
 })
