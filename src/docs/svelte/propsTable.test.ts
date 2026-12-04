@@ -32,6 +32,7 @@ const cases: readonly Case[] = [
   { doc: 'ActivityDoc.svelte', source: 'activity/types.ts', names: ['ActivityFeedProps', 'ActivityFeedRowProps'] },
   { doc: 'policy/PolicyDoc.svelte', source: 'policy/types.ts', names: ['PolicyEditorProps', 'PolicyDryRunProps', 'PolicyTableProps'] },
   { doc: 'NotifyDoc.svelte', source: 'notify/types.ts', names: ['NotificationBellProps', 'NotificationListProps', 'NotificationSettingsProps'] },
+  { doc: 'AvatarDoc.svelte', source: 'avatar/AvatarStage.svelte', names: ['Props'] },
   { doc: 'IdentityDoc.svelte', source: 'identity/types.ts', names: ['AvatarProps', 'AvatarGroupProps'] },
   { doc: 'SurfaceDoc.svelte', source: 'surface/Surface.svelte', names: ['Props'] },
   { doc: 'SurfaceDoc.svelte', source: 'surface/Card.svelte', names: ['Props'] },
