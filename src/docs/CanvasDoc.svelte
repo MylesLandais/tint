@@ -179,7 +179,7 @@
         without stacking header rows or dropdowns above the viewport. The Inspector opens as a floating panel only
         when an item is selected.
       </p>
-      <pre class="code-block"><code>{toolbarUsage}</code></pre>
+      <pre class="code-block" role="region" aria-label="Floating toolbar example" tabindex="0"><code>{toolbarUsage}</code></pre>
     </section>
 
     <section class="doc-section" id="attachments">
