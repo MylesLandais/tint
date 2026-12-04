@@ -29,6 +29,7 @@
 
   type Props = {
     viewId: string
+    label: string
     frame: SpatialFrame
     sources: readonly MapSource[]
     items: readonly SpatialItem[]
@@ -47,6 +48,7 @@
 
   let {
     viewId,
+    label,
     frame,
     sources,
     items,
@@ -63,6 +65,7 @@
     onCursorMove,
   }: Props = $props()
 
+  const keyboardHelpId = $props.id()
   let stageEl: HTMLDivElement | null = null
   let stageSize = $state({ width: 800, height: 520 })
   let camera = $state<Camera2D>({ centerX: 1250, centerY: 2000, pixelsPerUnit: 0.12 })
@@ -73,7 +76,7 @@
   let manifestError = $state<string | null>(null)
   let manifestLoading = $state(false)
   let tileStates = $state<Record<string, TileLoadState>>({})
-  let retryNonce = $state(0)
+  let tileRetries = $state<Record<string, number>>({})
   let detailsOpen = $state(false)
   let copiedDigest = $state(false)
   let loadSeq = 0
@@ -99,15 +102,16 @@
   )
 
   function resolveAssetUrl(raw: string): string {
-    const base = import.meta.env.BASE_URL || '/'
-    const cleanBase = base.endsWith('/') ? base : `${base}/`
-    const cleanPath = raw.startsWith('/') ? raw.slice(1) : raw
-    return `${cleanBase}${cleanPath}`
+    const base = new URL(import.meta.env.BASE_URL || '/', document.baseURI)
+    if (raw.startsWith('/') && !raw.startsWith('//')) {
+      return new URL(raw.slice(1), base).href
+    }
+    return new URL(raw, base).href
   }
 
   function tileZoomOf(tile: RasterTileEntry): number {
     const parts = tile.url.split('/')
-    return Number(parts[parts.length - 2]) || 0
+    return tile.zoom ?? (Number(parts[parts.length - 2]) || 0)
   }
 
   function projectWorld(world: Position2D): { x: number; y: number } {
@@ -197,6 +201,7 @@
     manifestLoading = true
     manifestError = null
     tileStates = {}
+    tileRetries = {}
     try {
       const response = await fetch(resolveAssetUrl(url))
       if (!response.ok) {
@@ -240,10 +245,12 @@
     }
     const nextStates = { ...tileStates }
     for (const [id, state] of Object.entries(nextStates)) {
-      if (state === 'error') nextStates[id] = 'loading'
+      if (state === 'error') {
+        nextStates[id] = 'loading'
+        tileRetries[id] = (tileRetries[id] ?? 0) + 1
+      }
     }
     tileStates = nextStates
-    retryNonce += 1
   }
 
   $effect(() => {
@@ -253,6 +260,7 @@
         void loadManifest(url)
       })
     } else {
+      loadSeq++
       manifest = null
       manifestDigest = ''
       manifestError = null
@@ -264,16 +272,28 @@
 
   $effect(() => {
     if (!stageEl || typeof ResizeObserver === 'undefined') return
+    let measured = false
     const ro = new ResizeObserver((entries) => {
       const rect = entries[0]?.contentRect
       if (rect && rect.width > 0 && rect.height > 0) {
-        const hadSize = stageSize.width > 0 && stageSize.height > 0
         stageSize = { width: rect.width, height: rect.height }
-        if (!hadSize) fitView('initial')
+        if (!measured) {
+          measured = true
+          fitView('initial')
+        }
       }
     })
     ro.observe(stageEl)
     return () => ro.disconnect()
+  })
+
+  const levelSpans = $derived.by(() => {
+    const spans = new Map<number, number>()
+    for (const tile of manifest?.descriptor.tiles ?? []) {
+      const zoom = tileZoomOf(tile)
+      if (!spans.has(zoom)) spans.set(zoom, tile.bounds.max[0] - tile.bounds.min[0])
+    }
+    return Array.from(spans.entries()).sort(([left], [right]) => left - right)
   })
 
   // Compute visible listed tiles for the current viewport
@@ -285,15 +305,15 @@
     const maxX = Math.max(tl[0], br[0])
     const minY = Math.min(tl[1], br[1])
     const maxY = Math.max(tl[1], br[1])
-    const sampleZ2 = manifest.descriptor.tiles.find((t) => tileZoomOf(t) === 2)
-    const z2Span = sampleZ2 ? sampleZ2.bounds.max[0] - sampleZ2.bounds.min[0] : 2048
-    const tilePx = manifest.descriptor.tile_pixels || 256
-    const showDetail = camera.pixelsPerUnit * z2Span >= tilePx * 0.88
+    let highestLevel = levelSpans[0]?.[0]
+    for (let i = 1; i < levelSpans.length; i++) {
+      if (camera.pixelsPerUnit * levelSpans[i - 1][1] < manifest.descriptor.tile_pixels * 0.88) break
+      highestLevel = levelSpans[i][0]
+    }
 
     return manifest.descriptor.tiles
       .filter((tile) => {
-        const z = tileZoomOf(tile)
-        if (z !== 2 && !(showDetail && z === 4)) return false
+        if (tileZoomOf(tile) > highestLevel) return false
         return (
           tile.bounds.min[0] < maxX &&
           tile.bounds.max[0] > minX &&
@@ -342,15 +362,14 @@
   }
 
   function tileUrl(tile: RasterTileEntry): string {
-    let raw = tile.url
-    if (primarySource?.manifestUrl && !raw.startsWith('/') && !raw.includes('://')) {
-      const manifestDir = primarySource.manifestUrl.split('/').slice(0, -1).join('/')
-      if (manifestDir && !raw.startsWith(`${manifestDir}/`)) {
-        raw = `${manifestDir}/${raw}`
-      }
-    }
-    const resolved = resolveAssetUrl(raw)
-    return retryNonce > 0 && tileStates[tile.id] !== 'ready' ? `${resolved}?retry=${retryNonce}` : resolved
+    const manifestUrl = resolveAssetUrl(primarySource?.manifestUrl ?? '')
+    // Existing packaged manifests use application-root tile paths; a remote
+    // manifest resolves absolute and relative references against its own URL.
+    const localRoot = tile.url.startsWith('/') && !tile.url.startsWith('//')
+      && new URL(manifestUrl).origin === window.location.origin
+    const url = new URL(localRoot ? resolveAssetUrl(tile.url) : tile.url, manifestUrl)
+    if (tileRetries[tile.id]) url.searchParams.set('retry', String(tileRetries[tile.id]))
+    return url.href
   }
 
   function copyDigest() {
@@ -365,6 +384,45 @@
     event.preventDefault()
     const factor = event.deltaY < 0 ? 1.18 : 1 / 1.18
     zoomBy(factor, localPoint(event))
+  }
+
+  export function focusStage() {
+    activeStroke = []
+    stageEl?.focus({ preventScroll: true })
+  }
+
+  function handleStageKeyDown(event: KeyboardEvent) {
+    if (event.target !== stageEl || event.ctrlKey || event.altKey || event.metaKey) return
+    if (event.key === 'Escape') {
+      activeStroke = []
+      return
+    }
+    const offset = (event.shiftKey ? 64 : 16) / camera.pixelsPerUnit
+    const dx = event.key === 'ArrowRight' ? offset : event.key === 'ArrowLeft' ? -offset : 0
+    const dy = event.key === 'ArrowDown' ? offset : event.key === 'ArrowUp' ? -offset : 0
+    if (dx || dy) {
+      event.preventDefault()
+      camera = { ...camera, centerX: camera.centerX + dx, centerY: camera.centerY + (yAxisUp ? -dy : dy) }
+      if (activeStroke.length && drawingPointerId === null) {
+        const point: Position2D = [camera.centerX, camera.centerY]
+        activeStroke = tool === 'draw-arrow' ? [activeStroke[0], point] : [...activeStroke, point]
+      }
+      return
+    }
+    if (event.key !== 'Enter' || event.repeat) return
+    const point: Position2D = [camera.centerX, camera.centerY]
+    if (tool === 'post' || tool === 'objective') {
+      event.preventDefault()
+      onPlaceAt(point)
+    } else if (tool === 'draw-stroke' || tool === 'draw-arrow') {
+      event.preventDefault()
+      if (!activeStroke.length) {
+        activeStroke = [point]
+      } else if (activeStroke.length > 1) {
+        onCreateDrawing({ kind: tool === 'draw-arrow' ? 'arrow' : 'stroke' }, { kind: 'line_string', positions: activeStroke })
+        activeStroke = []
+      }
+    }
   }
 
   function handleStagePointerDown(event: PointerEvent) {
@@ -550,20 +608,26 @@
 </script>
 
 <div class="map-shell">
+  <span id={keyboardHelpId} hidden>Use the arrow keys to pan. Enter places the active post or objective at the center. For drawing, press Enter to start, move with arrow keys, then press Enter to finish. Escape cancels.</span>
+  <!-- The spatial application handles pan, placement and drawing from its focus target. -->
+  <!-- svelte-ignore a11y_no_noninteractive_tabindex a11y_no_noninteractive_element_interactions -->
   <div
     bind:this={stageEl}
     class="map-stage"
     data-tool={tool}
     data-source-state={sourceStatus.state}
     role="application"
-    aria-label={isTileSource ? 'GTA VI interactive crew map' : 'Interactive spatial canvas'}
+    tabindex="0"
+    aria-label={label}
+    aria-describedby={keyboardHelpId}
+    onkeydown={handleStageKeyDown}
     onwheel={handleWheel}
     onpointerdown={handleStagePointerDown}
     onpointermove={handleStagePointerMove}
     onpointerup={handleStagePointerUp}
     onpointerleave={() => onCursorMove?.(undefined)}
   >
-    <!-- Registered raster tile layer (overview z2 strictly below detail z4) -->
+    <!-- Coarser raster levels remain underneath detail tiles while those load. -->
     {#if isTileSource}
       <div class="tiles-layer" aria-hidden="true">
         {#each visibleTiles as tile (tile.id)}
@@ -708,6 +772,7 @@
             aria-label={`${item.recordId ? `${item.recordId}: ` : ''}${item.label}`}
             aria-pressed={entry.selected}
             onpointerdown={(event) => handleMarkerPointerDown(event, item)}
+            onclick={(event) => { if (event.detail === 0) selectItem(item) }}
           >
             {#if item.recordId}
               <span class="pin-code">{item.recordId}</span>
@@ -827,6 +892,23 @@
     user-select: none;
     touch-action: none;
     cursor: grab;
+  }
+  .map-stage:focus-visible {
+    outline: var(--tint-focus-width) solid var(--tint-focus);
+    outline-offset: calc(-1 * var(--tint-focus-width));
+  }
+  .map-stage:focus-visible::after {
+    content: '+';
+    position: absolute;
+    z-index: 10;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: var(--tint-ink);
+    background: var(--tint-panel);
+    border-radius: 50%;
+    line-height: 1;
+    pointer-events: none;
   }
   .map-stage[data-tool='post'],
   .map-stage[data-tool='objective'],

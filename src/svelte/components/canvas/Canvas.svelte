@@ -75,7 +75,7 @@
   let lastViewId = ''
   let opCounter = 0
 
-  let titleInput: HTMLInputElement | undefined
+  let titleInput = $state<HTMLInputElement>()
   let mapRenderer: MapRenderer | undefined = $state()
   let graphRenderer: SocialGraphRenderer | undefined = $state()
 
@@ -100,10 +100,10 @@
 
   let toolHint = $derived.by(() => {
     if (pendingPlace) return null
-    if (activeTool === 'post') return 'Click anywhere on the canvas to drop a post · Esc to cancel'
-    if (activeTool === 'objective') return 'Click anywhere on the canvas to drop an objective · Esc to cancel'
-    if (activeTool === 'draw-stroke') return 'Drag on the canvas to draw a stroke · Esc to cancel'
-    if (activeTool === 'draw-arrow') return 'Drag on the canvas to draw an arrow · Esc to cancel'
+    if (activeTool === 'post') return 'Click to place a post, or use arrows and Enter · Esc to cancel'
+    if (activeTool === 'objective') return 'Click to place an objective, or use arrows and Enter · Esc to cancel'
+    if (activeTool === 'draw-stroke') return 'Drag to draw, or press Enter, move with arrows, then Enter'
+    if (activeTool === 'draw-arrow') return 'Drag an arrow, or press Enter, move with arrows, then Enter'
     return null
   })
 
@@ -531,7 +531,9 @@
     font-size: var(--tint-font-size-xs);
     font-weight: 500;
     pointer-events: none;
-    white-space: nowrap;
+    width: max-content;
+    max-width: calc(100% - 1.5rem);
+    text-align: center;
     box-shadow: 0 6px 18px var(--tint-shadow-color);
   }
   .composer {

@@ -35,6 +35,27 @@ describe('Canvas (Svelte host)', () => {
     )
   })
 
+  it('creates a stroke and opens the composer entirely by keyboard', async () => {
+    const client = createMockPresentationClient()
+    const snapshot = await client.queryView({ viewId: 'dotgrid.canvas' })
+    const onCommand = vi.fn()
+    render(Canvas, { props: { snapshot, onCommand } })
+    const stage = screen.getByRole('application', { name: snapshot.view.title })
+    await fireEvent.click(screen.getByRole('button', { name: 'Draw' }))
+    expect(stage).toHaveFocus()
+    await fireEvent.keyDown(stage, { key: 'Enter' })
+    await fireEvent.keyDown(stage, { key: 'ArrowRight' })
+    await fireEvent.keyDown(stage, { key: 'Enter' })
+    expect(onCommand).toHaveBeenCalledWith(expect.objectContaining({
+      type: 'drawing.create',
+      payload: expect.objectContaining({ geometry: { kind: 'line_string', positions: [expect.any(Array), expect.any(Array)] } }),
+    }))
+    await fireEvent.click(screen.getByRole('button', { name: 'Post here' }))
+    await fireEvent.keyDown(stage, { key: 'ArrowDown' })
+    await fireEvent.keyDown(stage, { key: 'Enter' })
+    expect(await screen.findByRole('textbox', { name: 'Title' })).toHaveFocus()
+  })
+
   it('renders Social Graph view with unlocated place and disables edit tools for read-only viewer', async () => {
     const client = createMockPresentationClient({ principal: 'crew.viewer' })
     const mapSnap = await client.queryView({ viewId: 'gta6.map' })

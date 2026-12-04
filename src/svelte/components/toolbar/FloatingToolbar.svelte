@@ -86,7 +86,7 @@
 
   .floating-toolbar[data-anchor='bottom-right'] {
     position: absolute;
-    bottom: 0.75rem;
+    bottom: var(--tint-toolbar-bottom-offset, 0.75rem);
     right: 0.75rem;
   }
 </style>

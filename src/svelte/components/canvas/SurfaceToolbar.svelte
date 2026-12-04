@@ -222,13 +222,19 @@
 </FloatingToolbar>
 
 <!-- Bottom-right: Camera controls -->
-<FloatingToolbar label="Camera controls" anchor="bottom-right">
+<FloatingToolbar label="Camera controls" anchor="bottom-right" class="canvas-camera-dock">
   <ToolbarAction label="Zoom out" icon={Minus} onPress={onZoomOut} />
   <ToolbarAction label="Fit view" icon={Maximize2} onPress={onFit} />
   <ToolbarAction label="Zoom in" icon={Plus} onPress={onZoomIn} />
 </FloatingToolbar>
 
 <style>
+  @container (max-width: 34rem) {
+    :global(.canvas-camera-dock) {
+      --tint-toolbar-bottom-offset: 3.75rem;
+    }
+  }
+
   .top-left-cluster {
     position: absolute;
     top: 0.75rem;

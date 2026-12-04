@@ -41,7 +41,7 @@
   })
 
   $effect(() => {
-    document.body.dataset.scheme = scheme
+    document.documentElement.dataset.scheme = scheme
   })
 
   async function handleSelectionChange(next: CanvasSelection) {
@@ -148,6 +148,7 @@
     position: relative;
     display: grid;
     grid-template-rows: 3rem minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     height: 100dvh;
     width: 100vw;
     overflow: hidden;
