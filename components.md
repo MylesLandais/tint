@@ -11,7 +11,7 @@ How to add a component: [CONTRIBUTING.md](CONTRIBUTING.md). Design rules:
 
 | Import | Components | Docs page | Purpose |
 |---|---|---|---|
-| `@nebula/tint` | 103 re-exported | All pages | Root barrel: every public Svelte component. |
+| `@nebula/tint` | 115 re-exported | All pages | Root barrel: every public Svelte component. |
 
 ## Foundation
 
@@ -58,6 +58,7 @@ How to add a component: [CONTRIBUTING.md](CONTRIBUTING.md). Design rules:
 | `@nebula/tint/audio-workspace` | `Midnight128Workspace`, `TrackImportController` | Midnight 128 Workspace (`#/components/midnight-128`) | Shares the Midnight 128 Workspace page. |
 | `@nebula/tint/board` | `BoardCard`, `BoardDetail`, `BoardLayout`, `BoardLayoutToggle` | Board (`#/components/board`) | Controlled masonry and kanban board with a selected detail. |
 | `@nebula/tint/calendar` | `CalendarMonthView`, `CalendarToolbar` | Calendar (`#/components/calendar`) | Controlled month grid over plain TypeScript event models. |
+| `@nebula/tint/canvas` | `AccessibleItemList`, `Canvas`, `InspectorHost`, `MapRenderer`, `PresenceOverlay`, `SocialGraphRenderer`, `SurfaceToolbar` | Canvas & Maps (`#/components/canvas`) | Spatial canvases, graphs and tiled maps with attached controls. |
 | `@nebula/tint/charts` | `BarChart`, `MetricCard`, `TimeSeriesChart` | Time Series and Bars (`#/components/charts`) | Responsive native SVG charts with exact-value data tables. |
 | `@nebula/tint/chat` | `ChatActionButton`, `ChatApproval`, `ChatArtifact`, `ChatAudio`, `ChatBuiltInPart`, `ChatCodeBlock`, `ChatComposer`, `ChatComposerAttachments`, `ChatComposerFooter`, `ChatComposerInput`, `ChatConversation`, `ChatDateDivider`, `ChatDocument`, `ChatEmptyState`, `ChatError`, `ChatFile`, `ChatImage`, `ChatImages`, `ChatMediaLightbox`, `ChatMessage`, `ChatMessageActions`, `ChatMessageAlternatives`, `ChatMessageContent`, `ChatMessageEditor`, `ChatMessageList`, `ChatMessagePartView`, `ChatPart`, `ChatPartContainer`, `ChatPreference`, `ChatReasoning`, `ChatScrollToBottom`, `ChatSources`, `ChatText`, `ChatTool`, `ChatTypingIndicator` | Chat (`#/components/chat`) | Controlled conversation, rich parts, approvals, and preferences. |
 | `@nebula/tint/client` | — | Application Client (`#/components/client`) | Plain TypeScript capabilities with Svelte context and reactive snapshots. |
@@ -105,6 +106,14 @@ How to add a component: [CONTRIBUTING.md](CONTRIBUTING.md). Design rules:
 | `@nebula/tint/client/svelte` | — | — | 11 runtime exports; no docs page. |
 | `@nebula/tint/socket` | — | — | 0 runtime exports; no docs page. |
 
+## Undocumented
+
+| Import | Components | Docs page | Purpose |
+|---|---|---|---|
+| `@nebula/tint/attachments` | `AttachmentList`, `AttachmentPicker` | — | 0 runtime exports; no docs page. |
+| `@nebula/tint/presentation` | — | — | 0 runtime exports; no docs page. |
+| `@nebula/tint/toolbar` | `FloatingToolbar`, `ToolbarAction`, `ToolbarDivider` | — | 0 runtime exports; no docs page. |
+
 ## Stylesheets
 
 | Import | Source |
@@ -134,4 +143,4 @@ How to add a component: [CONTRIBUTING.md](CONTRIBUTING.md). Design rules:
 - `#/components/form-fields`: Form Fields
 - `#/components/roleplay-forms`: Roleplay Forms
 
-Totals: 63 module subpaths, 15 stylesheets, 283 component exports across subpaths (a component exported from two subpaths counts twice).
+Totals: 67 module subpaths, 15 stylesheets, 295 component exports across subpaths (a component exported from two subpaths counts twice).

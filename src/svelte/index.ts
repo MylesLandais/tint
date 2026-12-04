@@ -145,6 +145,9 @@ export type {
   AnnotationRegion, AnnotationTool, RegionGeometry, AnnotationImage,
   Point as AnnotationPoint, VectorGeometry, TrackKeyframe,
 } from './components/annotation'
+export * from './components/toolbar'
+export * from './components/attachments'
+export * from './components/canvas'
 export * from './components/graph'
 export * from './components/dj'
 export { WaveformCanvas, BeatGridOverlay, TransitionRegion, AutomationLane, resolveCanvasColor } from './components/timeline'

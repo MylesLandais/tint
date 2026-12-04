@@ -1,0 +1,34 @@
+{
+  "source_revision": "c47b7afd83b5578cfd4a8ecda4cb38684eeab658",
+  "verification": "Fetched primary source bytes; recomputed blob hashes; four raw source records match exactly. This is source fidelity, not independent game validation.",
+  "files": [
+    {
+      "path": "map/data/6/landmarks.json",
+      "bytes": 989012,
+      "git_blob_sha": "595cfcdf88f12c260b6359ab7421dafd9b6dd3ad",
+      "sha256": "6747e81f901e191dcd905f3e24f243ae4a9e73fadcb0651aef1af1aaaa9fede1",
+      "source_url": "https://raw.githubusercontent.com/rolux/gtadb.org/c47b7afd83b5578cfd4a8ecda4cb38684eeab658/map/data/6/landmarks.json"
+    },
+    {
+      "path": "maps/tiles.py",
+      "bytes": 6993,
+      "git_blob_sha": "94fc2725952767ec07cf9e246613952219086953",
+      "sha256": "00032ac0dc811f71fc75e5f07308752c6a85bf3aaa12547742107aee72ec4638",
+      "source_url": "https://raw.githubusercontent.com/rolux/gtadb.org/c47b7afd83b5578cfd4a8ecda4cb38684eeab658/maps/tiles.py"
+    },
+    {
+      "path": "maps/maps.js",
+      "bytes": 57958,
+      "git_blob_sha": "5dc8357acc1a3dfc6e886f8005c11a1ba7289ef5",
+      "sha256": "485f84b315b4a7ed6fd24e85d9ca44f4240a11b9dfa8cc0bb82e64c6f11242dc",
+      "source_url": "https://raw.githubusercontent.com/rolux/gtadb.org/c47b7afd83b5578cfd4a8ecda4cb38684eeab658/maps/maps.js"
+    },
+    {
+      "path": "LICENSE-DATA",
+      "bytes": 670,
+      "git_blob_sha": "438d8c3490af552e543d9f4350882b311c4a5aae",
+      "sha256": "036e4cbc37369bdc5e2b8523e9f1d721b3d3cc55ad6570d6ae85a4c0694d285a",
+      "source_url": "https://raw.githubusercontent.com/rolux/gtadb.org/c47b7afd83b5578cfd4a8ecda4cb38684eeab658/LICENSE-DATA"
+    }
+  ]
+}

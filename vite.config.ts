@@ -29,6 +29,8 @@ export default defineConfig({
         docs: path.resolve(import.meta.dirname, 'index.html'),
         svelteDocs: path.resolve(import.meta.dirname, 'svelte-docs.html'),
         designLab: path.resolve(import.meta.dirname, 'design-lab.html'),
+        gta6Map: path.resolve(import.meta.dirname, 'gta6-map.html'),
+        satisfactoryMap: path.resolve(import.meta.dirname, 'satisfactory-map.html'),
         demos: path.resolve(import.meta.dirname, 'demos.html'),
         discordBotPanel: path.resolve(import.meta.dirname, 'discord-bot-panel.html'),
         discordModPanel: path.resolve(import.meta.dirname, 'discord-mod-panel.html'),

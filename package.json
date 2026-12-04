@@ -1,8 +1,8 @@
 {
   "name": "@nebula/tint",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
-  "description": "Tint \u2014 controlled Svelte 5 components and plain TypeScript engines.",
+  "description": "Tint — controlled Svelte 5 components and plain TypeScript engines.",
   "license": "UNLICENSED",
   "publishConfig": {
     "registry": "https://git.nebula-1.com/api/packages/nebula/npm/"
@@ -32,6 +32,10 @@
     ".": "./src/svelte/index.ts",
     "./client": "./src/client/public.ts",
     "./client/svelte": "./src/svelte/client/index.ts",
+    "./canvas": "./src/svelte/components/canvas/index.ts",
+    "./toolbar": "./src/svelte/components/toolbar/index.ts",
+    "./attachments": "./src/svelte/components/attachments/index.ts",
+    "./presentation": "./src/core/presentation/index.ts",
     "./shell": "./src/svelte/components/shell/index.ts",
     "./media-player": "./src/svelte/components/media/index.ts",
     "./release-chart": "./src/svelte/components/release-chart/index.ts",

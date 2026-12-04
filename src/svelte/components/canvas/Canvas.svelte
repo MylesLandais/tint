@@ -1,0 +1,572 @@
+<script lang="ts">
+  import type {
+    AttachmentSummary,
+    CanvasSelection,
+    CanvasTool,
+    EntityDetail,
+    Geometry,
+    ObjectiveProgress,
+    OrthoTransform,
+    Position2D,
+    PresenceParticipant,
+    PresentationCommand,
+    ProgressState,
+    RenderItem,
+    SelectionRef,
+    ViewSnapshot,
+  } from '../../../core/presentation'
+  import { DEMO_ATTACHMENTS } from '../../../core/presentation'
+  import type { DataFilterField, DataFilterModel } from '../../../core/table/filterTypes'
+  import { AttachmentPicker, type AttachmentPreset } from '../attachments'
+  import AccessibleItemList from './AccessibleItemList.svelte'
+  import InspectorHost from './InspectorHost.svelte'
+  import MapRenderer from './MapRenderer.svelte'
+  import SocialGraphRenderer from './SocialGraphRenderer.svelte'
+  import SurfaceToolbar from './SurfaceToolbar.svelte'
+
+  type Props = {
+    snapshot: ViewSnapshot
+    selection?: CanvasSelection
+    selectedEntity?: EntityDetail | null
+    tool?: CanvasTool
+    presence?: readonly PresenceParticipant[]
+    showToolbar?: boolean
+    showInspector?: boolean
+    filterFields?: readonly DataFilterField[]
+    filterModel?: DataFilterModel
+    onFilterModelChange?: (model: DataFilterModel) => void
+    height?: number | string
+    class?: string
+    onSelectionChange?: (selection: CanvasSelection) => void
+    onToolChange?: (tool: CanvasTool) => void
+    onCommand?: (command: PresentationCommand) => void
+    onCursorMove?: (world: Position2D | undefined) => void
+  }
+
+  let {
+    snapshot,
+    selection,
+    selectedEntity = null,
+    tool: controlledTool,
+    presence = [],
+    showToolbar = true,
+    showInspector = true,
+    filterFields = [],
+    filterModel = { items: [] },
+    onFilterModelChange,
+    height = 540,
+    class: className,
+    onSelectionChange,
+    onToolChange,
+    onCommand,
+    onCursorMove,
+  }: Props = $props()
+
+  let localTool = $state<CanvasTool>('select')
+  let activeTool = $derived(controlledTool ?? localTool)
+  let listOpen = $state(false)
+  let hiddenLayers = $state<Set<string>>(new Set())
+  let transform = $state<OrthoTransform>({ panX: 0, panY: 0, scale: 1 })
+  let lastViewId = ''
+  let opCounter = 0
+
+  let mapRenderer: MapRenderer | undefined = $state()
+  let graphRenderer: SocialGraphRenderer | undefined = $state()
+
+  // Inline quick composer when user clicks map in 'post' or 'objective' tool mode
+  let pendingPlace = $state<{ position: Position2D; kind: 'post' | 'objective' } | null>(null)
+  let draftTitle = $state('')
+  let draftBody = $state('')
+  let draftAttachments = $state<AttachmentSummary[]>([])
+  let draftOwner = $state<'group' | 'individual'>('group')
+
+  const samplePresets: AttachmentPreset[] = [
+    { id: 'sample-img', label: 'Sample image', attachment: DEMO_ATTACHMENTS['asset.demo.screenshot'] },
+    { id: 'sample-clip', label: 'Sample clip', attachment: DEMO_ATTACHMENTS['asset.demo.clip'] },
+  ]
+
+  let toolHint = $derived.by(() => {
+    if (pendingPlace) return null
+    if (activeTool === 'post') return 'Click anywhere on the canvas to drop a post · Esc to cancel'
+    if (activeTool === 'objective') return 'Click anywhere on the canvas to drop an objective · Esc to cancel'
+    if (activeTool === 'draw-stroke') return 'Drag on the canvas to draw a stroke · Esc to cancel'
+    if (activeTool === 'draw-arrow') return 'Drag on the canvas to draw an arrow · Esc to cancel'
+    return null
+  })
+
+  function nextOpId(prefix: string): string {
+    opCounter += 1
+    return `${prefix}.${Date.now()}.${opCounter}`
+  }
+
+  let visibleLayerIds = $derived(
+    new Set(snapshot.layers.filter((layer) => !hiddenLayers.has(layer.id)).map((layer) => layer.id)),
+  )
+
+  let visibleItems = $derived(snapshot.items.filter((item) => visibleLayerIds.has(item.layerId)))
+  let spatialItems = $derived(visibleItems.filter((item): item is Extract<RenderItem, { kind: 'spatial' }> => item.kind === 'spatial'))
+  let graphItems = $derived(visibleItems.filter((item): item is Extract<RenderItem, { kind: 'graph-node' }> => item.kind === 'graph-node'))
+  let viewPresence = $derived(presence.filter((p) => p.viewId === snapshot.view.id))
+
+  $effect(() => {
+    if (snapshot.view.id !== lastViewId) {
+      lastViewId = snapshot.view.id
+      hiddenLayers = new Set()
+      pendingPlace = null
+      queueMicrotask(() => {
+        if (snapshot.view.kind === 'graph') graphRenderer?.fitView()
+        else mapRenderer?.fitView('initial')
+      })
+    }
+  })
+
+  function setTool(next: CanvasTool) {
+    localTool = next
+    onToolChange?.(next)
+    if (next !== 'post' && next !== 'objective') pendingPlace = null
+  }
+
+  function toggleLayer(layerId: string) {
+    const next = new Set(hiddenLayers)
+    if (next.has(layerId)) next.delete(layerId)
+    else next.add(layerId)
+    hiddenLayers = next
+  }
+
+  function setAllLayers(visible: boolean) {
+    hiddenLayers = visible ? new Set() : new Set(snapshot.layers.map((l) => l.id))
+  }
+
+  function handleSelect(ref: SelectionRef | null) {
+    if (!ref) {
+      onSelectionChange?.({ items: [] })
+      return
+    }
+    onSelectionChange?.({ items: [ref], primary: ref })
+  }
+
+  function handleMoveAnchor(anchorId: string, expectedRevision: string, position: Position2D) {
+    onCommand?.({
+      operationId: nextOpId('anchor.move'),
+      type: 'anchor.move',
+      payload: {
+        anchorId,
+        expectedRevision,
+        frameRef: snapshot.view.frameRef,
+        partitionId: snapshot.view.partitionId,
+        geometry: { kind: 'point', position },
+      },
+    })
+  }
+
+  function handleRemoveAnchor(anchorId: string, expectedRevision: string) {
+    onCommand?.({
+      operationId: nextOpId('anchor.remove'),
+      type: 'anchor.remove',
+      payload: { anchorId, expectedRevision },
+    })
+  }
+
+  function handleMoveLayout(placementId: string, expectedRevision: string, position: Position2D) {
+    onCommand?.({
+      operationId: nextOpId('layout.move'),
+      type: 'layout.move',
+      payload: {
+        viewId: snapshot.view.id,
+        placementId,
+        expectedRevision,
+        position,
+      },
+    })
+  }
+
+  function handleCreateDrawing(style: { kind: 'stroke' | 'arrow'; label?: string }, geometry: Geometry) {
+    onCommand?.({
+      operationId: nextOpId('drawing.create'),
+      type: 'drawing.create',
+      payload: {
+        viewId: snapshot.view.id,
+        frameRef: snapshot.view.frameRef,
+        partitionId: snapshot.view.partitionId,
+        style,
+        geometry,
+      },
+    })
+  }
+
+  function handleRemoveDrawing(drawingId: string, expectedRevision: string) {
+    onCommand?.({
+      operationId: nextOpId('drawing.remove'),
+      type: 'drawing.remove',
+      payload: { drawingId, expectedRevision },
+    })
+  }
+
+  function handleSetProgress(progress: ObjectiveProgress, nextState: ProgressState) {
+    onCommand?.({
+      operationId: nextOpId('objective.progress'),
+      type: 'objective.progress.set',
+      payload: {
+        objectiveId: progress.objectiveId,
+        ownerRef: progress.ownerRef,
+        contextId: progress.contextId,
+        expectedRevision: progress.revision,
+        state: nextState,
+      },
+    })
+  }
+
+  function submitQuickPlace(event: SubmitEvent) {
+    event.preventDefault()
+    if (!pendingPlace || !draftTitle.trim()) return
+    onCommand?.({
+      operationId: nextOpId('annotation.create'),
+      type: 'annotation.create',
+      payload: {
+        viewId: snapshot.view.id,
+        title: draftTitle.trim(),
+        body: draftBody.trim() || draftTitle.trim(),
+        frameRef: snapshot.view.frameRef,
+        partitionId: snapshot.view.partitionId,
+        geometry: { kind: 'point', position: [pendingPlace.position[0], pendingPlace.position[1]] },
+        kind: pendingPlace.kind,
+        attachments: draftAttachments.length > 0 ? draftAttachments.map((a) => ({ ...a })) : undefined,
+        progressOwner:
+          pendingPlace.kind === 'objective'
+            ? draftOwner === 'group'
+              ? { kind: 'group', id: 'group.crew.alpha', label: 'Crew Alpha (Shared)' }
+              : { kind: 'individual', id: 'crew.editor', label: 'My Progress' }
+            : undefined,
+      },
+    })
+    draftTitle = ''
+    draftBody = ''
+    draftAttachments = []
+    pendingPlace = null
+    setTool('select')
+  }
+
+  function handleKeyDown(event: KeyboardEvent) {
+    if (event.key === 'Escape') {
+      if (pendingPlace) {
+        pendingPlace = null
+      } else if (activeTool !== 'select') {
+        setTool('select')
+      } else {
+        handleSelect(null)
+      }
+    }
+  }
+</script>
+
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+<div
+  class={['tint-canvas', className]}
+  style:--canvas-height={typeof height === 'number' ? `${height}px` : height}
+  data-tint-canvas=""
+  data-view-kind={snapshot.view.kind}
+  role="region"
+  aria-label={snapshot.view.title}
+  onkeydown={handleKeyDown}
+>
+  {#if snapshot.notices.length > 0}
+    <div class="notices">
+      {#each snapshot.notices as notice (notice.code)}
+        <p class="notice" data-severity={notice.severity} role="status">{notice.message}</p>
+      {/each}
+    </div>
+  {/if}
+
+  <div class="workspace">
+    <div class="renderer-host">
+      {#if snapshot.view.kind === 'graph'}
+        <SocialGraphRenderer
+          bind:this={graphRenderer}
+          viewId={snapshot.view.id}
+          items={graphItems}
+          links={snapshot.links}
+          selectedEntityId={selection?.primary?.entityId}
+          tool={activeTool}
+          canMoveLayout={snapshot.capabilities.moveLayout}
+          presence={viewPresence}
+          {transform}
+          onTransformChange={(next) => (transform = next)}
+          onSelect={handleSelect}
+          onMoveLayout={handleMoveLayout}
+        />
+      {:else}
+        <MapRenderer
+          bind:this={mapRenderer}
+          viewId={snapshot.view.id}
+          frame={snapshot.frames[0]}
+          sources={snapshot.sources}
+          items={spatialItems}
+          selectedEntityId={selection?.primary?.entityId}
+          selectedItemId={selection?.primary?.renderItemId}
+          tool={activeTool}
+          canMoveAnchor={snapshot.capabilities.moveAnchor}
+          pendingPosition={pendingPlace?.position ?? null}
+          presence={viewPresence}
+          onSelect={handleSelect}
+          onMoveAnchor={handleMoveAnchor}
+          onPlaceAt={(position) => {
+            pendingPlace = { position, kind: activeTool === 'objective' ? 'objective' : 'post' }
+          }}
+          onCreateDrawing={handleCreateDrawing}
+          {onCursorMove}
+        />
+      {/if}
+
+      {#if showToolbar}
+        <SurfaceToolbar
+          viewKind={snapshot.view.kind}
+          tool={activeTool}
+          capabilities={snapshot.capabilities}
+          layers={snapshot.layers}
+          {visibleLayerIds}
+          {listOpen}
+          {filterFields}
+          {filterModel}
+          {onFilterModelChange}
+          onToolChange={setTool}
+          onToggleLayer={toggleLayer}
+          onSetAllLayers={setAllLayers}
+          onZoomIn={() => (snapshot.view.kind === 'graph' ? graphRenderer?.zoomBy(1.25) : mapRenderer?.zoomBy(1.25))}
+          onZoomOut={() => (snapshot.view.kind === 'graph' ? graphRenderer?.zoomBy(0.8) : mapRenderer?.zoomBy(0.8))}
+          onFit={() => (snapshot.view.kind === 'graph' ? graphRenderer?.fitView() : mapRenderer?.fitView('initial'))}
+          onToggleList={() => (listOpen = !listOpen)}
+        />
+      {/if}
+
+      {#if listOpen}
+        <div class="floating-list">
+          <AccessibleItemList
+            viewId={snapshot.view.id}
+            items={visibleItems}
+            selectedEntityId={selection?.primary?.entityId}
+            onSelect={handleSelect}
+          />
+        </div>
+      {/if}
+
+      {#if showInspector && selectedEntity}
+        <div class="floating-inspector">
+          <InspectorHost
+            selection={selection?.primary}
+            entity={selectedEntity}
+            capabilities={snapshot.capabilities}
+            frameLabel={`${snapshot.view.frameRef.id}@${snapshot.view.frameRef.revision}`}
+            onClose={() => handleSelect(null)}
+            onRemoveAnchor={handleRemoveAnchor}
+            onRemoveDrawing={handleRemoveDrawing}
+            onSetProgress={handleSetProgress}
+          />
+        </div>
+      {/if}
+
+      {#if toolHint}
+        <div class="tool-hint" role="status">{toolHint}</div>
+      {/if}
+
+      {#if pendingPlace}
+        <form class="composer" onsubmit={submitQuickPlace}>
+          <div class="composer-head">
+            <strong>{pendingPlace.kind === 'objective' ? 'Add objective here' : 'New post here'}</strong>
+            <code>({Math.round(pendingPlace.position[0])}, {Math.round(pendingPlace.position[1])})</code>
+          </div>
+          <label>
+            Title
+            <input type="text" required bind:value={draftTitle} placeholder={pendingPlace.kind === 'objective' ? 'Meet here next session' : 'This landing went badly'} />
+          </label>
+          <label>
+            Details
+            <textarea rows={2} bind:value={draftBody} placeholder="Optional note or context…"></textarea>
+          </label>
+          {#if pendingPlace.kind === 'post'}
+            <AttachmentPicker
+              attachments={draftAttachments}
+              onChange={(next) => (draftAttachments = next)}
+              presets={samplePresets}
+            />
+          {:else}
+            <label>
+              Progress owner
+              <select bind:value={draftOwner}>
+                <option value="group">Crew Alpha (Shared progress)</option>
+                <option value="individual">My progress (Personal)</option>
+              </select>
+            </label>
+          {/if}
+          <div class="composer-actions">
+            <button type="button" onclick={() => { pendingPlace = null; draftAttachments = [] }}>Cancel</button>
+            <button type="submit" class="primary">Publish</button>
+          </div>
+        </form>
+      {/if}
+    </div>
+  </div>
+</div>
+
+<style>
+  .tint-canvas {
+    display: flex;
+    flex-direction: column;
+    height: var(--canvas-height, 540px);
+    min-height: 22rem;
+    border: 1px solid var(--tint-border);
+    border-radius: var(--tint-radius-lg);
+    background: var(--tint-panel);
+    overflow: hidden;
+    container-type: inline-size;
+  }
+  .notices {
+    flex-shrink: 0;
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.45rem 0.75rem;
+    border-bottom: 1px solid var(--tint-border);
+    background: var(--tint-surface);
+  }
+  .notice {
+    margin: 0;
+    font-size: var(--tint-font-size-xs);
+    color: var(--tint-muted);
+  }
+  .notice[data-severity='warning'] {
+    color: var(--tint-warning-ink);
+  }
+  .workspace {
+    flex: 1 1 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+  .renderer-host {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+  }
+  .floating-list {
+    position: absolute;
+    top: 3.35rem;
+    left: 0.75rem;
+    bottom: 3.65rem;
+    width: min(15.5rem, calc(100% - 1.5rem));
+    z-index: 17;
+    border: 1px solid var(--tint-border);
+    border-radius: var(--tint-radius-md);
+    background: color-mix(in srgb, var(--tint-panel) 94%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 12px 28px var(--tint-shadow-color);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .floating-inspector {
+    position: absolute;
+    top: 3.35rem;
+    right: 0.75rem;
+    bottom: 3.65rem;
+    width: min(20rem, calc(100% - 1.5rem));
+    z-index: 20;
+    border: 1px solid var(--tint-border);
+    border-radius: var(--tint-radius-md);
+    background: color-mix(in srgb, var(--tint-panel) 95%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 14px 32px var(--tint-shadow-color);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .floating-inspector :global(.inspector) {
+    border-left: 0;
+    background: transparent;
+    height: 100%;
+  }
+  .floating-list :global(.item-list) {
+    border-right: 0;
+    background: transparent;
+    height: 100%;
+  }
+  .tool-hint {
+    position: absolute;
+    top: 0.75rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 18;
+    padding: 0.35rem 0.75rem;
+    border: 1px solid var(--tint-accent);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--tint-panel) 92%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    color: var(--tint-ink);
+    font-size: var(--tint-font-size-xs);
+    font-weight: 500;
+    pointer-events: none;
+    white-space: nowrap;
+    box-shadow: 0 6px 18px var(--tint-shadow-color);
+  }
+  .composer {
+    position: absolute;
+    top: 3.35rem;
+    right: 0.75rem;
+    z-index: 22;
+    width: min(20rem, calc(100% - 1.5rem));
+    display: grid;
+    gap: 0.6rem;
+    padding: 0.85rem;
+    border: 1px solid var(--tint-border-strong);
+    border-radius: var(--tint-radius-md);
+    background: color-mix(in srgb, var(--tint-panel) 96%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 12px 28px var(--tint-shadow-color);
+    font-size: var(--tint-font-size-xs);
+  }
+  .composer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .composer label {
+    display: grid;
+    gap: 0.25rem;
+    color: var(--tint-muted);
+  }
+  .composer input,
+  .composer textarea,
+  .composer select {
+    width: 100%;
+    padding: 0.4rem 0.55rem;
+    border: 1px solid var(--tint-border-strong);
+    border-radius: var(--tint-radius-sm);
+    background: var(--tint-field);
+    color: var(--tint-ink);
+    font: inherit;
+  }
+  .composer-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.4rem;
+  }
+  .composer-actions button {
+    padding: 0.35rem 0.7rem;
+    border: 1px solid var(--tint-border);
+    border-radius: var(--tint-radius-sm);
+    background: var(--tint-surface);
+    color: var(--tint-ink);
+    font: inherit;
+    cursor: pointer;
+  }
+  .composer-actions button.primary {
+    border-color: var(--tint-accent);
+    background: var(--tint-accent);
+    color: var(--tint-on-accent);
+    font-weight: 600;
+  }
+</style>
