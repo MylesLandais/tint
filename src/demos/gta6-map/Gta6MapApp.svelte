@@ -53,10 +53,12 @@
   async function handleCommand(command: PresentationCommand) {
     const receipt = await client.dispatchCommand(command)
     if (!receipt.ok) {
-      feedback = `${receipt.code}: ${receipt.message}`
-      setTimeout(() => { feedback = null }, 3600)
+      if (command.type !== 'annotation.create') {
+        feedback = receipt.message
+        setTimeout(() => { feedback = null }, 3600)
+      }
       await refresh()
-      return
+      return receipt
     }
     await refresh()
     if (command.type === 'annotation.create' && receipt.entityId) {
@@ -69,6 +71,7 @@
       selection = { items: [ref], primary: ref }
       selectedEntity = await client.getEntity(receipt.entityId)
     }
+    return receipt
   }
 
   function toggleScheme() {

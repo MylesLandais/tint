@@ -51,8 +51,9 @@
   }
 
   async function handleCommand(command: PresentationCommand) {
-    await client.dispatchCommand(command)
+    const receipt = await client.dispatchCommand(command)
     await refresh()
+    return receipt
   }
 
   const usage = `<script lang="ts">
@@ -74,8 +75,9 @@
     selectedEntity = next.primary ? await client.getEntity(next.primary.entityId) : null
   }}
   onCommand={async (cmd) => {
-    await client.dispatchCommand(cmd)
+    const receipt = await client.dispatchCommand(cmd)
     snapshot = await client.queryView({ viewId: 'dotgrid.canvas' })
+    return receipt
   }}
 />`
 
@@ -103,7 +105,7 @@
     { prop: 'progressOwners', type: "readonly ObjectiveProgress['ownerRef'][]", description: 'Optional owner choices for new objectives. The host supplies the default when omitted.' },
     { prop: 'height', type: 'number | string', description: 'Canvas container height in pixels or any CSS length such as "100%" (default 540).' },
     { prop: 'onSelectionChange', type: '(selection: CanvasSelection) => void', description: 'Called when a spatial pin, drawing, graph node, or list item is selected.' },
-    { prop: 'onCommand', type: '(command: PresentationCommand) => void', description: 'Emits idempotent, revision-checked mutation intents (annotation.create, anchor.move, layout.move, drawing.create, objective.progress.set).' },
+    { prop: 'onCommand', type: '(command: PresentationCommand) => void | CommandReceipt | Promise<void | CommandReceipt>', description: 'Receives mutation intents. Return the command receipt to keep failed posts editable and show the reason in the composer.' },
   ]
 
   const accessibility =

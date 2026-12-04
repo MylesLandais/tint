@@ -37,6 +37,7 @@ import {
   type SeedEntityRecord,
   type SeedSpatialRecord,
 } from './gta6Fixture'
+import { checkPersistentAttachments, openLocalCache } from './localCache'
 import { intersectsBounds, validateCommandEnvelope, validateGeometry } from './validation'
 
 type StoredOperation = {
@@ -112,11 +113,9 @@ function emptyOverlay(): PersistedOverlay {
   }
 }
 
-function readOverlay(storageKey?: string): PersistedOverlay | null {
-  if (!storageKey || typeof globalThis.localStorage === 'undefined') return null
+function readOverlay(raw?: string | null): PersistedOverlay | null {
+  if (!raw) return null
   try {
-    const raw = globalThis.localStorage.getItem(storageKey)
-    if (!raw) return null
     const parsed = JSON.parse(raw) as Partial<PersistedOverlay>
     return {
       nextIdSeq: typeof parsed.nextIdSeq === 'number' && parsed.nextIdSeq >= 1 ? parsed.nextIdSeq : 1,
@@ -135,26 +134,8 @@ function readOverlay(storageKey?: string): PersistedOverlay | null {
   }
 }
 
-function writeOverlay(storageKey: string | undefined, overlay: PersistedOverlay): void {
-  if (!storageKey || typeof globalThis.localStorage === 'undefined') return
-  try {
-    globalThis.localStorage.setItem(storageKey, JSON.stringify(overlay))
-  } catch {
-    // Ignore storage quota / private mode failures
-  }
-}
-
-export function createMockPresentationClient(
-  options: CreateMockPresentationClientOptions = {},
-): PresentationClient {
-  let principal: DemoPrincipalId = options.principal ?? 'crew.editor'
-  let authEpoch = 1
-  let snapshotSeq = 1
-  let eventSeq = 0
-
+function projectOverlay(overlay: PersistedOverlay) {
   const seed = createSeedData()
-  const overlay: PersistedOverlay = readOverlay(options.storageKey) ?? emptyOverlay()
-  let idSeq = overlay.nextIdSeq
 
   const entityMap = new Map(seed.entities.map((entry) => [entry.detail.id, entry]))
   for (const created of overlay.createdEntities) {
@@ -222,12 +203,37 @@ export function createMockPresentationClient(
       }
     }
   }
+  return { entityMap, spatialItems, layoutItems, relations, progressRecords }
+}
+
+export function createMockPresentationClient(
+  options: CreateMockPresentationClientOptions = {},
+): PresentationClient {
+  let principal: DemoPrincipalId = options.principal ?? 'crew.editor'
+  let authEpoch = 1
+  let snapshotSeq = 1
+  let eventSeq = 0
+
+  const cache = options.storageKey ? openLocalCache(options.storageKey) : null
+  let overlay = readOverlay(cache?.saved) ?? emptyOverlay()
+  let { entityMap, spatialItems, layoutItems, relations, progressRecords } = projectOverlay(overlay)
   const operations = new Map<string, StoredOperation>()
   const events: PresentationEvent[] = []
   const listeners = new Set<(event: PresentationEvent) => void>()
 
-  function saveOverlay() {
-    writeOverlay(options.storageKey, overlay)
+  function saveOverlay(operationId: string): CommandReceipt | null {
+    const error = cache?.write(overlay, operationId)
+    if (!error) return null
+
+    // No event or receipt has been emitted yet. Restore the last acknowledged state.
+    overlay = readOverlay(cache?.saved) ?? emptyOverlay()
+    const previous = projectOverlay(overlay)
+    entityMap = previous.entityMap
+    spatialItems = previous.spatialItems
+    layoutItems = previous.layoutItems
+    relations = previous.relations
+    progressRecords = previous.progressRecords
+    return error
   }
 
   function nextCursor(): string {
@@ -488,6 +494,11 @@ export function createMockPresentationClient(
         return { ok: false, operationId: command?.operationId ?? '', code: 'VALIDATION_ERROR', message: envCheck.message }
       }
 
+      if (cache) {
+        const attachmentError = checkPersistentAttachments(command)
+        if (attachmentError) return attachmentError
+      }
+
       // Idempotency & operation conflict check scoped per principal
       const opKey = `${principal}::${command.operationId}`
       const payloadHash = stableHash({ type: command.type, payload: command.payload })
@@ -540,8 +551,7 @@ export function createMockPresentationClient(
           return recordAndReturn({ ok: false, operationId: command.operationId, code: 'VALIDATION_ERROR', message: 'Title is required.' })
         }
 
-        const seq = ++idSeq
-        overlay.nextIdSeq = idSeq
+        const seq = ++overlay.nextIdSeq
         const isObjective = command.payload.kind === 'objective'
         const entityId = isObjective ? `objective.user.${seq}` : `post.user.${seq}`
         const anchorId = `anchor.user.${seq}`
@@ -628,7 +638,8 @@ export function createMockPresentationClient(
           overlay.createdRelations.push(clonePlain(createdRel))
         }
 
-        saveOverlay()
+        const storageError = saveOverlay(command.operationId)
+        if (storageError) return storageError
         const eventCursor = emitEvent(view.id, command.type, entityId)
         return recordAndReturn({ ok: true, operationId: command.operationId, entityId, anchorId, revision: '1', eventCursor })
       }
@@ -673,7 +684,8 @@ export function createMockPresentationClient(
           revision: nextRev,
           position: [command.payload.geometry.position[0], command.payload.geometry.position[1]],
         }
-        saveOverlay()
+        const storageError = saveOverlay(command.operationId)
+        if (storageError) return storageError
         const eventCursor = emitEvent(item.viewId, command.type, item.entityId)
         return recordAndReturn({
           ok: true,
@@ -714,7 +726,8 @@ export function createMockPresentationClient(
         spatialItems.splice(index, 1)
         if (!overlay.removedAnchors.includes(command.payload.anchorId)) {
           overlay.removedAnchors.push(command.payload.anchorId)
-          saveOverlay()
+          const storageError = saveOverlay(command.operationId)
+          if (storageError) return storageError
         }
         const eventCursor = emitEvent(item.viewId, command.type, item.entityId)
         return recordAndReturn({
@@ -761,7 +774,8 @@ export function createMockPresentationClient(
           revision: nextRev,
           position: [command.payload.position[0], command.payload.position[1]],
         }
-        saveOverlay()
+        const storageError = saveOverlay(command.operationId)
+        if (storageError) return storageError
         const eventCursor = emitEvent(rec.viewId, command.type, rec.entityId)
         return recordAndReturn({
           ok: true,
@@ -816,7 +830,8 @@ export function createMockPresentationClient(
             updatedBy: existing.updatedBy,
             updatedAt: existing.updatedAt,
           }
-          saveOverlay()
+          const storageError = saveOverlay(command.operationId)
+          if (storageError) return storageError
           const eventCursor = emitEvent('gta6.map', command.type, existing.objectiveId)
           return recordAndReturn({
             ok: true,
@@ -838,7 +853,8 @@ export function createMockPresentationClient(
         }
         progressRecords.push(created)
         overlay.createdProgress.push(clonePlain(created))
-        saveOverlay()
+        const storageError = saveOverlay(command.operationId)
+        if (storageError) return storageError
         const eventCursor = emitEvent('gta6.map', command.type, created.objectiveId)
         return recordAndReturn({ ok: true, operationId: command.operationId, entityId: created.objectiveId, revision: '1', eventCursor })
       }
@@ -860,8 +876,7 @@ export function createMockPresentationClient(
           return recordAndReturn({ ok: false, operationId: command.operationId, code: 'VALIDATION_ERROR', message: geomCheck.message })
         }
 
-        const seq = ++idSeq
-        overlay.nextIdSeq = idSeq
+        const seq = ++overlay.nextIdSeq
         const drawingId = `drawing.user.${seq}`
         const label = command.payload.style.label?.trim() || `${command.payload.style.kind} #${seq}`
         const createdDrawingEntity: SeedEntityRecord = {
@@ -903,7 +918,8 @@ export function createMockPresentationClient(
         }
         spatialItems.push(createdDrawingSpatial)
         overlay.createdSpatial.push(clonePlain(createdDrawingSpatial))
-        saveOverlay()
+        const storageError = saveOverlay(command.operationId)
+        if (storageError) return storageError
         const eventCursor = emitEvent(view.id, command.type, drawingId)
         return recordAndReturn({ ok: true, operationId: command.operationId, entityId: drawingId, drawingId, revision: '1', eventCursor })
       }
@@ -933,7 +949,8 @@ export function createMockPresentationClient(
         if (!overlay.removedDrawings.includes(command.payload.drawingId)) {
           overlay.removedDrawings.push(command.payload.drawingId)
         }
-        saveOverlay()
+        const storageError = saveOverlay(command.operationId)
+        if (storageError) return storageError
         const eventCursor = emitEvent(item.viewId, command.type, item.entityId)
         return recordAndReturn({
           ok: true,

@@ -13,6 +13,7 @@ import {
   type ViewSnapshot,
   type ViewSpec,
 } from '../../core/presentation'
+import { checkPersistentAttachments, openLocalCache } from '../../core/presentation/localCache'
 import type { DataFilterItem, DataFilterModel } from '../../core/table/filterTypes'
 
 export type RawSatisfactoryNode = {
@@ -135,12 +136,8 @@ function clonePlain<T>(value: T): T {
   return JSON.parse(JSON.stringify(value)) as T
 }
 
-function loadStore(key: string): AuthoredStore {
-  if (typeof globalThis.localStorage === 'undefined') {
-    return { nextSeq: 1, entities: [], spatial: [], progress: [] }
-  }
+function loadStore(raw: string | null): AuthoredStore {
   try {
-    const raw = globalThis.localStorage.getItem(key)
     if (!raw) return { nextSeq: 1, entities: [], spatial: [], progress: [] }
     const parsed = JSON.parse(raw) as Partial<AuthoredStore>
     return {
@@ -154,20 +151,12 @@ function loadStore(key: string): AuthoredStore {
   }
 }
 
-function saveStore(key: string, store: AuthoredStore): void {
-  if (typeof globalThis.localStorage === 'undefined') return
-  try {
-    globalThis.localStorage.setItem(key, JSON.stringify(store))
-  } catch {
-    // Ignore storage quota errors
-  }
-}
-
 export function createSatisfactoryClient(
   dataset: SatisfactoryNodesDataset,
   storageKey = 'tint.demos.satisfactory.v1',
 ) {
-  const store = loadStore(storageKey)
+  const cache = openLocalCache(storageKey)
+  let store = loadStore(cache.saved)
   let snapshotSeq = 1
   let eventSeq = 0
 
@@ -335,9 +324,8 @@ export function createSatisfactoryClient(
     }
   }
 
-  function dispatchCommand(command: PresentationCommand): CommandReceipt {
-    eventSeq += 1
-    const eventCursor = `ev_${eventSeq}`
+  function applyCommand(command: PresentationCommand): CommandReceipt {
+    const eventCursor = `ev_${eventSeq + 1}`
 
     if (command.type === 'annotation.create') {
       const seq = ++store.nextSeq
@@ -395,7 +383,6 @@ export function createSatisfactoryClient(
         },
       })
 
-      saveStore(storageKey, store)
       return { ok: true, operationId: command.operationId, entityId, anchorId, revision: '1', eventCursor }
     }
 
@@ -412,7 +399,7 @@ export function createSatisfactoryClient(
         revision: nextRev,
         geometry: clonePlain(command.payload.geometry),
       }
-      saveStore(storageKey, store)
+
       return { ok: true, operationId: command.operationId, entityId: item.entityId, anchorId: item.spatialRef.anchorId, revision: nextRev, eventCursor }
     }
 
@@ -424,7 +411,7 @@ export function createSatisfactoryClient(
         return { ok: false, operationId: command.operationId, code: 'NOT_FOUND', message: 'Anchor not found.' }
       }
       const [removed] = store.spatial.splice(idx, 1)
-      saveStore(storageKey, store)
+
       return { ok: true, operationId: command.operationId, entityId: removed.entityId, anchorId: command.payload.anchorId, revision: '2', eventCursor }
     }
 
@@ -461,7 +448,7 @@ export function createSatisfactoryClient(
           style: clonePlain(command.payload.style),
         },
       })
-      saveStore(storageKey, store)
+
       return { ok: true, operationId: command.operationId, entityId: drawingId, drawingId, revision: '1', eventCursor }
     }
 
@@ -473,7 +460,7 @@ export function createSatisfactoryClient(
         return { ok: false, operationId: command.operationId, code: 'NOT_FOUND', message: 'Drawing not found.' }
       }
       const [removed] = store.spatial.splice(idx, 1)
-      saveStore(storageKey, store)
+
       return { ok: true, operationId: command.operationId, entityId: removed.entityId, drawingId: command.payload.drawingId, revision: '2', eventCursor }
     }
 
@@ -485,12 +472,26 @@ export function createSatisfactoryClient(
         prog.state = command.payload.state as ProgressState
         prog.revision = String(Number(prog.revision) + 1)
         prog.updatedAt = new Date().toISOString()
-        saveStore(storageKey, store)
+
         return { ok: true, operationId: command.operationId, entityId: prog.objectiveId, revision: prog.revision, eventCursor }
       }
     }
 
     return { ok: false, operationId: command.operationId, code: 'VALIDATION_ERROR', message: 'Unsupported command.' }
+  }
+
+  function dispatchCommand(command: PresentationCommand): CommandReceipt {
+    const attachmentError = checkPersistentAttachments(command)
+    if (attachmentError) return attachmentError
+    const receipt = applyCommand(command)
+    if (!receipt.ok) return receipt
+    const storageError = cache.write(store, command.operationId)
+    if (storageError) {
+      store = loadStore(cache.saved)
+      return storageError
+    }
+    eventSeq += 1
+    return receipt
   }
 
   return { buildSnapshot, getEntity, dispatchCommand }

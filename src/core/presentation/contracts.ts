@@ -322,6 +322,8 @@ export type GraphLink = {
 }
 
 export type RasterTileEntry = {
+  /** Pyramid level. Older manifest URLs encode the level as the parent directory. */
+  zoom?: number
   id: string
   url: string
   bounds: {
@@ -544,6 +546,7 @@ export type PresentationCommand =
     }
 
 export type CommandErrorCode =
+  | 'STORAGE_ERROR'
   | 'FORBIDDEN'
   | 'REVISION_CONFLICT'
   | 'OPERATION_CONFLICT'

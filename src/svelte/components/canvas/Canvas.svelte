@@ -1,8 +1,10 @@
 <script lang="ts">
+  import { tick } from 'svelte'
   import type {
     AttachmentSummary,
     CanvasSelection,
     CanvasTool,
+    CommandReceipt,
     EntityDetail,
     Geometry,
     ObjectiveProgress,
@@ -40,7 +42,7 @@
     class?: string
     onSelectionChange?: (selection: CanvasSelection) => void
     onToolChange?: (tool: CanvasTool) => void
-    onCommand?: (command: PresentationCommand) => void
+    onCommand?: (command: PresentationCommand) => void | CommandReceipt | Promise<void | CommandReceipt>
     onCursorMove?: (world: Position2D | undefined) => void
   }
 
@@ -73,11 +75,14 @@
   let lastViewId = ''
   let opCounter = 0
 
+  let titleInput: HTMLInputElement | undefined
   let mapRenderer: MapRenderer | undefined = $state()
   let graphRenderer: SocialGraphRenderer | undefined = $state()
 
   // Inline quick composer when user clicks map in 'post' or 'objective' tool mode
   let pendingPlace = $state<{ position: Position2D; kind: 'post' | 'objective' } | null>(null)
+  let publishing = $state(false)
+  let publishError = $state<string | null>(null)
   let draftTitle = $state('')
   let draftBody = $state('')
   let draftAttachments = $state<AttachmentSummary[]>([])
@@ -85,6 +90,7 @@
   let primarySelection = $derived(selection?.primary?.viewId === snapshot.view.id ? selection.primary : undefined)
 
   function clearComposer() {
+    publishError = null
     pendingPlace = null
     draftTitle = ''
     draftBody = ''
@@ -131,6 +137,7 @@
 
   function setTool(next: CanvasTool) {
     localTool = next
+    mapRenderer?.focusStage()
     onToolChange?.(next)
     clearComposer()
   }
@@ -222,10 +229,11 @@
     })
   }
 
-  function submitQuickPlace(event: SubmitEvent) {
+  async function submitQuickPlace(event: SubmitEvent) {
     event.preventDefault()
-    if (!pendingPlace || !draftTitle.trim()) return
-    onCommand?.({
+    if (!pendingPlace || !draftTitle.trim() || publishing) return
+    const place = pendingPlace
+    const command: PresentationCommand = {
       operationId: nextOpId('annotation.create'),
       type: 'annotation.create',
       payload: {
@@ -239,8 +247,22 @@
         attachments: draftAttachments.length > 0 ? draftAttachments.map((a) => ({ ...a })) : undefined,
         progressOwner: pendingPlace.kind === 'objective' ? progressOwners[draftOwnerIndex] : undefined,
       },
-    })
-    setTool('select')
+    }
+    publishing = true
+    publishError = null
+    try {
+      const receipt = await onCommand?.(command)
+      if (pendingPlace !== place) return
+      if (receipt && !receipt.ok) {
+        publishError = receipt.message
+        return
+      }
+      setTool('select')
+    } catch (error) {
+      if (pendingPlace === place) publishError = error instanceof Error ? error.message : 'Could not publish this edit. Please retry.'
+    } finally {
+      publishing = false
+    }
   }
 
   function handleKeyDown(event: KeyboardEvent) {
@@ -295,6 +317,7 @@
         <MapRenderer
           bind:this={mapRenderer}
           viewId={snapshot.view.id}
+          label={snapshot.view.title}
           frame={snapshot.frames[0]}
           sources={snapshot.sources}
           items={spatialItems}
@@ -306,8 +329,10 @@
           presence={viewPresence}
           onSelect={handleSelect}
           onMoveAnchor={handleMoveAnchor}
-          onPlaceAt={(position) => {
+          onPlaceAt={async (position) => {
             pendingPlace = { position, kind: activeTool === 'objective' ? 'objective' : 'post' }
+            await tick()
+            titleInput?.focus({ preventScroll: true })
           }}
           onCreateDrawing={handleCreateDrawing}
           {onCursorMove}
@@ -373,7 +398,7 @@
           </div>
           <label>
             Title
-            <input type="text" required bind:value={draftTitle} placeholder={pendingPlace.kind === 'objective' ? 'Objective title' : 'Post title'} />
+            <input type="text" required bind:this={titleInput} bind:value={draftTitle} placeholder={pendingPlace.kind === 'objective' ? 'Objective title' : 'Post title'} />
           </label>
           <label>
             Details
@@ -395,9 +420,10 @@
               </select>
             </label>
           {/if}
+          {#if publishError}<div role="alert">{publishError}</div>{/if}
           <div class="composer-actions">
             <button type="button" onclick={clearComposer}>Cancel</button>
-            <button type="submit" class="primary">Publish</button>
+            <button type="submit" class="primary" disabled={publishing}>Publish</button>
           </div>
         </form>
       {/if}

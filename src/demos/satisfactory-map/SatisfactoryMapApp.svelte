@@ -100,10 +100,12 @@
     if (!client) return
     const receipt = client.dispatchCommand(command)
     if (!receipt.ok) {
-      feedback = `${receipt.code}: ${receipt.message}`
-      setTimeout(() => { feedback = null }, 3600)
+      if (command.type !== 'annotation.create') {
+        feedback = receipt.message
+        setTimeout(() => { feedback = null }, 3600)
+      }
       refresh()
-      return
+      return receipt
     }
     refresh()
     if (command.type === 'annotation.create' && receipt.entityId) {
@@ -116,6 +118,7 @@
       selection = { items: [ref], primary: ref }
       selectedEntity = client.getEntity(receipt.entityId)
     }
+    return receipt
   }
 </script>
 
