@@ -78,7 +78,6 @@
   let canvasElement = $state<HTMLDivElement>()
   let toolbar = $state<SurfaceToolbar>()
   let selectionTrigger: HTMLElement | null = null
-  let canvasRoot: HTMLDivElement
   let titleInput = $state<HTMLInputElement>()
   let mapRenderer: MapRenderer | undefined = $state()
   let graphRenderer: SocialGraphRenderer | undefined = $state()
@@ -183,20 +182,6 @@
     }
     await tick()
     canvasElement?.querySelector<HTMLInputElement>('.floating-list input[type="search"]')?.focus()
-  }
-
-  function closeInspector() {
-    const selectedControl = canvasRoot.querySelector<HTMLButtonElement>(
-      '.floating-list [aria-selected="true"], .graph-node[aria-pressed="true"], .pin[aria-pressed="true"]',
-    )
-    if (selectedControl) selectedControl.focus({ preventScroll: true })
-    else mapRenderer?.focusStage()
-    handleSelect(null)
-  }
-
-  function cancelComposer() {
-    clearComposer()
-    mapRenderer?.focusStage()
   }
 
   function handleMoveAnchor(anchorId: string, expectedRevision: string, position: Position2D) {
@@ -321,7 +306,6 @@
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <div
   bind:this={canvasElement}
-  bind:this={canvasRoot}
   class={['tint-canvas', className]}
   style:--canvas-height={typeof height === 'number' ? `${height}px` : height}
   data-tint-canvas=""
