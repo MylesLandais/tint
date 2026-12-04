@@ -69,7 +69,7 @@
   async function refresh() {
     snapshot = await client.queryView({ viewId: 'dotgrid.canvas' })
   }
-<\/script>
+${'<'}/script>
 
 {#if snapshot}
 <Canvas
@@ -94,7 +94,7 @@
   import { FloatingToolbar, ToolbarAction, ToolbarDivider } from '@nebula/tint/toolbar'
   let tool = $state('select')
   let { addPin }: { addPin: () => void } = $props()
-<\/script>
+${'<'}/script>
 
 <FloatingToolbar label="Canvas tools" anchor="bottom-center">
   <ToolbarAction label="Select" icon={MousePointer2} pressed={tool === 'select'} onPress={() => (tool = 'select')} />
