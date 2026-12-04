@@ -179,6 +179,8 @@ ${'<'}/script>
         without stacking header rows or dropdowns above the viewport. The Inspector opens as a floating panel only
         when an item is selected.
       </p>
+      <!-- The example scrolls horizontally on narrow screens. Keyboard users must be able to focus the scroll area. -->
+      <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
       <pre class="code-block" role="region" aria-label="Floating toolbar example" tabindex="0"><code>{toolbarUsage}</code></pre>
     </section>
 
