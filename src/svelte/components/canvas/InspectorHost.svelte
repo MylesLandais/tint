@@ -4,12 +4,12 @@
     EntityDetail,
     ObjectiveProgress,
     ProgressState,
-    SelectionRef,
+    SpatialRef,
   } from '../../../core/presentation'
   import { AttachmentList } from '../attachments'
 
   type Props = {
-    selection?: SelectionRef
+    spatialRef?: SpatialRef
     entity: EntityDetail | null
     capabilities: CapabilityMap
     frameLabel?: string
@@ -20,7 +20,7 @@
   }
 
   let {
-    selection,
+    spatialRef,
     entity,
     capabilities,
     frameLabel,
@@ -151,11 +151,11 @@
                   : anchor.geometry.kind}
                 · {anchor.frameRef.id}
               </code>
-              {#if capabilities.removeAnchor && onRemoveAnchor && selection?.anchorId === anchor.anchorId}
+              {#if capabilities.removeAnchor && onRemoveAnchor && spatialRef?.kind === 'anchor' && spatialRef.anchorId === anchor.anchorId}
                 <button
                   type="button"
                   class="danger-btn"
-                  onclick={() => onRemoveAnchor(anchor.anchorId, entity.revision)}
+                  onclick={() => onRemoveAnchor(anchor.anchorId, spatialRef.revision)}
                 >
                   Remove pin (keep post)
                 </button>
@@ -165,8 +165,8 @@
         </section>
       {/if}
 
-      {#if entity.kind === 'drawing' && capabilities.draw && onRemoveDrawing}
-        <button type="button" class="danger-btn" onclick={() => onRemoveDrawing(entity.id, entity.revision)}>
+      {#if spatialRef?.kind === 'drawing' && capabilities.draw && onRemoveDrawing}
+        <button type="button" class="danger-btn" onclick={() => onRemoveDrawing(spatialRef.drawingId, spatialRef.revision)}>
           Delete drawing
         </button>
       {/if}

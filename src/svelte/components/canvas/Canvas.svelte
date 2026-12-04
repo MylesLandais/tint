@@ -75,6 +75,9 @@
   let lastViewId = ''
   let opCounter = 0
 
+  let canvasElement = $state<HTMLDivElement>()
+  let toolbar = $state<SurfaceToolbar>()
+  let selectionTrigger: HTMLElement | null = null
   let titleInput = $state<HTMLInputElement>()
   let mapRenderer: MapRenderer | undefined = $state()
   let graphRenderer: SocialGraphRenderer | undefined = $state()
@@ -155,7 +158,30 @@
       onSelectionChange?.({ items: [] })
       return
     }
+    const trigger = document.activeElement
+    selectionTrigger = trigger instanceof HTMLElement && canvasElement?.contains(trigger) ? trigger : null
     onSelectionChange?.({ items: [ref], primary: ref })
+  }
+
+  function dismissInspector() {
+    handleSelect(null)
+    if (selectionTrigger?.isConnected) selectionTrigger.focus({ preventScroll: true })
+    else mapRenderer?.focusStage()
+  }
+
+  function cancelComposer() {
+    clearComposer()
+    mapRenderer?.focusStage()
+  }
+
+  async function toggleItemList() {
+    listOpen = !listOpen
+    if (!listOpen) {
+      toolbar?.focusItems()
+      return
+    }
+    await tick()
+    canvasElement?.querySelector<HTMLInputElement>('.floating-list input[type="search"]')?.focus()
   }
 
   function handleMoveAnchor(anchorId: string, expectedRevision: string, position: Position2D) {
@@ -266,20 +292,19 @@
   }
 
   function handleKeyDown(event: KeyboardEvent) {
-    if (event.key === 'Escape') {
-      if (pendingPlace) {
-        clearComposer()
-      } else if (activeTool !== 'select') {
-        setTool('select')
-      } else {
-        handleSelect(null)
-      }
-    }
+    if (event.defaultPrevented || event.key !== 'Escape') return
+    if (pendingPlace) cancelComposer()
+    else if (toolbar?.closePanel()) return
+    else if (mapRenderer?.closeSourceDetails()) return
+    else if (primarySelection && showInspector) dismissInspector()
+    else if (listOpen) void toggleItemList()
+    else if (activeTool !== 'select') setTool('select')
   }
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <div
+  bind:this={canvasElement}
   class={['tint-canvas', className]}
   style:--canvas-height={typeof height === 'number' ? `${height}px` : height}
   data-tint-canvas=""
@@ -341,6 +366,7 @@
 
       {#if showToolbar}
         <SurfaceToolbar
+          bind:this={toolbar}
           viewKind={snapshot.view.kind}
           tool={activeTool}
           capabilities={snapshot.capabilities}
@@ -356,7 +382,7 @@
           onZoomIn={() => (snapshot.view.kind === 'graph' ? graphRenderer?.zoomBy(1.25) : mapRenderer?.zoomBy(1.25))}
           onZoomOut={() => (snapshot.view.kind === 'graph' ? graphRenderer?.zoomBy(0.8) : mapRenderer?.zoomBy(0.8))}
           onFit={() => (snapshot.view.kind === 'graph' ? graphRenderer?.fitView() : mapRenderer?.fitView('initial'))}
-          onToggleList={() => (listOpen = !listOpen)}
+          onToggleList={toggleItemList}
         />
       {/if}
 
@@ -374,11 +400,11 @@
       {#if showInspector && selectedEntity && primarySelection?.entityId === selectedEntity.id}
         <div class="floating-inspector">
           <InspectorHost
-            selection={primarySelection}
+            spatialRef={spatialItems.find(item => item.id === primarySelection.renderItemId)?.spatialRef}
             entity={selectedEntity}
             capabilities={snapshot.capabilities}
             frameLabel={`${snapshot.view.frameRef.id}@${snapshot.view.frameRef.revision}`}
-            onClose={() => handleSelect(null)}
+            onClose={dismissInspector}
             onRemoveAnchor={handleRemoveAnchor}
             onRemoveDrawing={handleRemoveDrawing}
             onSetProgress={handleSetProgress}
@@ -422,7 +448,7 @@
           {/if}
           {#if publishError}<div role="alert">{publishError}</div>{/if}
           <div class="composer-actions">
-            <button type="button" onclick={clearComposer}>Cancel</button>
+            <button type="button" onclick={cancelComposer}>Cancel</button>
             <button type="submit" class="primary" disabled={publishing}>Publish</button>
           </div>
         </form>
