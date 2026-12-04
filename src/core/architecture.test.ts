@@ -56,4 +56,16 @@ describe('src/svelte', () => {
     expect(offenders).toEqual([])
   })
 
+  it('keeps Svelte bindings independent of the client barrel', () => {
+    const offenders = sourcesIn('src/svelte').flatMap(file =>
+      importsOf(file).filter(spec => {
+        if (spec === '@nebula/tint/client') return true
+        const target = spec.startsWith('@/')
+          ? path.resolve(ROOT, 'src', spec.slice(2))
+          : path.resolve(ROOT, path.dirname(file), spec)
+        return /^src\/client(?:\/index(?:\.[jt]s)?)?$/.test(path.relative(ROOT, target))
+      }).map(spec => `${file} -> ${spec}`),
+    )
+    expect(offenders).toEqual([])
+  })
 })

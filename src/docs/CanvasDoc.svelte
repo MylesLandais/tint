@@ -57,14 +57,21 @@
   }
 
   const usage = `<script lang="ts">
-  import { Canvas, createMockPresentationClient } from '@nebula/tint/canvas'
+  import { onMount } from 'svelte'
+  import { Canvas, createMockPresentationClient, type CanvasSelection,
+    type EntityDetail, type ViewSnapshot } from '@nebula/tint/canvas'
 
   const client = createMockPresentationClient({ principal: 'crew.editor' })
-  let snapshot = $state(await client.queryView({ viewId: 'dotgrid.canvas' }))
-  let selection = $state({ items: [] })
-  let selectedEntity = $state(null)
+  let snapshot = $state<ViewSnapshot | null>(null)
+  let selection = $state<CanvasSelection>({ items: [] })
+  let selectedEntity = $state<EntityDetail | null>(null)
+  onMount(() => { void refresh() })
+  async function refresh() {
+    snapshot = await client.queryView({ viewId: 'dotgrid.canvas' })
+  }
 <\/script>
 
+{#if snapshot}
 <Canvas
   {snapshot}
   {selection}
@@ -79,11 +86,14 @@
     snapshot = await client.queryView({ viewId: 'dotgrid.canvas' })
     return receipt
   }}
-/>`
+/>
+{/if}`
 
   const toolbarUsage = `<script lang="ts">
   import { MousePointer2, Hand, Plus } from '@lucide/svelte'
   import { FloatingToolbar, ToolbarAction, ToolbarDivider } from '@nebula/tint/toolbar'
+  let tool = $state('select')
+  let { addPin }: { addPin: () => void } = $props()
 <\/script>
 
 <FloatingToolbar label="Canvas tools" anchor="bottom-center">
