@@ -35,3 +35,14 @@ export type AvatarStageStatus =
   | { kind: 'loading' }
   | { kind: 'ready'; playing: string | null }
   | { kind: 'error'; message: string }
+
+/** Semantic affect; individual models may support only a subset. */
+export type AvatarMood = 'neutral' | 'happy' | 'angry' | 'sad' | 'relaxed' | 'surprised' | 'curious' | 'thinking' | 'playful'
+export type AvatarMouthWeights = Record<'aa' | 'ih' | 'ou' | 'ee' | 'oh', number>
+export type AvatarFaceState = {
+  mouth: AvatarMouthWeights
+  blink: number
+  /** Camera-relative offsets in radians. */
+  gaze: { yaw: number; pitch: number }
+  moods: Record<Exclude<AvatarMood, 'neutral'>, number>
+}

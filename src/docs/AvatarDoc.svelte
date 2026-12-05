@@ -1,6 +1,7 @@
 <script lang="ts">
   import AvatarStage from '../svelte/components/avatar/AvatarStage.svelte'
-  import type { AvatarClip, AvatarPerformance, AvatarStageStatus } from '../core/avatar'
+  import { resumeSpeech, speechTap } from '../svelte/components/avatar/speech'
+  import type { AvatarClip, AvatarMood, AvatarPerformance, AvatarStageStatus } from '../core/avatar'
   import Button from '../svelte/components/button/Button.svelte'
   import TextField from '../svelte/form/TextField.svelte'
   import DocPage from './svelte/DocPage.svelte'
@@ -12,7 +13,13 @@
   let clipBase = $state('')
   let status = $state<AvatarStageStatus>({ kind: 'empty' })
   let performance = $state<AvatarPerformance | null>(null)
+  let mood = $state<AvatarMood>('neutral')
+  let speechUrl = $state('')
+  let speech = $state<HTMLAudioElement | undefined>()
   let count = 0
+  const moods: AvatarMood[] = ['neutral', 'happy', 'sad', 'surprised', 'relaxed', 'angry', 'curious', 'thinking', 'playful']
+  // Wrap the element once, before it first plays, so its sound never changes route.
+  $effect(() => { if (speech) speechTap(speech) })
   const clipFiles = [
     { id: 'idle', label: 'idles', kind: 'idle', file: 'emotion-neutral-idle.vrma' },
     { id: 'wave', label: 'waves', kind: 'gesture', file: 'emotion-waving.vrma' },
@@ -31,15 +38,22 @@
     { prop: 'performance', type: 'AvatarPerformance | null', description: 'Newest request `{ id, clip }`. Each id plays once; pass live requests only, not history.' },
     { prop: 'framing', type: "'portrait' | 'full'", description: 'Head and shoulders, or the whole body.' },
     { prop: 'interactive', type: 'boolean', description: 'Allow orbiting and zooming the camera.' },
+    { prop: 'mood', type: 'AvatarMood', description: 'Held facial mood: neutral, happy, angry, sad, relaxed, surprised, curious, thinking or playful. Models without curious or playful show a lighter surprised or happy; without thinking, neutral.' },
+    { prop: 'moodIntensity', type: 'number', description: 'Strength of the mood, 0 to 1. Defaults to 1. Mood changes crossfade over 250 ms.' },
+    { prop: 'speech', type: 'HTMLMediaElement | null', description: 'Element playing the avatar\'s speech; its loudness and spectrum drive the mouth. The host owns playback. Call `speechTap(element)` once before first play and `resumeSpeech()` from a user gesture.' },
     { prop: 'height', type: 'string', description: 'Stage height as a CSS length. Defaults to 18rem.' },
     { prop: 'onStatusChange', type: '(status: AvatarStageStatus) => void', description: 'empty, loading, ready (with the one-shot clip playing) or error.' },
     { prop: 'onPerformanceEnd', type: '(performance: string) => void', description: 'A performance finished, was announced without motion, or was rejected.' },
     { prop: 'children', type: 'Snippet', description: 'Optional overlay content.' },
   ]
-  const usage = `import { AvatarStage } from '@nebula/tint/avatar'
+  const usage = `import { AvatarStage, resumeSpeech, speechTap } from '@nebula/tint/avatar'
+
+// Once, when the host creates its speech element; resume on a click.
+speechTap(audio)
+await resumeSpeech()
 
 <AvatarStage subject="Maya" modelUrl={avatar.url} modelSha256={avatar.sha256}
-  clips={catalog.clips} idle="idle" {performance} framing="portrait" />`
+  clips={catalog.clips} idle="idle" {performance} mood="happy" speech={audio} framing="portrait" />`
 </script>
 
 <DocPage
@@ -48,17 +62,26 @@
   importPath="@nebula/tint/avatar"
   {usage}
   {api}
-  accessibility="The stage is one image named after its subject; the canvas is hidden from assistive technology. Each performance is announced in a polite live region. A Pause motion button stops continuous animation (WCAG 2.2.2). Under reduced motion the avatar holds a rest pose and performances are announced instead of played. Loading, empty and error states are text."
+  accessibility="The stage is one image named after its subject; the canvas is hidden from assistive technology. Each performance is announced in a polite live region. Once a model shows, the face blinks, glances and lip-syncs, so a Pause motion button is always offered (WCAG 2.2.2). Under reduced motion the avatar holds a rest pose, keeps blinking and eye contact without eye darts, and performances are announced instead of played. Lip sync never replaces captions: hosts show the spoken text. Loading, empty and error states are text."
 >
   <div class="demo">
     <div class="fields">
       <TextField id="avatar-doc-model" label="Model URL (.vrm)" value={modelUrl} onValueChange={(next) => { modelUrl = next }} />
       <TextField id="avatar-doc-clips" label="Clip folder URL (.vrma)" value={clipBase} onValueChange={(next) => { clipBase = next }} />
+      <TextField id="avatar-doc-speech" label="Speech audio URL" value={speechUrl} onValueChange={(next) => { speechUrl = next }} />
     </div>
-    <AvatarStage subject="Maya" modelUrl={modelUrl || null} {clips} idle="idle" {performance} framing="full" interactive height="22rem" onStatusChange={(next) => { status = next }} />
+    {#if speechUrl}
+      <audio bind:this={speech} src={speechUrl} controls onplay={() => void resumeSpeech()}></audio>
+    {/if}
+    <AvatarStage subject="Maya" modelUrl={modelUrl || null} {clips} idle="idle" {performance} {mood} speech={speech ?? null} framing="full" interactive height="22rem" onStatusChange={(next) => { status = next }} />
     <div class="actions" role="group" aria-label="Perform">
       {#each clipFiles.filter((clip) => clip.kind !== 'idle') as clip (clip.id)}
         <Button size="sm" disabled={status.kind !== 'ready'} onclick={() => perform(clip.id)}>{clip.label}</Button>
+      {/each}
+    </div>
+    <div class="actions" role="group" aria-label="Mood">
+      {#each moods as option (option)}
+        <Button size="sm" variant="ghost" aria-pressed={mood === option} onclick={() => { mood = option }}>{option}</Button>
       {/each}
     </div>
   </div>

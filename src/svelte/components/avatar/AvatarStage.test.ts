@@ -17,6 +17,9 @@ vi.mock('./engine', () => ({
     setFraming() {}
     setInteractive() {}
     setPaused(paused: boolean) { this.calls.push(`paused ${paused}`) }
+    setMood(mood: string, intensity: number) { this.calls.push(`mood ${mood} ${intensity}`) }
+    setSpeech(element: HTMLMediaElement | null) { this.calls.push(`speech ${element ? element.id : 'none'}`) }
+    setReducedMotion(reduced: boolean) { this.calls.push(`reduced ${reduced}`) }
     preload() {}
     loadModel(url: string) {
       this.calls.push(`load ${url}`)
@@ -98,6 +101,25 @@ describe('AvatarStage', () => {
     await fireEvent.click(pause)
     expect(screen.getByRole('button', { name: 'Play motion' })).toHaveAttribute('aria-pressed', 'true')
     expect(calls()).toContain('paused true')
+  })
+
+  it('passes mood and the speech element to the renderer', async () => {
+    const view = render(AvatarStage, { subject: 'Maya', modelUrl: '/maya.vrm' })
+    await waitFor(() => expect(calls()).toContain('mood neutral 1'))
+    expect(calls()).toContain('speech none')
+    const audio = document.createElement('audio')
+    audio.id = 'reply'
+    await view.rerender({ subject: 'Maya', modelUrl: '/maya.vrm', mood: 'happy', moodIntensity: 0.6, speech: audio })
+    await waitFor(() => expect(calls()).toContain('mood happy 0.6'))
+    expect(calls()).toContain('speech reply')
+    await view.rerender({ subject: 'Maya', modelUrl: '/maya.vrm', mood: 'happy', moodIntensity: 0.6, speech: null })
+    await waitFor(() => expect(calls().at(-1)).toBe('speech none'))
+    expect(calls().filter((call) => call.startsWith('load'))).toEqual(['load /maya.vrm'])
+  })
+
+  it('offers a pause control for the face even with no clips', async () => {
+    render(AvatarStage, { subject: 'Maya', modelUrl: '/maya.vrm' })
+    expect(await screen.findByRole('button', { name: 'Pause motion' })).toBeInTheDocument()
   })
 
   it('under reduced motion announces a performance without playing it', async () => {

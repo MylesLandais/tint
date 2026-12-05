@@ -6,11 +6,22 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { VRMLoaderPlugin, VRMUtils, type VRM } from '@pixiv/three-vrm'
 import { createVRMAnimationClip, VRMAnimationLoaderPlugin, type VRMAnimation } from '@pixiv/three-vrm-animation'
-import type { AvatarClip } from '../../../core/avatar'
+import {
+  AvatarFaceController, faceExpressionWrites, type AvatarClip, type AvatarMood, type SpeechBands,
+} from '../../../core/avatar'
+import { speechTap, type SpeechTap } from './speech'
 
 export type AvatarFraming = 'portrait' | 'full'
 
 const FIXED_STEP = 1 / 60
+
+/** Read-only view of the face weights the engine wrote, for browser tests. */
+export type AvatarFaceProbe = { expressions: Record<string, number>; speaking: boolean; mood: AvatarMood }
+
+declare global {
+  // Test harnesses opt in by defining this array before the stage mounts.
+  var __tintAvatarProbes: Array<() => AvatarFaceProbe> | undefined
+}
 
 async function fetchVerified(url: string, sha256: string | undefined, signal: AbortSignal): Promise<ArrayBuffer> {
   const response = await fetch(url, { credentials: 'same-origin', signal })
@@ -45,6 +56,20 @@ export class AvatarEngine {
   private readonly intersection: IntersectionObserver
   private readonly abort = new AbortController()
   private readonly onVisibility = () => this.schedule()
+  private readonly face = new AvatarFaceController()
+  private readonly gazeTarget = new THREE.Object3D()
+  private speech: SpeechTap | null = null
+  private mood: AvatarMood = 'neutral'
+  private moodIntensity = 1
+  private reducedMotion = false
+  // Expression names the current model defines, and those its VRM 0 moods
+  // close the eyes with (VRM 1 models declare that through overrideBlink).
+  private expressions = new Set<string>()
+  private manualEyeOwners: AvatarMood[] = []
+  // Expressions the playing clip animates; the face leaves them alone.
+  private clipExpressions = new Set<string>()
+  private readonly written: Record<string, number> = {}
+  private probe: (() => AvatarFaceProbe) | null = null
 
   /** Called with a clip id when a one-shot clip reaches its end. */
   onFinished: (clip: string) => void = () => {}
@@ -69,7 +94,29 @@ export class AvatarEngine {
     this.intersection = new IntersectionObserver(([entry]) => { this.visible = entry?.isIntersecting ?? true; this.schedule() })
     this.intersection.observe(canvas)
     document.addEventListener('visibilitychange', this.onVisibility)
+    this.scene.add(this.gazeTarget)
+    if (globalThis.__tintAvatarProbes) {
+      this.probe = () => ({ expressions: { ...this.written }, speaking: Boolean(this.speech?.audible), mood: this.mood })
+      globalThis.__tintAvatarProbes.push(this.probe)
+    }
     this.resize()
+  }
+
+  /** Drive the mouth from what this element plays; `null` stops lip sync, not playback. */
+  setSpeech(element: HTMLMediaElement | null) {
+    this.speech = element ? speechTap(element) : null
+  }
+
+  /** Hold a mood until the next call; `neutral` clears it. */
+  setMood(mood: AvatarMood, intensity = 1) {
+    this.mood = mood
+    this.moodIntensity = intensity
+    this.face.mood.setMood(mood, intensity)
+  }
+
+  /** Reduced motion keeps blinking and eye contact but stops eye darts. */
+  setReducedMotion(reduced: boolean) {
+    this.reducedMotion = reduced
   }
 
   setInteractive(enabled: boolean) {
@@ -128,6 +175,17 @@ export class AvatarEngine {
     this.clips.clear()
     this.pending.clear()
     this.action = null
+    this.clipExpressions = new Set()
+    for (const key of Object.keys(this.written)) delete this.written[key]
+    const manager = vrm.expressionManager
+    this.expressions = new Set(manager?.expressions.map((expression) => expression.expressionName) ?? [])
+    // VRoid's VRM 0 "Joy" closes the eyes but declares no blink override.
+    this.manualEyeOwners = vrm.meta.metaVersion === '0' && manager?.getExpression('happy')?.overrideBlink === 'none'
+      ? ['happy']
+      : []
+    this.face.reset()
+    this.face.mood.setMood(this.mood, this.moodIntensity)
+    if (vrm.lookAt) vrm.lookAt.target = this.gazeTarget
     this.mixer = new THREE.AnimationMixer(vrm.scene)
     this.mixer.addEventListener('finished', (event) => {
       const clip = (event as unknown as { action: THREE.AnimationAction }).action.getClip().name
@@ -183,13 +241,27 @@ export class AvatarEngine {
     if (this.action && this.action !== next) next.crossFadeFrom(this.action, fadeSeconds, false)
     next.play()
     this.action = next
+    this.clipExpressions = this.expressionsAnimatedBy(animation)
     this.schedule()
+  }
+
+  private expressionsAnimatedBy(animation: THREE.AnimationClip): Set<string> {
+    const manager = this.vrm?.expressionManager
+    const owned = new Set<string>()
+    if (!manager) return owned
+    const tracks = new Set(animation.tracks.map((track) => track.name))
+    for (const name of this.expressions) {
+      const track = manager.getExpressionTrackName(name)
+      if (track && tracks.has(track)) owned.add(name)
+    }
+    return owned
   }
 
   /** Fade to the rest pose (arms down) with no clip playing. */
   rest(fadeSeconds: number) {
     const previous = this.action
     this.action = null
+    this.clipExpressions = new Set()
     if (previous) {
       previous.fadeOut(fadeSeconds)
       window.setTimeout(() => { if (this.action !== previous) previous.stop() }, fadeSeconds * 1000)
@@ -253,9 +325,12 @@ export class AvatarEngine {
     this.frame = 0
     if (!this.running) return
     this.accumulator += Math.min(this.clock.getDelta(), 0.25)
+    // One audio sample per rendered frame, reused by any catch-up steps.
+    const speech = this.speech?.sample() ?? null
     while (this.accumulator >= FIXED_STEP) {
       if (!this.action) this.restPose()
       this.mixer?.update(FIXED_STEP)
+      this.applyFace(FIXED_STEP, speech)
       this.vrm?.update(FIXED_STEP)
       this.accumulator -= FIXED_STEP
     }
@@ -264,11 +339,47 @@ export class AvatarEngine {
     this.frame = requestAnimationFrame(this.tick)
   }
 
+  /**
+   * Write the procedural face after the clip and before the VRM resolves its
+   * expressions. Ownership rules live in `faceExpressionWrites`.
+   */
+  private applyFace(delta: number, speech: SpeechBands | null) {
+    const vrm = this.vrm
+    const manager = vrm?.expressionManager
+    if (!vrm || !manager) return
+    const state = this.face.update(delta, {
+      speech, reducedMotion: this.reducedMotion, manualEyeOwners: this.manualEyeOwners,
+    })
+    for (const [name, weight] of Object.entries(faceExpressionWrites(state, this.expressions, this.clipExpressions))) {
+      manager.setValue(name, weight)
+      this.written[name] = weight
+    }
+    if (vrm.lookAt) this.placeGaze(state.gaze)
+  }
+
+  /** Put the gaze target in front of the camera, offset by small eye darts. */
+  private placeGaze(gaze: { yaw: number; pitch: number }) {
+    const head = this.vrm?.humanoid.getNormalizedBoneNode('head')
+    const origin = head ? head.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3(0, 1.4, 0)
+    const distance = Math.max(0.3, this.camera.position.distanceTo(origin))
+    const right = new THREE.Vector3().setFromMatrixColumn(this.camera.matrixWorld, 0)
+    const up = new THREE.Vector3().setFromMatrixColumn(this.camera.matrixWorld, 1)
+    this.gazeTarget.position.copy(this.camera.position)
+      .addScaledVector(right, Math.tan(gaze.yaw) * distance)
+      .addScaledVector(up, Math.tan(gaze.pitch) * distance)
+    this.gazeTarget.updateMatrixWorld()
+  }
+
   private render() {
     this.renderer.render(this.scene, this.camera)
   }
 
   dispose() {
+    if (this.probe && globalThis.__tintAvatarProbes) {
+      const index = globalThis.__tintAvatarProbes.indexOf(this.probe)
+      if (index >= 0) globalThis.__tintAvatarProbes.splice(index, 1)
+    }
+    this.speech = null
     this.abort.abort()
     cancelAnimationFrame(this.frame)
     this.resizeObserver.disconnect()
