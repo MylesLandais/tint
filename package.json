@@ -100,6 +100,7 @@
     "./themes/mocha.css": "./src/styles/themes/mocha.css",
     "./scatter-plot": "./src/svelte/components/scatter-plot/index.ts",
     "./annotation": "./src/svelte/components/annotation/index.ts",
+    "./canvas-editor": "./src/svelte/components/canvas-editor/index.ts",
     "./framebuffer": "./src/svelte/components/framebuffer/index.ts",
     "./auth-client": "./src/auth/client/index.ts",
     "./code-editor": "./src/svelte/components/code-editor/index.ts",

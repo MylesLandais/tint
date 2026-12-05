@@ -236,6 +236,20 @@ Open decisions (RFC 0044):
 
 There is no `Workspace` domain type yet. Do not create one without the RFC.
 
+### Canvas editor: active (component)
+
+Editing tools over a canvas. Exactly one tool is active, and the canvas decides
+what pointer input does with it. A tool with settings opens a panel beside the
+palette that stays open while the tool is active.
+
+- **Evidence:** Tint `CanvasEditor` (`@nebula/tint/canvas-editor`), `annotationTools`
+- **Use:** "canvas editor" for the component, "tool" for one mode in it (select,
+  bounding box, zone, segment, brush). **Avoid:** "toolbar" for tools: a toolbar
+  is a row of commands and view controls such as zoom and fit, and it does not
+  change what a click on the canvas does.
+- **Note:** a rendered waveform is a drawing, not a canvas. Tint names it
+  `TimelineWaveform`; `WaveformCanvas` remains as a deprecated alias.
+
 ## Cross-product correspondences
 
 These are approximate correspondences, not schema equivalences. They are for

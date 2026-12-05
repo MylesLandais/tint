@@ -10,11 +10,11 @@ Rows reflect source files and local migration gates; behavior parity and consume
 - Imports from react-dom: **0**
 - React-specific direct dependency entries: **0**
 - React findings: **0**
-- Svelte files (excluding the retired smoke fixture): **366**
-- Packages with extracted core modules: **45**
+- Svelte files (excluding the retired smoke fixture): **368**
+- Packages with extracted core modules: **46**
 - Carbon imports outside approved Tint implementation paths: **0**
 - Public component packages still React-backed: **0**
-- Public UI packages with local gates met: **51/56 (91%)**
+- Public UI packages with local gates met: **51/57 (89%)**
 
 | Package | Core extracted | Svelte component | Tests | Docs | A11y | React removed | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -33,6 +33,7 @@ Rows reflect source files and local migration gates; behavior parity and consume
 | calendar | Yes | Yes | Yes | Yes | Reviewed | Yes | Local gates met |
 | calendar/client | — | — | — | — | — | Yes | Plain TS |
 | canvas | — | Yes | Yes | Yes | Pending | Yes | Needs gates |
+| canvas-editor | Yes | Yes | Yes | Yes | Pending | Yes | Needs gates |
 | character-card | Yes | Yes | Yes | Yes | Reviewed | Yes | Local gates met |
 | charts | Yes | Yes | Yes | Yes | Reviewed | Yes | Local gates met |
 | chat | Yes | Yes | Yes | Yes | Reviewed | Yes | Local gates met |

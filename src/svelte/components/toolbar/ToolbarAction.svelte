@@ -9,6 +9,10 @@
     badge?: string | number
     pressed?: boolean
     expanded?: boolean
+    /** The element this action shows, such as a tool's settings panel. */
+    controls?: string
+    /** A key that also triggers the action, announced and shown in the tooltip. */
+    shortcut?: string
     disabled?: boolean
     class?: string
     onPress?: () => void
@@ -21,6 +25,8 @@
     badge,
     pressed,
     expanded,
+    controls,
+    shortcut,
     disabled = false,
     class: className,
     onPress,
@@ -30,7 +36,9 @@
 <button
   type="button"
   aria-label={label}
-  title={label}
+  title={shortcut ? `${label} (${shortcut})` : label}
+  aria-keyshortcuts={shortcut}
+  aria-controls={controls}
   aria-pressed={pressed}
   aria-expanded={expanded}
   {disabled}

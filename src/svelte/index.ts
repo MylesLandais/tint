@@ -142,7 +142,8 @@ export type {
   PolicyRule, WorkflowEdge,
 } from './components/policy'
 export * from './components/tile-map'
-export { AnnotationCanvas, interpolateGeometry, splitTrack, joinTracks } from './components/annotation'
+export * from './components/canvas-editor'
+export { AnnotationCanvas, annotationTools, interpolateGeometry, splitTrack, joinTracks } from './components/annotation'
 export type {
   AnnotationRegion, AnnotationTool, RegionGeometry, AnnotationImage,
   Point as AnnotationPoint, VectorGeometry, TrackKeyframe,
@@ -152,7 +153,7 @@ export * from './components/attachments'
 export * from './components/canvas'
 export * from './components/graph'
 export * from './components/dj'
-export { WaveformCanvas, BeatGridOverlay, TransitionRegion, AutomationLane, resolveCanvasColor } from './components/timeline'
+export { TimelineWaveform, WaveformCanvas, BeatGridOverlay, TransitionRegion, AutomationLane, resolveCanvasColor } from './components/timeline'
 export * from './components/audio-engine'
 export * from './components/audio-workspace'
 export {

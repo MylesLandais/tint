@@ -1,7 +1,7 @@
 <script lang="ts">
   import BeatGridOverlay from '../timeline/BeatGridOverlay.svelte'
   import TransitionRegion from '../timeline/TransitionRegion.svelte'
-  import WaveformCanvas from '../timeline/WaveformCanvas.svelte'
+  import TimelineWaveform from '../timeline/TimelineWaveform.svelte'
   import type { DualWaveformProps } from './types'
 
   let { viewport, outgoing, incoming, transition, beatsPerBar, positionBeat, onSeek, class: className }: DualWaveformProps = $props()
@@ -14,11 +14,11 @@
   class={className ?? 'relative overflow-hidden rounded-lg border border-tint-border bg-tint-surface'}>
   <div class="relative h-24 border-b border-tint-border">
     <span class="absolute left-2 top-2 z-20 rounded bg-tint-surface/85 px-2 py-1 text-xs font-medium">{outgoing.label}</span>
-    <WaveformCanvas {viewport} peaks={outgoing.peaks} color={outgoing.color} onSeek={seek} />
+    <TimelineWaveform {viewport} peaks={outgoing.peaks} color={outgoing.color} onSeek={seek} />
   </div>
   <div class="relative h-24">
     <span class="absolute left-2 top-2 z-20 rounded bg-tint-surface/85 px-2 py-1 text-xs font-medium">{incoming.label}</span>
-    <WaveformCanvas {viewport} peaks={incoming.peaks} color={incoming.color} onSeek={seek} />
+    <TimelineWaveform {viewport} peaks={incoming.peaks} color={incoming.color} onSeek={seek} />
   </div>
   <BeatGridOverlay {viewport} {beatsPerBar} class="pointer-events-none absolute inset-0 z-10" />
   <TransitionRegion {viewport} startBeat={transition.startBeat} endBeat={transition.endBeat} label={transition.label}

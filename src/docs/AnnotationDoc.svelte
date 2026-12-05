@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { AnnotationCanvas, Button, type AnnotationRegion, type AnnotationTool, type VectorGeometry } from '../svelte'
+  import { AnnotationCanvas, CanvasEditor, annotationTools, type AnnotationRegion, type AnnotationTool, type VectorGeometry } from '../svelte'
   import DocPage from './svelte/DocPage.svelte'
   import type { ApiRow } from './svelte/types'
 
@@ -16,7 +16,6 @@
     const id = `region-${nextId++}`
     regions = [...regions, { id, label: `Region ${nextId - 1}`, geometry }]
     selectedId = id
-    tool = 'select'
   }
   function change(id: string, geometry: VectorGeometry) {
     regions = regions.map((region) => region.id === id ? { ...region, geometry } : region)
@@ -41,20 +40,18 @@
   onGeometryChange={(id, geometry) => regions = regions.map((region) => region.id === id ? { ...region, geometry } : region)} />`
 </script>
 
-<DocPage title="Annotation Canvas" description="Controlled source-frame geometry for curation and review. The host owns frames, labels, evidence, history, and persistence; Tint turns drawing gestures into vector or mask intents." importPath="@nebula/tint/annotation" {usage} {api} accessibility="The drawing stage is a named keyboard-focusable application with visible focus. Enter completes a polygon, Escape cancels, and Delete removes the selected region through a host callback. Tool buttons expose their pressed state.">
+<DocPage title="Annotation Canvas" description="Controlled source-frame geometry for curation and review. The host owns frames, labels, evidence, history, and persistence; Tint turns drawing gestures into vector or mask intents." importPath="@nebula/tint/annotation" {usage} {api} accessibility="The drawing stage is a named keyboard-focusable application with visible focus. Enter completes a polygon, Escape cancels, and Delete removes the selected region through a host callback. Tools come from a surrounding CanvasEditor; see that page for the keyboard map.">
   <div class="annotation-demo">
-    <div class="tools" role="group" aria-label="Annotation tool">
-      {#each ['select', 'box', 'polygon'] as option (option)}
-        <Button size="sm" variant={tool === option ? 'primary' : 'ghost'} aria-pressed={tool === option} onclick={() => tool = option as AnnotationTool}>{option}</Button>
-      {/each}
-    </div>
-    <AnnotationCanvas {image} {regions} {selectedId} {tool} onSelect={(id) => selectedId = id} onCreate={create} onGeometryChange={change} onDelete={remove} />
+    <CanvasEditor label="Annotation tools" tools={annotationTools.filter((item) => !item.options)} {tool} onToolChange={(next) => tool = next}>
+      {#snippet children(active)}
+        <AnnotationCanvas {image} {regions} {selectedId} tool={active} onSelect={(id) => selectedId = id} onCreate={create} onGeometryChange={change} onDelete={remove} />
+      {/snippet}
+    </CanvasEditor>
     <p aria-live="polite">Tool: {tool} · Regions: {regions.length} · Selected: {selectedId ?? 'none'}</p>
   </div>
 </DocPage>
 
 <style>
   .annotation-demo { display: grid; gap: .75rem; }
-  .tools { display: flex; flex-wrap: wrap; gap: .5rem; }
   p { margin: 0; color: var(--tint-muted); font-size: .84rem; }
 </style>

@@ -88,7 +88,8 @@
   function cancel() { gesture = null; box = null; preview = null }
   function key(event: KeyboardEvent) {
     if (disabled) return
-    if (event.key === 'Escape') { points = []; cancel() }
+    // Report a cancelled gesture, so a surrounding editor keeps the tool.
+    if (event.key === 'Escape' && (points.length || gesture || box)) { points = []; cancel(); event.preventDefault() }
     if (event.key === 'Enter' && points.length >= 3) {
       onCreate({ kind: 'polygon', points }); points = []; event.preventDefault()
     }

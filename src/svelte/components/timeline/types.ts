@@ -1,6 +1,8 @@
 import type { AutomationPoint, TimelineViewport } from '../../../core/timeline/contracts'
 
-export type WaveformCanvasProps = {
+/** @deprecated Use `TimelineWaveformProps`. */
+export type WaveformCanvasProps = TimelineWaveformProps
+export type TimelineWaveformProps = {
   viewport: TimelineViewport
   peaks: readonly number[]
   color: string
