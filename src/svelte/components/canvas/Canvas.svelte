@@ -8,7 +8,6 @@
     EntityDetail,
     Geometry,
     ObjectiveProgress,
-    OrthoTransform,
     Position2D,
     PresenceParticipant,
     PresentationCommand,
@@ -25,6 +24,7 @@
   import SocialGraphRenderer from './SocialGraphRenderer.svelte'
   import SurfaceToolbar from './SurfaceToolbar.svelte'
   import CanvasEditor from '../canvas-editor/CanvasEditor.svelte'
+  import type { Camera } from '../../../core/camera'
   import { canvasTools } from './tools'
 
   type Props = {
@@ -73,7 +73,7 @@
   let activeTool = $derived(controlledTool ?? localTool)
   let listOpen = $state(false)
   let layerOverrides = $state<Record<string, boolean>>({})
-  let transform = $state<OrthoTransform>({ panX: 0, panY: 0, scale: 1 })
+  let graphCamera = $state<Camera>({ x: 0, y: 0, zoom: 1 })
   let lastViewId = ''
   let opCounter = 0
 
@@ -318,8 +318,8 @@
     tool={activeTool}
     canMoveLayout={snapshot.capabilities.moveLayout}
     presence={viewPresence}
-    {transform}
-    onTransformChange={(next) => (transform = next)}
+    camera={graphCamera}
+    onCameraChange={(next) => (graphCamera = next)}
     onSelect={handleSelect}
     onMoveLayout={handleMoveLayout}
   />

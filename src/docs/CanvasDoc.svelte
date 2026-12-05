@@ -179,6 +179,11 @@ ${'<'}/script>
         shown, never what a click on the canvas does. The Inspector opens as a floating panel only when an item is
         selected.
       </p>
+      <p>
+        Map and graph views share one camera from <code>@nebula/tint/camera</code>: screen position = world
+        position × zoom + offset, with the same wheel zoom, drag-to-pan threshold and fit-to-bounds maths. A map
+        whose y-axis points up flips it before projecting, and a resized map keeps the same place centered.
+      </p>
       <!-- The example scrolls horizontally on narrow screens. Keyboard users must be able to focus the scroll area. -->
       <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
       <pre class="code-block" role="region" aria-label="Floating toolbar example" tabindex="0"><code>{toolbarUsage}</code></pre>

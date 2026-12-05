@@ -1,12 +1,11 @@
 <script lang="ts">
   import {
-    fitWorldBounds,
-    screenToWorld,
-    worldToScreen,
-    zoomAroundScreenPoint,
+    fitBounds, movePan, resizeViewport, screenToWorld as toWorld, startPan, wheelZoomFactor, worldToScreen as toScreen, zoomAt,
+    type Camera, type PanDrag,
+  } from '../../../core/camera'
+  import {
     type CanvasTool,
     type GraphLink,
-    type OrthoTransform,
     type Position2D,
     type PresenceParticipant,
     type RenderItem,
@@ -24,8 +23,8 @@
     tool: CanvasTool
     canMoveLayout: boolean
     presence?: readonly PresenceParticipant[]
-    transform: OrthoTransform
-    onTransformChange: (next: OrthoTransform) => void
+    camera: Camera
+    onCameraChange: (next: Camera) => void
     onSelect: (ref: SelectionRef | null) => void
     onMoveLayout: (placementId: string, expectedRevision: string, position: Position2D) => void
   }
@@ -38,8 +37,8 @@
     tool,
     canMoveLayout,
     presence = [],
-    transform,
-    onTransformChange,
+    camera,
+    onCameraChange,
     onSelect,
     onMoveLayout,
   }: Props = $props()
@@ -47,7 +46,12 @@
   let stageEl: HTMLDivElement | null = null
   let stageSize = $state({ width: 800, height: 480 })
   let dragPreview = $state<Record<string, Position2D>>({})
-  let panDrag: { pointerId: number; startX: number; startY: number; origin: OrthoTransform; moved: boolean } | null = null
+  const ZOOM_LIMITS = { min: 0.3, max: 3 }
+  let panDrag: PanDrag | null = null
+  const screenToWorld = (point: { x: number; y: number }): Position2D => {
+    const world = toWorld(point, camera)
+    return [world.x, world.y]
+  }
   let nodeDrag: {
     pointerId: number
     itemId: string
@@ -72,7 +76,7 @@
 
   export function fitView() {
     if (items.length === 0) {
-      onTransformChange({ panX: 32, panY: 32, scale: 1 })
+      onCameraChange({ x: 32, y: 32, zoom: 1 })
       return
     }
     let minX = Number.POSITIVE_INFINITY
@@ -88,20 +92,27 @@
       if (x + w > maxX) maxX = x + w
       if (y + h > maxY) maxY = y + h
     }
-    onTransformChange(fitWorldBounds({ minX, minY, maxX, maxY }, stageSize, 48))
+    onCameraChange(fitBounds({ minX, minY, maxX, maxY }, stageSize, { padding: 48, limits: ZOOM_LIMITS }))
   }
 
   export function zoomBy(factor: number) {
     const center = { x: stageSize.width / 2, y: stageSize.height / 2 }
-    onTransformChange(zoomAroundScreenPoint(transform, center, transform.scale * factor, 0.3, 3))
+    onCameraChange(zoomAt(camera, center, factor, ZOOM_LIMITS))
   }
 
   $effect(() => {
     if (!stageEl || typeof ResizeObserver === 'undefined') return
+    let measured = false
     const ro = new ResizeObserver((entries) => {
       const rect = entries[0]?.contentRect
       if (rect && rect.width > 0 && rect.height > 0) {
+        const previous = stageSize
         stageSize = { width: rect.width, height: rect.height }
+        // A fit before the first measurement used a guessed size; fit again
+        // once the size is known, then keep the same place centered.
+        if (!measured) fitView()
+        else onCameraChange(resizeViewport(camera, previous, stageSize))
+        measured = true
       }
     })
     ro.observe(stageEl)
@@ -110,14 +121,13 @@
 
   function handleWheel(event: WheelEvent) {
     event.preventDefault()
-    const factor = event.deltaY < 0 ? 1.12 : 1 / 1.12
-    onTransformChange(zoomAroundScreenPoint(transform, localPoint(event), transform.scale * factor, 0.3, 3))
+    onCameraChange(zoomAt(camera, localPoint(event), wheelZoomFactor(event), ZOOM_LIMITS))
   }
 
   function handleStagePointerDown(event: PointerEvent) {
     if (event.button !== 0 && event.button !== 1) return
     const pt = localPoint(event)
-    panDrag = { pointerId: event.pointerId, startX: pt.x, startY: pt.y, origin: { ...transform }, moved: false }
+    panDrag = startPan(event.pointerId, pt, camera)
     stageEl?.setPointerCapture(event.pointerId)
   }
 
@@ -134,7 +144,7 @@
     event.stopPropagation()
     selectNode(item)
     if (tool === 'select' && canMoveLayout) {
-      const world = screenToWorld(localPoint(event), transform)
+      const world = screenToWorld(localPoint(event))
       nodeDrag = {
         pointerId: event.pointerId,
         itemId: item.id,
@@ -151,7 +161,7 @@
   function handlePointerMove(event: PointerEvent) {
     const pt = localPoint(event)
     if (nodeDrag && nodeDrag.pointerId === event.pointerId) {
-      const world = screenToWorld(pt, transform)
+      const world = screenToWorld(pt)
       const dx = world[0] - nodeDrag.startWorld[0]
       const dy = world[1] - nodeDrag.startWorld[1]
       if (!nodeDrag.moved && Math.hypot(dx, dy) > 3) nodeDrag.moved = true
@@ -164,14 +174,9 @@
       return
     }
     if (panDrag && panDrag.pointerId === event.pointerId) {
-      const dx = pt.x - panDrag.startX
-      const dy = pt.y - panDrag.startY
-      if (!panDrag.moved && Math.hypot(dx, dy) > 3) panDrag.moved = true
-      onTransformChange({
-        scale: panDrag.origin.scale,
-        panX: panDrag.origin.panX + dx,
-        panY: panDrag.origin.panY + dy,
-      })
+      const next = movePan(panDrag, pt)
+      panDrag = next.drag
+      onCameraChange(next.camera)
     }
   }
 
@@ -211,7 +216,7 @@
         <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--tint-border-strong)" />
       </marker>
     </defs>
-    <g transform={`translate(${transform.panX}, ${transform.panY}) scale(${transform.scale})`}>
+    <g transform={`translate(${camera.x}, ${camera.y}) scale(${camera.zoom})`}>
       {#each links as link (link.id)}
         {@const from = itemById.get(link.fromRenderItemId)}
         {@const to = itemById.get(link.toRenderItemId)}
@@ -237,7 +242,7 @@
     </g>
   </svg>
 
-  <div class="nodes-layer" style:transform={`translate(${transform.panX}px, ${transform.panY}px) scale(${transform.scale})`}>
+  <div class="nodes-layer" style:transform={`translate(${camera.x}px, ${camera.y}px) scale(${camera.zoom})`}>
     {#each items as item (item.id)}
       {@const pos = posOf(item)}
       {@const selected = item.entityId === selectedEntityId}
@@ -263,7 +268,7 @@
     {/each}
   </div>
 
-  <PresenceOverlay participants={presence} projectPoint={(world) => worldToScreen(world, transform)} />
+  <PresenceOverlay participants={presence} projectPoint={(world) => toScreen({ x: world[0], y: world[1] }, camera)} />
 </div>
 
 <style>

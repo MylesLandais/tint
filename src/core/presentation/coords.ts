@@ -8,6 +8,9 @@
  *   - tiles_per_side = 2^(z + 2), filenames `{z}/{z},{y},{x}.jpg`
  */
 import type { GraphViewport } from '../graph/document'
+import {
+  fitBounds, screenToWorld as cameraScreenToWorld, worldToScreen as cameraWorldToScreen, zoomAt, type Camera,
+} from '../camera'
 import type { CanvasCamera, Position2D } from './contracts'
 
 export const GTADB_FRAME_HALF_SPAN = 16384
@@ -66,26 +69,28 @@ export function graphViewportFromCamera(camera: Extract<CanvasCamera, { kind: 'o
   }
 }
 
+/**
+ * @deprecated Use `Camera` from `@nebula/tint/camera`. Same projection:
+ * `panX`/`panY`/`scale` are the camera's `x`/`y`/`zoom`.
+ */
 export type OrthoTransform = {
   panX: number
   panY: number
   scale: number
 }
 
+const toCamera = (transform: OrthoTransform): Camera => ({ x: transform.panX, y: transform.panY, zoom: transform.scale })
+const fromCamera = (camera: Camera): OrthoTransform => ({ panX: camera.x, panY: camera.y, scale: camera.zoom })
+
 /** Project canonical 2D coordinates into viewport CSS pixels. */
 export function worldToScreen(world: Position2D, transform: OrthoTransform): { x: number; y: number } {
-  return {
-    x: world[0] * transform.scale + transform.panX,
-    y: world[1] * transform.scale + transform.panY,
-  }
+  return cameraWorldToScreen({ x: world[0], y: world[1] }, toCamera(transform))
 }
 
 /** Unproject viewport CSS pixels back to canonical 2D coordinates. */
 export function screenToWorld(screen: { x: number; y: number }, transform: OrthoTransform): Position2D {
-  return [
-    (screen.x - transform.panX) / transform.scale,
-    (screen.y - transform.panY) / transform.scale,
-  ]
+  const world = cameraScreenToWorld(screen, toCamera(transform))
+  return [world.x, world.y]
 }
 
 /** Zoom smoothly around a focal screen point without drifting the point under the cursor. */
@@ -96,13 +101,7 @@ export function zoomAroundScreenPoint(
   minScale = 0.02,
   maxScale = 8,
 ): OrthoTransform {
-  const clamped = Math.max(minScale, Math.min(maxScale, nextScale))
-  const world = screenToWorld(focal, transform)
-  return {
-    scale: clamped,
-    panX: focal.x - world[0] * clamped,
-    panY: focal.y - world[1] * clamped,
-  }
+  return fromCamera(zoomAt(toCamera(transform), focal, nextScale / transform.scale, { min: minScale, max: maxScale }))
 }
 
 /** Compute an orthographic transform that fits a world bounding box inside a viewport. */
@@ -111,16 +110,5 @@ export function fitWorldBounds(
   viewport: { width: number; height: number },
   padding = 48,
 ): OrthoTransform {
-  const spanX = Math.max(1, bounds.maxX - bounds.minX)
-  const spanY = Math.max(1, bounds.maxY - bounds.minY)
-  const availW = Math.max(1, viewport.width - padding * 2)
-  const availH = Math.max(1, viewport.height - padding * 2)
-  const scale = Math.min(availW / spanX, availH / spanY)
-  const centerX = (bounds.minX + bounds.maxX) / 2
-  const centerY = (bounds.minY + bounds.maxY) / 2
-  return {
-    scale,
-    panX: viewport.width / 2 - centerX * scale,
-    panY: viewport.height / 2 - centerY * scale,
-  }
+  return fromCamera(fitBounds(bounds, viewport, { padding, limits: { min: 0, max: Number.POSITIVE_INFINITY } }))
 }

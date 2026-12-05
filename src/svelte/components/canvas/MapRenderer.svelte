@@ -15,17 +15,16 @@
     type SelectionRef,
     type SpatialFrame,
   } from '../../../core/presentation'
+  import {
+    centeredOn, fitBounds, flipBoundsY, flipY, movePan, panBy, resizeViewport, screenToWorld,
+    startPan, wheelZoomFactor, worldToScreen, zoomAt, type Camera, type PanDrag,
+  } from '../../../core/camera'
   import PresenceOverlay from './PresenceOverlay.svelte'
 
   type SpatialItem = Extract<RenderItem, { kind: 'spatial' }>
   type FitMode = 'initial' | 'overview' | 'detail'
   type TileLoadState = 'loading' | 'ready' | 'error'
 
-  type Camera2D = {
-    centerX: number
-    centerY: number
-    pixelsPerUnit: number
-  }
 
   type Props = {
     viewId: string
@@ -68,7 +67,7 @@
   const keyboardHelpId = $props.id()
   let stageEl: HTMLDivElement | null = null
   let stageSize = $state({ width: 800, height: 520 })
-  let camera = $state<Camera2D>({ centerX: 1250, centerY: 2000, pixelsPerUnit: 0.12 })
+  let camera = $state<Camera>(centeredOn({ x: 1250, y: 2000 }, 0.12, { width: 800, height: 520 }))
 
   // Tile manifest & load tracking
   let manifest = $state.raw<RasterTileManifest | null>(null)
@@ -83,7 +82,7 @@
   let loadSeq = 0
 
   // Interaction state
-  let panDrag: { pointerId: number; startX: number; startY: number; origin: Camera2D; moved: boolean } | null = null
+  let panDrag: PanDrag | null = null
   let itemDrag: {
     pointerId: number
     itemId: string
@@ -116,19 +115,17 @@
   }
 
   function projectWorld(world: Position2D): { x: number; y: number } {
-    const x = stageSize.width / 2 + (world[0] - camera.centerX) * camera.pixelsPerUnit
-    const y = yAxisUp
-      ? stageSize.height / 2 - (world[1] - camera.centerY) * camera.pixelsPerUnit
-      : stageSize.height / 2 + (world[1] - camera.centerY) * camera.pixelsPerUnit
-    return { x, y }
+    return worldToScreen(flipY({ x: world[0], y: world[1] }, yAxisUp), camera)
   }
 
   function unprojectScreen(screen: { x: number; y: number }): Position2D {
-    const wx = camera.centerX + (screen.x - stageSize.width / 2) / camera.pixelsPerUnit
-    const wy = yAxisUp
-      ? camera.centerY - (screen.y - stageSize.height / 2) / camera.pixelsPerUnit
-      : camera.centerY + (screen.y - stageSize.height / 2) / camera.pixelsPerUnit
-    return [wx, wy]
+    const world = flipY(screenToWorld(screen, camera), yAxisUp)
+    return [world.x, world.y]
+  }
+
+  /** The world point at the stage's center, where keyboard placement and drawing happen. */
+  function stageCenter(): Position2D {
+    return unprojectScreen({ x: stageSize.width / 2, y: stageSize.height / 2 })
   }
 
   function localPoint(event: PointerEvent | WheelEvent): { x: number; y: number } {
@@ -138,16 +135,10 @@
   }
 
   function fitBox(bounds: { min: Position2D; max: Position2D }, padding = 48) {
-    const spanX = Math.max(1, bounds.max[0] - bounds.min[0])
-    const spanY = Math.max(1, bounds.max[1] - bounds.min[1])
-    const availW = Math.max(1, stageSize.width - padding * 2)
-    const availH = Math.max(1, stageSize.height - padding * 2)
-    camera = {
-      centerX: (bounds.min[0] + bounds.max[0]) / 2,
-      centerY: (bounds.min[1] + bounds.max[1]) / 2,
-      pixelsPerUnit: Math.min(availW / spanX, availH / spanY),
-    }
+    const box = { minX: bounds.min[0], minY: bounds.min[1], maxX: bounds.max[0], maxY: bounds.max[1] }
+    camera = fitBounds(flipBoundsY(box, yAxisUp), stageSize, { padding, limits: { min: 0, max: Number.POSITIVE_INFINITY } })
   }
+
 
   export function fitView(mode: FitMode = 'initial') {
     const desc = manifest?.descriptor
@@ -179,22 +170,12 @@
       fitBox({ min: [frame.bounds.min[0], frame.bounds.min[1]], max: [frame.bounds.max[0], frame.bounds.max[1]] }, 36)
       return
     }
-    camera = { centerX: 0, centerY: 0, pixelsPerUnit: 1 }
+    camera = centeredOn({ x: 0, y: 0 }, 1, stageSize)
   }
 
   export function zoomBy(factor: number, focal?: { x: number; y: number }) {
     const at = focal ?? { x: stageSize.width / 2, y: stageSize.height / 2 }
-    const before = unprojectScreen(at)
-    const minScale = isTileSource ? 0.0125 : 0.2
-    const maxScale = isTileSource ? 3.5 : 16
-    const nextScale = Math.max(minScale, Math.min(maxScale, camera.pixelsPerUnit * factor))
-    camera = { ...camera, pixelsPerUnit: nextScale }
-    const after = unprojectScreen(at)
-    camera = {
-      centerX: camera.centerX + (before[0] - after[0]),
-      centerY: camera.centerY + (before[1] - after[1]),
-      pixelsPerUnit: nextScale,
-    }
+    camera = zoomAt(camera, at, factor, isTileSource ? { min: 0.0125, max: 3.5 } : { min: 0.2, max: 16 })
   }
 
   async function loadManifest(url: string) {
@@ -277,7 +258,10 @@
     const ro = new ResizeObserver((entries) => {
       const rect = entries[0]?.contentRect
       if (rect && rect.width > 0 && rect.height > 0) {
+        const previous = stageSize
         stageSize = { width: rect.width, height: rect.height }
+        // Keep the same place centered while the stage changes size.
+        if (measured) camera = resizeViewport(camera, previous, stageSize)
         if (!measured) {
           measured = true
           fitView('initial')
@@ -308,7 +292,7 @@
     const maxY = Math.max(tl[1], br[1])
     let highestLevel = levelSpans[0]?.[0]
     for (let i = 1; i < levelSpans.length; i++) {
-      if (camera.pixelsPerUnit * levelSpans[i - 1][1] < manifest.descriptor.tile_pixels * 0.88) break
+      if (camera.zoom * levelSpans[i - 1][1] < manifest.descriptor.tile_pixels * 0.88) break
       highestLevel = levelSpans[i][0]
     }
 
@@ -390,8 +374,7 @@
 
   function handleWheel(event: WheelEvent) {
     event.preventDefault()
-    const factor = event.deltaY < 0 ? 1.18 : 1 / 1.18
-    zoomBy(factor, localPoint(event))
+    zoomBy(wheelZoomFactor(event), localPoint(event))
   }
 
   export function focusStage() {
@@ -405,20 +388,21 @@
       activeStroke = []
       return
     }
-    const offset = (event.shiftKey ? 64 : 16) / camera.pixelsPerUnit
-    const dx = event.key === 'ArrowRight' ? offset : event.key === 'ArrowLeft' ? -offset : 0
-    const dy = event.key === 'ArrowDown' ? offset : event.key === 'ArrowUp' ? -offset : 0
+    const step = event.shiftKey ? 64 : 16
+    const dx = event.key === 'ArrowRight' ? step : event.key === 'ArrowLeft' ? -step : 0
+    const dy = event.key === 'ArrowDown' ? step : event.key === 'ArrowUp' ? -step : 0
     if (dx || dy) {
       event.preventDefault()
-      camera = { ...camera, centerX: camera.centerX + dx, centerY: camera.centerY + (yAxisUp ? -dy : dy) }
+      // Arrows move the view, so the content shifts the opposite way.
+      camera = panBy(camera, -dx, -dy)
       if (activeStroke.length && drawingPointerId === null) {
-        const point: Position2D = [camera.centerX, camera.centerY]
+        const point = stageCenter()
         activeStroke = tool === 'draw-arrow' ? [activeStroke[0], point] : [...activeStroke, point]
       }
       return
     }
     if (event.key !== 'Enter' || event.repeat) return
-    const point: Position2D = [camera.centerX, camera.centerY]
+    const point = stageCenter()
     if (tool === 'post' || tool === 'objective') {
       event.preventDefault()
       onPlaceAt(point)
@@ -452,7 +436,7 @@
       return
     }
 
-    panDrag = { pointerId: event.pointerId, startX: pt.x, startY: pt.y, origin: { ...camera }, moved: false }
+    panDrag = startPan(event.pointerId, pt, camera)
     stageEl?.setPointerCapture(event.pointerId)
   }
 
@@ -466,7 +450,7 @@
         activeStroke = [activeStroke[0], world]
       } else {
         const last = activeStroke.at(-1)
-        const minStep = 6 / Math.max(0.01, camera.pixelsPerUnit)
+        const minStep = 6 / Math.max(0.01, camera.zoom)
         if (!last || Math.hypot(world[0] - last[0], world[1] - last[1]) > minStep) {
           activeStroke = [...activeStroke, world]
         }
@@ -485,16 +469,9 @@
     }
 
     if (panDrag && panDrag.pointerId === event.pointerId) {
-      const dx = pt.x - panDrag.startX
-      const dy = pt.y - panDrag.startY
-      if (!panDrag.moved && Math.hypot(dx, dy) > 3) panDrag.moved = true
-      camera = {
-        pixelsPerUnit: panDrag.origin.pixelsPerUnit,
-        centerX: panDrag.origin.centerX - dx / panDrag.origin.pixelsPerUnit,
-        centerY: yAxisUp
-          ? panDrag.origin.centerY + dy / panDrag.origin.pixelsPerUnit
-          : panDrag.origin.centerY - dy / panDrag.origin.pixelsPerUnit,
-      }
+      const next = movePan(panDrag, pt)
+      panDrag = next.drag
+      camera = next.camera
     }
   }
 
@@ -610,8 +587,8 @@
     const availH = Math.max(1, stageSize.height - 140)
     const fitScale = Math.min(availW / spanX, availH / spanY)
     const maxScale = isTileSource ? 3.5 : 16
-    const nextScale = Math.min(maxScale, Math.max(camera.pixelsPerUnit * 2.4, Math.min(fitScale, maxScale)))
-    camera = { centerX, centerY, pixelsPerUnit: nextScale }
+    const nextScale = Math.min(maxScale, Math.max(camera.zoom * 2.4, Math.min(fitScale, maxScale)))
+    camera = centeredOn(flipY({ x: centerX, y: centerY }, yAxisUp), nextScale, stageSize)
   }
 </script>
 
@@ -640,8 +617,8 @@
       <div class="tiles-layer" aria-hidden="true">
         {#each visibleTiles as tile (tile.id)}
           {@const topLeft = projectWorld([tile.bounds.min[0], yAxisUp ? tile.bounds.max[1] : tile.bounds.min[1]])}
-          {@const tileW = (tile.bounds.max[0] - tile.bounds.min[0]) * camera.pixelsPerUnit}
-          {@const tileH = (tile.bounds.max[1] - tile.bounds.min[1]) * camera.pixelsPerUnit}
+          {@const tileW = (tile.bounds.max[0] - tile.bounds.min[0]) * camera.zoom}
+          {@const tileH = (tile.bounds.max[1] - tile.bounds.min[1]) * camera.zoom}
           {@const z = tileZoomOf(tile)}
           {@const failed = tileStates[tile.id] === 'error'}
           {#if !failed}
@@ -688,9 +665,9 @@
 
       {#if !isTileSource && primarySource?.kind === 'dot-grid' && frame.bounds}
         {@const tl = projectWorld([frame.bounds.min[0], frame.bounds.min[1]])}
-        {@const w = (frame.bounds.max[0] - frame.bounds.min[0]) * camera.pixelsPerUnit}
-        {@const h = (frame.bounds.max[1] - frame.bounds.min[1]) * camera.pixelsPerUnit}
-        {@const step = (primarySource.grid?.spacing ?? 40) * camera.pixelsPerUnit}
+        {@const w = (frame.bounds.max[0] - frame.bounds.min[0]) * camera.zoom}
+        {@const h = (frame.bounds.max[1] - frame.bounds.min[1]) * camera.zoom}
+        {@const step = (primarySource.grid?.spacing ?? 40) * camera.zoom}
         <defs>
           <pattern id="tint-dot-grid-live" width={Math.max(8, step)} height={Math.max(8, step)} patternUnits="userSpaceOnUse" x={tl.x} y={tl.y}>
             <circle cx="2" cy="2" r="1.4" fill="var(--tint-border-strong)" />
@@ -699,9 +676,9 @@
         <rect x={tl.x} y={tl.y} width={w} height={h} fill="url(#tint-dot-grid-live)" stroke="var(--tint-border)" stroke-width="1" />
       {:else if !isTileSource && primarySource?.kind === 'square-grid' && frame.bounds}
         {@const tl = projectWorld([frame.bounds.min[0], frame.bounds.min[1]])}
-        {@const w = (frame.bounds.max[0] - frame.bounds.min[0]) * camera.pixelsPerUnit}
-        {@const h = (frame.bounds.max[1] - frame.bounds.min[1]) * camera.pixelsPerUnit}
-        {@const step = (primarySource.grid?.spacing ?? 5) * camera.pixelsPerUnit}
+        {@const w = (frame.bounds.max[0] - frame.bounds.min[0]) * camera.zoom}
+        {@const h = (frame.bounds.max[1] - frame.bounds.min[1]) * camera.zoom}
+        {@const step = (primarySource.grid?.spacing ?? 5) * camera.zoom}
         <defs>
           <pattern id="tint-sq-grid-live" width={Math.max(8, step)} height={Math.max(8, step)} patternUnits="userSpaceOnUse" x={tl.x} y={tl.y}>
             <path d={`M ${Math.max(8, step)} 0 L 0 0 0 ${Math.max(8, step)}`} fill="none" stroke="var(--tint-border)" stroke-width="1" />

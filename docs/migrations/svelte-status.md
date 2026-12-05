@@ -11,7 +11,7 @@ Rows reflect source files and local migration gates; behavior parity and consume
 - React-specific direct dependency entries: **0**
 - React findings: **0**
 - Svelte files (excluding the retired smoke fixture): **368**
-- Packages with extracted core modules: **46**
+- Packages with extracted core modules: **47**
 - Carbon imports outside approved Tint implementation paths: **0**
 - Public component packages still React-backed: **0**
 - Public UI packages with local gates met: **51/57 (89%)**
@@ -32,6 +32,7 @@ Rows reflect source files and local migration gates; behavior parity and consume
 | button | — | Yes | Yes | Yes | Reviewed | Yes | Local gates met |
 | calendar | Yes | Yes | Yes | Yes | Reviewed | Yes | Local gates met |
 | calendar/client | — | — | — | — | — | Yes | Plain TS |
+| camera | Yes | — | — | — | — | Yes | Core only |
 | canvas | — | Yes | Yes | Yes | Pending | Yes | Needs gates |
 | canvas-editor | Yes | Yes | Yes | Yes | Pending | Yes | Needs gates |
 | character-card | Yes | Yes | Yes | Yes | Reviewed | Yes | Local gates met |

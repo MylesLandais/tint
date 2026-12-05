@@ -60,6 +60,7 @@ How to add a component: [CONTRIBUTING.md](CONTRIBUTING.md). Design rules:
 | `@nebula/tint/audio-workspace` | `Midnight128Workspace`, `TrackImportController` | Midnight 128 Workspace (`#/components/midnight-128`) | Shares the Midnight 128 Workspace page. |
 | `@nebula/tint/board` | `BoardCard`, `BoardDetail`, `BoardLayout`, `BoardLayoutToggle` | Board (`#/components/board`) | Controlled masonry and kanban board with a selected detail. |
 | `@nebula/tint/calendar` | `CalendarMonthView`, `CalendarToolbar` | Calendar (`#/components/calendar`) | Controlled month grid over plain TypeScript event models. |
+| `@nebula/tint/camera` | — | Canvas & Maps (`#/components/canvas`) | Shares the Canvas & Maps page. |
 | `@nebula/tint/canvas` | `AccessibleItemList`, `Canvas`, `InspectorHost`, `MapRenderer`, `PresenceOverlay`, `SocialGraphRenderer`, `SurfaceToolbar` | Canvas & Maps (`#/components/canvas`) | Spatial canvases, graphs and tiled maps with attached controls. |
 | `@nebula/tint/canvas-editor` | `CanvasEditor` | Canvas Editor (`#/components/canvas-editor`) | One active tool over a canvas, with a settings panel beside its palette. |
 | `@nebula/tint/charts` | `BarChart`, `MetricCard`, `TimeSeriesChart` | Time Series and Bars (`#/components/charts`) | Responsive native SVG charts with exact-value data tables. |
@@ -140,4 +141,4 @@ How to add a component: [CONTRIBUTING.md](CONTRIBUTING.md). Design rules:
 - `#/components/form-fields`: Form Fields
 - `#/components/roleplay-forms`: Roleplay Forms
 
-Totals: 69 module subpaths, 15 stylesheets, 298 component exports across subpaths (a component exported from two subpaths counts twice).
+Totals: 70 module subpaths, 15 stylesheets, 298 component exports across subpaths (a component exported from two subpaths counts twice).

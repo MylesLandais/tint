@@ -1,3 +1,4 @@
+import type { Camera } from '../camera'
 export type GraphId = string
 export type RevisionToken = string
 
@@ -5,11 +6,8 @@ export type Point = { x: number; y: number }
 export type Size = { width: number; height: number }
 export type Rect = Point & Size
 
-export type GraphViewport = {
-  x: number
-  y: number
-  zoom: number
-}
+/** The saved camera of a graph document. See `Camera` in `core/camera`. */
+export type GraphViewport = Camera
 
 export type TypeReference = {
   ontologyIri?: string
