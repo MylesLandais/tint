@@ -36,6 +36,11 @@ import SquareDashed from '@lucide/svelte/icons/square-dashed'
 import Pentagon from '@lucide/svelte/icons/pentagon'
 import Brush from '@lucide/svelte/icons/brush'
 import Eraser from '@lucide/svelte/icons/eraser'
+import Hand from '@lucide/svelte/icons/hand'
+import MapPinPlus from '@lucide/svelte/icons/map-pin-plus'
+import Flag from '@lucide/svelte/icons/flag'
+import Pencil from '@lucide/svelte/icons/pencil'
+import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right'
 import ChevronDown from '@lucide/svelte/icons/chevron-down'
 import type { LucideIcon } from '@lucide/svelte'
 import type { StatusName } from '../../../core/icon/status'
@@ -70,6 +75,10 @@ export const EDITOR_SLASH_GLYPHS = {
 
 export const ANNOTATION_GLYPHS = {
   select: MousePointer2, box: SquareDashed, polygon: Pentagon, brush: Brush, erase: Eraser,
+} as const
+
+export const CANVAS_GLYPHS = {
+  select: MousePointer2, pan: Hand, post: MapPinPlus, objective: Flag, draw: Pencil, arrow: ArrowUpRight,
 } as const
 
 export const THEME_GLYPHS = { light: Sun, system: Monitor, dark: Moon, palette: Palette, chevronDown: ChevronDown } as const

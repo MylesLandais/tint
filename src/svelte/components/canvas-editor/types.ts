@@ -11,7 +11,14 @@ export type CanvasEditorProps<Id extends string = string> = {
   tools: readonly CanvasEditorTool<Id>[]
   tool: Id
   onToolChange: (tool: Id) => void
-  anchor?: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'
+  anchor?: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right'
+  /** Vertical by default; a bottom-center palette usually reads better horizontal. */
+  orientation?: 'vertical' | 'horizontal'
+  /**
+   * Escape returns to the default tool. Turn this off when the host gives Escape
+   * other jobs first, such as closing a panel, and changes the tool itself.
+   */
+  escapeToDefault?: boolean
   disabled?: boolean
   /** The canvas. It receives the active tool and decides what pointer input does with it. */
   children: Snippet<[Id]>

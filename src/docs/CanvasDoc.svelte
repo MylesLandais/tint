@@ -90,18 +90,16 @@ ${'<'}/script>
 {/if}`
 
   const toolbarUsage = `<script lang="ts">
-  import { MousePointer2, Hand, Plus } from '@lucide/svelte'
-  import { FloatingToolbar, ToolbarAction, ToolbarDivider } from '@nebula/tint/toolbar'
+  import { CanvasEditor } from '@nebula/tint/canvas-editor'
+  import { canvasTools } from '@nebula/tint/canvas'
   let tool = $state('select')
-  let { addPin }: { addPin: () => void } = $props()
 ${'<'}/script>
 
-<FloatingToolbar label="Canvas tools" anchor="bottom-center">
-  <ToolbarAction label="Select" icon={MousePointer2} pressed={tool === 'select'} onPress={() => (tool = 'select')} />
-  <ToolbarAction label="Pan" icon={Hand} pressed={tool === 'pan'} onPress={() => (tool = 'pan')} />
-  <ToolbarDivider />
-  <ToolbarAction label="Add pin" icon={Plus} onPress={addPin} />
-</FloatingToolbar>`
+<!-- Canvas does this itself. Use it directly when composing your own surface. -->
+<CanvasEditor label="Canvas tools" tools={canvasTools(snapshot.view.kind, snapshot.capabilities)}
+  {tool} onToolChange={(next) => (tool = next)} anchor="bottom-center" orientation="horizontal">
+  {#snippet children(active)}<MapRenderer tool={active} ... />{/snippet}
+</CanvasEditor>`
 
   const api: ApiRow[] = [
     { prop: 'snapshot', type: 'ViewSnapshot', description: 'Authorized read projection from PresentationClient.queryView() containing view metadata, frames, sources, layers, items, links, and capabilities.' },
@@ -109,7 +107,7 @@ ${'<'}/script>
     { prop: 'selectedEntity', type: 'EntityDetail | null', description: 'Canonical entity detail displayed in the floating Inspector when an item is selected.' },
     { prop: 'tool', type: 'CanvasTool', description: "Active interaction mode ('select' | 'pan' | 'post' | 'objective' | 'draw-stroke' | 'draw-arrow')." },
     { prop: 'presence', type: 'readonly PresenceParticipant[]', description: 'Optional ephemeral cursor/selection presence overlays. No network transport is implied.' },
-    { prop: 'showToolbar', type: 'boolean', description: 'Attach floating tool, layer, and camera docks directly to the canvas edges (default true).' },
+    { prop: 'showToolbar', type: 'boolean', description: 'Attach the tool palette and the layer and camera controls to the canvas edges (default true).' },
     { prop: 'showInspector', type: 'boolean', description: 'Open the floating Inspector card when an item is selected (default true).' },
     { prop: 'attachmentPresets', type: 'readonly AttachmentPreset[]', description: 'Optional host-supplied media choices for the post composer.' },
     { prop: 'progressOwners', type: "readonly ObjectiveProgress['ownerRef'][]", description: 'Optional owner choices for new objectives. The host supplies the default when omitted.' },
@@ -172,12 +170,14 @@ ${'<'}/script>
 
   {#snippet extra()}
     <section class="doc-section" id="floating-toolbar">
-      <h2>Floating toolbars</h2>
+      <h2>Tools and view controls</h2>
       <p>
-        Interactive controls attach directly to the canvas surface via Tint's shared <code>FloatingToolbar</code>,
-        <code>ToolbarAction</code>, and <code>ToolbarDivider</code> primitives — keeping the canvas full-bleed
-        without stacking header rows or dropdowns above the viewport. The Inspector opens as a floating panel only
-        when an item is selected.
+        Editing tools sit in a <code>CanvasEditor</code> palette at the bottom: select, pan, post, objective, draw
+        and arrow, with the shortcuts V, H, P, O, D and A. Tools the viewer may not use stay visible but disabled.
+        View controls are separate: layers, filters and the item list at the top left, and zoom and fit at the
+        bottom right, built from <code>FloatingToolbar</code> and <code>ToolbarAction</code>. They change what is
+        shown, never what a click on the canvas does. The Inspector opens as a floating panel only when an item is
+        selected.
       </p>
       <!-- The example scrolls horizontally on narrow screens. Keyboard users must be able to focus the scroll area. -->
       <!-- svelte-ignore a11y_no_noninteractive_tabindex -->

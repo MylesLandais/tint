@@ -51,6 +51,16 @@ describe('CanvasEditor', () => {
     expect(onToolChange).toHaveBeenLastCalledWith('select')
   })
 
+  it('can leave Escape to the host and keeps unavailable tools unpressable', async () => {
+    const onToolChange = vi.fn()
+    const locked = tools.map((item) => item.id === 'box' ? { ...item, disabled: true } : item)
+    render(CanvasEditor, { label: 'Tools', tools: locked, tool: 'brush', onToolChange, escapeToDefault: false, children: surface })
+    await fireEvent.keyDown(screen.getByRole('application', { name: 'Surface' }), { key: 'Escape' })
+    await fireEvent.keyDown(screen.getByRole('application', { name: 'Surface' }), { key: 'b' })
+    expect(onToolChange).not.toHaveBeenCalled()
+    expect(screen.getByRole('button', { name: 'Bounding box' })).toBeDisabled()
+  })
+
   it('shows the settings panel only for an active tool that has settings', async () => {
     const { onToolChange, view } = setup('box')
     expect(screen.queryByRole('region', { name: 'Brush settings' })).toBeNull()

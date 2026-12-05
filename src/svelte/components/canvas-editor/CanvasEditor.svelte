@@ -10,7 +10,8 @@
   import type { CanvasEditorProps } from './types'
 
   let {
-    label, tools, tool, onToolChange, anchor = 'top-left', disabled = false,
+    label, tools, tool, onToolChange, anchor = 'top-left', orientation = 'vertical',
+    escapeToDefault = true, disabled = false,
     children, panel, class: className,
   }: CanvasEditorProps<Id> = $props()
   const panelId = $props.id()
@@ -32,6 +33,7 @@
     function keydown(event: KeyboardEvent) {
       if (disabled || event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return
       if (editable(event.target)) return
+      if (event.key === 'Escape' && !escapeToDefault) return
       const next = toolForKey(tools, tool, event.key)
       if (next === undefined) return
       event.preventDefault()
@@ -45,9 +47,9 @@
 <div bind:this={root} data-tint-canvas-editor="" class={['canvas-editor', className]}>
   {@render children(tool)}
   <div class="dock" data-anchor={anchor}>
-    <FloatingToolbar {label} orientation="vertical">
+    <FloatingToolbar {label} {orientation}>
       {#each tools as item (item.id)}
-        <ToolbarAction label={item.label} icon={item.icon} shortcut={item.shortcut} {disabled}
+        <ToolbarAction label={item.label} icon={item.icon} shortcut={item.shortcut} disabled={disabled || item.disabled}
           pressed={item.id === tool} controls={item.options && item.id === tool && showPanel ? panelId : undefined}
           onPress={() => onToolChange(pressTool(tools, tool, item.id))} />
       {/each}
@@ -74,6 +76,10 @@
   .dock[data-anchor='top-left'] { top: var(--tint-space-3); left: var(--tint-space-3); }
   .dock[data-anchor='top-right'] { top: var(--tint-space-3); right: var(--tint-space-3); flex-direction: row-reverse; }
   .dock[data-anchor='bottom-left'] { bottom: var(--tint-space-3); left: var(--tint-space-3); align-items: flex-end; }
+  .dock[data-anchor='bottom-center'] {
+    bottom: var(--tint-space-3); left: 50%; transform: translateX(-50%);
+    flex-direction: column-reverse; align-items: center;
+  }
   .dock[data-anchor='bottom-right'] { bottom: var(--tint-space-3); right: var(--tint-space-3); flex-direction: row-reverse; align-items: flex-end; }
   .tool-panel {
     display: grid;

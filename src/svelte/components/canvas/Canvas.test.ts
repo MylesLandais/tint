@@ -50,7 +50,8 @@ describe('Canvas (Svelte host)', () => {
       type: 'drawing.create',
       payload: expect.objectContaining({ geometry: { kind: 'line_string', positions: [expect.any(Array), expect.any(Array)] } }),
     }))
-    await fireEvent.click(screen.getByRole('button', { name: 'Post here' }))
+    await fireEvent.keyDown(stage, { key: 'p' })
+    expect(screen.getByRole('button', { name: 'Post here' })).toHaveAttribute('aria-pressed', 'true')
     await fireEvent.keyDown(stage, { key: 'ArrowDown' })
     await fireEvent.keyDown(stage, { key: 'Enter' })
     expect(await screen.findByRole('textbox', { name: 'Title' })).toHaveFocus()

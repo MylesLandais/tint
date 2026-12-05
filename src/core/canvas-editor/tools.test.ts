@@ -21,6 +21,11 @@ describe('canvas editor tools', () => {
     expect(toolForKey(tools, 'select', 'Enter')).toBeUndefined()
   })
 
+  it('ignores the shortcut of an unavailable tool', () => {
+    const locked = tools.map((tool) => tool.id === 'box' ? { ...tool, disabled: true } : tool)
+    expect(toolForKey(locked, 'select', 'b')).toBeUndefined()
+  })
+
   it('escape leaves any tool for the default and is unused on the default', () => {
     expect(toolForKey(tools, 'brush', 'Escape')).toBe('select')
     expect(toolForKey(tools, 'select', 'Escape')).toBeUndefined()

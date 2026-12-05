@@ -242,7 +242,8 @@ Editing tools over a canvas. Exactly one tool is active, and the canvas decides
 what pointer input does with it. A tool with settings opens a panel beside the
 palette that stays open while the tool is active.
 
-- **Evidence:** Tint `CanvasEditor` (`@nebula/tint/canvas-editor`), `annotationTools`
+- **Evidence:** Tint `CanvasEditor` (`@nebula/tint/canvas-editor`), `annotationTools`,
+  and `canvasTools`, which the map and graph `Canvas` uses for its own tools
 - **Use:** "canvas editor" for the component, "tool" for one mode in it (select,
   bounding box, zone, segment, brush). **Avoid:** "toolbar" for tools: a toolbar
   is a row of commands and view controls such as zoom and fit, and it does not

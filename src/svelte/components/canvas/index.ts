@@ -1,5 +1,6 @@
 export { default as Canvas } from './Canvas.svelte'
 export { default as SurfaceToolbar } from './SurfaceToolbar.svelte'
+export { canvasTools } from './tools'
 export { default as MapRenderer } from './MapRenderer.svelte'
 export { default as SocialGraphRenderer } from './SocialGraphRenderer.svelte'
 export { default as PresenceOverlay } from './PresenceOverlay.svelte'

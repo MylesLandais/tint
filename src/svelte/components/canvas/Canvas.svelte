@@ -24,6 +24,8 @@
   import MapRenderer from './MapRenderer.svelte'
   import SocialGraphRenderer from './SocialGraphRenderer.svelte'
   import SurfaceToolbar from './SurfaceToolbar.svelte'
+  import CanvasEditor from '../canvas-editor/CanvasEditor.svelte'
+  import { canvasTools } from './tools'
 
   type Props = {
     snapshot: ViewSnapshot
@@ -114,6 +116,8 @@
     opCounter += 1
     return `${prefix}.${Date.now()}.${opCounter}`
   }
+
+  let tools = $derived(canvasTools(snapshot.view.kind, snapshot.capabilities))
 
   let visibleLayerIds = $derived(
     new Set(snapshot.layers.filter((layer) => layerOverrides[layer.id] ?? layer.defaultVisible).map((layer) => layer.id)),
@@ -303,6 +307,49 @@
   }
 </script>
 
+{#snippet renderer()}
+  {#if snapshot.view.kind === 'graph'}
+  <SocialGraphRenderer
+    bind:this={graphRenderer}
+    viewId={snapshot.view.id}
+    items={graphItems}
+    links={snapshot.links}
+    selectedEntityId={primarySelection?.entityId}
+    tool={activeTool}
+    canMoveLayout={snapshot.capabilities.moveLayout}
+    presence={viewPresence}
+    {transform}
+    onTransformChange={(next) => (transform = next)}
+    onSelect={handleSelect}
+    onMoveLayout={handleMoveLayout}
+  />
+{:else}
+  <MapRenderer
+    bind:this={mapRenderer}
+    viewId={snapshot.view.id}
+    label={snapshot.view.title}
+    frame={snapshot.frames[0]}
+    sources={snapshot.sources}
+    items={spatialItems}
+    selectedEntityId={primarySelection?.entityId}
+    selectedItemId={primarySelection?.renderItemId}
+    tool={activeTool}
+    canMoveAnchor={snapshot.capabilities.moveAnchor}
+    pendingPosition={pendingPlace?.position ?? null}
+    presence={viewPresence}
+    onSelect={handleSelect}
+    onMoveAnchor={handleMoveAnchor}
+    onPlaceAt={async (position) => {
+      pendingPlace = { position, kind: activeTool === 'objective' ? 'objective' : 'post' }
+      await tick()
+      titleInput?.focus({ preventScroll: true })
+    }}
+    onCreateDrawing={handleCreateDrawing}
+    {onCursorMove}
+  />
+{/if}
+{/snippet}
+
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <div
   bind:this={canvasElement}
@@ -324,60 +371,24 @@
 
   <div class="workspace">
     <div class="renderer-host">
-      {#if snapshot.view.kind === 'graph'}
-        <SocialGraphRenderer
-          bind:this={graphRenderer}
-          viewId={snapshot.view.id}
-          items={graphItems}
-          links={snapshot.links}
-          selectedEntityId={primarySelection?.entityId}
-          tool={activeTool}
-          canMoveLayout={snapshot.capabilities.moveLayout}
-          presence={viewPresence}
-          {transform}
-          onTransformChange={(next) => (transform = next)}
-          onSelect={handleSelect}
-          onMoveLayout={handleMoveLayout}
-        />
+      {#if showToolbar}
+        <CanvasEditor class="canvas-tools" label="Canvas tools" {tools} tool={activeTool} onToolChange={setTool}
+          anchor="bottom-center" orientation="horizontal" escapeToDefault={false}>
+          {#snippet children()}{@render renderer()}{/snippet}
+        </CanvasEditor>
       {:else}
-        <MapRenderer
-          bind:this={mapRenderer}
-          viewId={snapshot.view.id}
-          label={snapshot.view.title}
-          frame={snapshot.frames[0]}
-          sources={snapshot.sources}
-          items={spatialItems}
-          selectedEntityId={primarySelection?.entityId}
-          selectedItemId={primarySelection?.renderItemId}
-          tool={activeTool}
-          canMoveAnchor={snapshot.capabilities.moveAnchor}
-          pendingPosition={pendingPlace?.position ?? null}
-          presence={viewPresence}
-          onSelect={handleSelect}
-          onMoveAnchor={handleMoveAnchor}
-          onPlaceAt={async (position) => {
-            pendingPlace = { position, kind: activeTool === 'objective' ? 'objective' : 'post' }
-            await tick()
-            titleInput?.focus({ preventScroll: true })
-          }}
-          onCreateDrawing={handleCreateDrawing}
-          {onCursorMove}
-        />
+        {@render renderer()}
       {/if}
 
       {#if showToolbar}
         <SurfaceToolbar
           bind:this={toolbar}
-          viewKind={snapshot.view.kind}
-          tool={activeTool}
-          capabilities={snapshot.capabilities}
           layers={snapshot.layers}
           {visibleLayerIds}
           {listOpen}
           {filterFields}
           {filterModel}
           {onFilterModelChange}
-          onToolChange={setTool}
           onToggleLayer={toggleLayer}
           onSetAllLayers={setAllLayers}
           onZoomIn={() => (snapshot.view.kind === 'graph' ? graphRenderer?.zoomBy(1.25) : mapRenderer?.zoomBy(1.25))}
@@ -492,6 +503,11 @@
     grid-template-columns: minmax(0, 1fr);
     min-height: 0;
   }
+  /* An attribute keeps this ahead of the editor's own relative positioning. */
+  .renderer-host :global([data-tint-canvas-editor].canvas-tools) {
+    position: absolute;
+    inset: 0;
+  }
   .renderer-host {
     position: relative;
     min-width: 0;
@@ -562,6 +578,10 @@
     max-width: calc(100% - 1.5rem);
     text-align: center;
     box-shadow: 0 6px 18px var(--tint-shadow-color);
+  }
+  /* On narrow canvases the hint would cover the layer and item controls. */
+  @container (max-width: 34rem) {
+    .tool-hint { top: 3.6rem; }
   }
   .composer {
     position: absolute;

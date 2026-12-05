@@ -1,36 +1,25 @@
 <script lang="ts">
   import {
-    ArrowUpRight,
     Check,
-    Flag,
-    Hand,
     Layers,
     List,
-    MapPinPlus,
     Maximize2,
     Minus,
-    MousePointer2,
-    Pencil,
     Plus,
     SlidersHorizontal,
-    type LucideIcon,
   } from '@lucide/svelte'
-  import type { CapabilityMap, CanvasTool, LayerSpec, ViewKind } from '../../../core/presentation'
+  import type { LayerSpec } from '../../../core/presentation'
   import type { DataFilterField, DataFilterModel } from '../../../core/table/filterTypes'
   import DataFilterControls from '../table/DataFilterControls.svelte'
   import { FloatingToolbar, ToolbarAction, ToolbarDivider } from '../toolbar'
 
   type Props = {
-    viewKind: ViewKind
-    tool: CanvasTool
-    capabilities: CapabilityMap
     layers: readonly LayerSpec[]
     visibleLayerIds: ReadonlySet<string>
     listOpen: boolean
     filterFields?: readonly DataFilterField[]
     filterModel?: DataFilterModel
     onFilterModelChange?: (model: DataFilterModel) => void
-    onToolChange: (tool: CanvasTool) => void
     onToggleLayer: (layerId: string) => void
     onSetAllLayers?: (visible: boolean) => void
     onZoomIn: () => void
@@ -40,16 +29,12 @@
   }
 
   let {
-    viewKind,
-    tool,
-    capabilities,
     layers,
     visibleLayerIds,
     listOpen,
     filterFields = [],
     filterModel = { items: [] },
     onFilterModelChange,
-    onToolChange,
     onToggleLayer,
     onSetAllLayers,
     onZoomIn,
@@ -60,25 +45,6 @@
 
   let topDock = $state<HTMLDivElement>()
   let openPanel = $state<'layers' | 'filters' | null>(null)
-
-  type ToolItem = {
-    id: CanvasTool
-    label: string
-    icon: LucideIcon
-    needs?: keyof CapabilityMap
-  }
-
-  const navTools: readonly ToolItem[] = [
-    { id: 'select', label: 'Select', icon: MousePointer2 },
-    { id: 'pan', label: 'Pan', icon: Hand },
-  ]
-
-  const authorTools: readonly ToolItem[] = [
-    { id: 'post', label: 'Post here', icon: MapPinPlus, needs: 'createAnnotation' },
-    { id: 'objective', label: 'Objective', icon: Flag, needs: 'createAnnotation' },
-    { id: 'draw-stroke', label: 'Draw', icon: Pencil, needs: 'draw' },
-    { id: 'draw-arrow', label: 'Arrow', icon: ArrowUpRight, needs: 'draw' },
-  ]
 
   let visibleLayerCount = $derived(layers.filter((l) => visibleLayerIds.has(l.id)).length)
   let hasFilters = $derived(filterFields.length > 0 && Boolean(onFilterModelChange))
@@ -105,6 +71,7 @@
   }
 </script>
 
+<!-- View controls only. Editing tools belong to the surrounding CanvasEditor. -->
 <!-- Top-left: Layers, Filters, and Items attached directly to the canvas -->
 <div class="top-left-cluster" bind:this={topDock}>
   <div class="top-left-row">
@@ -208,31 +175,6 @@
     </div>
   {/if}
 </div>
-
-<!-- Bottom-center: Primary floating tool dock -->
-<FloatingToolbar label="Canvas tools" anchor="bottom-center">
-  {#each navTools as item (item.id)}
-    <ToolbarAction
-      label={item.label}
-      icon={item.icon}
-      pressed={tool === item.id}
-      onPress={() => onToolChange(item.id)}
-    />
-  {/each}
-  {#if viewKind !== 'graph'}
-    <ToolbarDivider />
-    {#each authorTools as item (item.id)}
-      {@const allowed = !item.needs || capabilities[item.needs]}
-      <ToolbarAction
-        label={item.label}
-        icon={item.icon}
-        pressed={tool === item.id}
-        disabled={!allowed}
-        onPress={() => onToolChange(item.id)}
-      />
-    {/each}
-  {/if}
-</FloatingToolbar>
 
 <!-- Bottom-right: Camera controls -->
 <FloatingToolbar label="Camera controls" anchor="bottom-right" class="canvas-camera-dock">

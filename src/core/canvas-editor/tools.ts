@@ -9,6 +9,8 @@ export type CanvasEditorToolDefinition<Id extends string = string> = {
   shortcut?: string
   /** The tool has settings, shown in a panel beside the palette while it is active. */
   options?: boolean
+  /** Shown but unavailable, for example without permission to edit. */
+  disabled?: boolean
 }
 
 export function defaultTool<Id extends string>(tools: readonly CanvasEditorToolDefinition<Id>[]): Id | undefined {
@@ -32,6 +34,6 @@ export function toolForKey<Id extends string>(
     return fallback !== undefined && fallback !== active ? fallback : undefined
   }
   if (key.length !== 1) return undefined
-  const match = tools.find((tool) => tool.shortcut?.toLowerCase() === key.toLowerCase())
+  const match = tools.find((tool) => !tool.disabled && tool.shortcut?.toLowerCase() === key.toLowerCase())
   return match && match.id !== active ? match.id : undefined
 }
