@@ -197,6 +197,22 @@ describe('Svelte chat list and preference', () => {
     expect(onCancel).toHaveBeenCalledOnce()
   })
 
+  it('sends an edit with Enter only in send mode', async () => {
+    const onSave = vi.fn()
+    const props = { value: 'My draft', onSave, onCancel: vi.fn(), onValueChange: vi.fn() }
+    const view = render(ChatMessageEditor, props)
+    const input = screen.getByRole('textbox', { name: 'Edit message' })
+    await fireEvent.keyDown(input, { key: 'Enter' })
+    expect(onSave).not.toHaveBeenCalled()
+    await view.rerender({ ...props, mode: 'send' })
+    await fireEvent.keyDown(input, { key: 'Enter', shiftKey: true })
+    await fireEvent.keyDown(input, { key: 'Enter', isComposing: true })
+    expect(onSave).not.toHaveBeenCalled()
+    await fireEvent.keyDown(input, { key: 'Enter' })
+    await fireEvent.click(screen.getByRole('button', { name: 'Send' }))
+    expect(onSave).toHaveBeenCalledTimes(2)
+  })
+
   it('renders host footer controls beside a message and keeps their click intent', async () => {
     const onInspect = vi.fn()
     const renderMessageFooter = (item: ChatMessageData<ChatCustomPart>) => createRawSnippet(() => ({
