@@ -30,6 +30,7 @@ import Sun from '@lucide/svelte/icons/sun'
 import Monitor from '@lucide/svelte/icons/monitor'
 import Moon from '@lucide/svelte/icons/moon'
 import Palette from '@lucide/svelte/icons/palette'
+import Send from '@lucide/svelte/icons/send'
 import ChevronDown from '@lucide/svelte/icons/chevron-down'
 import type { LucideIcon } from '@lucide/svelte'
 import type { StatusName } from '../../../core/icon/status'
@@ -47,7 +48,7 @@ export const STATUS_GLYPHS = {
 } as const satisfies Record<StatusName, LucideIcon>
 
 /** Glyphs Tint's own Svelte components need directly. */
-export const GLYPHS = { chevronRight: ChevronRight, close: X, loader: LoaderCircle, copy: Copy, check: Check } as const
+export const GLYPHS = { chevronRight: ChevronRight, close: X, loader: LoaderCircle, copy: Copy, check: Check, send: Send } as const
 
 export const EDITOR_GLYPHS = {
   undo: Undo2, redo: Redo2, bullet: List, ordered: ListOrdered, quote: TextQuote,

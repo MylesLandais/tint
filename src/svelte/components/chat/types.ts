@@ -39,6 +39,8 @@ export type ChatMessageEditorProps = {
   busy?: boolean
   error?: string
   label?: string
+  /** `send` is for messages other people or agents receive: Enter sends, Shift+Enter adds a line. */
+  mode?: 'save' | 'send'
   maxLength?: number
   class?: string
 }
