@@ -1,5 +1,6 @@
 export { default as AvatarStage } from './AvatarStage.svelte'
-export type { AvatarFaceProbe, AvatarFraming, AvatarInspection, AvatarModelInfo } from './engine'
+export { default as AvatarInspector } from './AvatarInspector.svelte'
+export type { AvatarFaceProbe, AvatarFraming, AvatarInspection, AvatarLighting, AvatarModelInfo } from './engine'
 export { resumeSpeech, speechContextState, speechTap, SpeechTap } from './speech'
 export type { SpeechContextState } from './speech'
 export type { AvatarClip, AvatarClipKind, AvatarPerformance, AvatarStageStatus, AvatarMood, AvatarMouthWeights, AvatarFaceState } from '../../../core/avatar'

@@ -13,7 +13,8 @@ import {
 } from '../../../core/avatar'
 import { speechTap, type SpeechTap } from './speech'
 
-export type AvatarFraming = 'portrait' | 'full'
+/** `portrait`: head and shoulders; `bust`: head to waist; `full`: the whole body. */
+export type AvatarFraming = 'portrait' | 'bust' | 'full'
 
 const FIXED_STEP = 1 / 60
 
@@ -24,6 +25,8 @@ export type AvatarFaceProbe = {
   mood: AvatarMood
   /** World positions of a few humanoid bones, for pose and physics checks. */
   bones: Record<string, [number, number, number]>
+  /** Bones whose last skinning matrix was not finite; normally empty. */
+  nonFiniteBones: string[]
 }
 
 /**
@@ -37,8 +40,27 @@ export type AvatarInspection = {
   wireframe?: boolean
   skeleton?: boolean
   springs?: boolean
+  /**
+   * `studio` is the product light. `neutral` is flat, even light for judging
+   * materials and texture. `broadcast` is a warm key, cool fill and strong rim
+   * for presentation checks.
+   */
+  lighting?: AvatarLighting
+  /** Camera turn around the subject in degrees (0 = front, 90 = her left side). */
+  view?: number
   expressions?: Readonly<Record<string, number>>
   springResponse?: Readonly<Record<string, number>>
+}
+
+export type AvatarLighting = 'studio' | 'neutral' | 'broadcast'
+
+const LIGHTING: Record<AvatarLighting, {
+  sky: number; ground: number; ambient: number
+  key: [number, number, [number, number, number]]; fill: [number, number, [number, number, number]]; rim: [number, number, [number, number, number]]
+}> = {
+  studio: { sky: 0xffffff, ground: 0x5a5f66, ambient: 2.2, key: [0xffffff, 2, [-1.5, 3.5, 2.5]], fill: [0xffffff, 0, [2, 1.5, 2]], rim: [0xffffff, 0.9, [2, 2.5, -2]] },
+  neutral: { sky: 0xffffff, ground: 0xb4b4b4, ambient: 1.6, key: [0xffffff, 1.4, [0, 1.6, 3]], fill: [0xffffff, 0, [2, 1.5, 2]], rim: [0xffffff, 0, [2, 2.5, -2]] },
+  broadcast: { sky: 0xdfe6ff, ground: 0x2a2433, ambient: 1.1, key: [0xffe2c4, 2.6, [-1.8, 2.6, 2.2]], fill: [0xb9c8ff, 0.9, [2.2, 1.2, 1.8]], rim: [0xffffff, 2.2, [1.2, 2.2, -2.4]] },
 }
 
 /** What a loaded model offers for inspection. */
@@ -97,6 +119,12 @@ export class AvatarEngine {
   private readonly written: Record<string, number> = {}
   private probe: (() => AvatarFaceProbe) | null = null
   private inspection: AvatarInspection = {}
+  private readonly ambient = new THREE.HemisphereLight()
+  private readonly keyLight = new THREE.DirectionalLight()
+  private readonly fillLight = new THREE.DirectionalLight()
+  private readonly rimLight = new THREE.DirectionalLight()
+  private lighting: AvatarLighting = 'studio'
+  private view = 0
   private helpers: THREE.Object3D[] = []
   private authoredSprings = new Map<object, { stiffness: number; drag: number }>()
   onModelInfo: (info: AvatarModelInfo) => void = () => {}
@@ -112,13 +140,8 @@ export class AvatarEngine {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
     this.renderer.outputColorSpace = THREE.SRGBColorSpace
     this.renderer.setClearColor(0x000000, 0)
-    this.scene.add(new THREE.HemisphereLight(0xffffff, 0x5a5f66, 2.2))
-    const key = new THREE.DirectionalLight(0xffffff, 2)
-    key.position.set(-1.5, 3.5, 2.5)
-    this.scene.add(key)
-    const rim = new THREE.DirectionalLight(0xffffff, 0.9)
-    rim.position.set(2, 2.5, -2)
-    this.scene.add(rim)
+    this.scene.add(this.ambient, this.keyLight, this.fillLight, this.rimLight)
+    this.applyLighting('studio')
     this.resizeObserver = new ResizeObserver(() => this.resize())
     this.resizeObserver.observe(canvas)
     this.intersection = new IntersectionObserver(([entry]) => { this.visible = entry?.isIntersecting ?? true; this.schedule() })
@@ -128,6 +151,7 @@ export class AvatarEngine {
     if (globalThis.__tintAvatarProbes) {
       this.probe = () => ({
         expressions: { ...this.written }, speaking: Boolean(this.speech?.audible), mood: this.mood, bones: this.boneProbe(),
+        nonFiniteBones: this.nonFiniteBones(),
       })
       globalThis.__tintAvatarProbes.push(this.probe)
     }
@@ -237,6 +261,23 @@ export class AvatarEngine {
     this.schedule()
   }
 
+  /** Bones whose skinning matrix is not finite in any skinned mesh (drawn as nothing). */
+  private nonFiniteBones(): string[] {
+    const bad = new Set<string>()
+    this.vrm?.scene.traverse((node) => {
+      const mesh = node as THREE.SkinnedMesh
+      if (!mesh.isSkinnedMesh) return
+      const { bones, boneMatrices } = mesh.skeleton
+      if (!boneMatrices) return
+      bones.forEach((bone, index) => {
+        for (let k = 0; k < 16; k++) {
+          if (!Number.isFinite(boneMatrices[index * 16 + k])) { bad.add(bone.name); break }
+        }
+      })
+    })
+    return [...bad]
+  }
+
   private boneProbe(): Record<string, [number, number, number]> {
     const out: Record<string, [number, number, number]> = {}
     const humanoid = this.vrm?.humanoid
@@ -251,8 +292,27 @@ export class AvatarEngine {
     return out
   }
 
+  private applyLighting(profile: AvatarLighting) {
+    const light = LIGHTING[profile]
+    this.lighting = profile
+    this.ambient.color.set(light.sky)
+    this.ambient.groundColor.set(light.ground)
+    this.ambient.intensity = light.ambient
+    for (const [target, [colour, intensity, position]] of [
+      [this.keyLight, light.key], [this.fillLight, light.fill], [this.rimLight, light.rim],
+    ] as const) {
+      target.color.set(colour)
+      target.intensity = intensity
+      target.position.set(...position)
+    }
+  }
+
   setInspection(inspection: AvatarInspection) {
+    const reframe = (inspection.view ?? 0) !== this.view
     this.inspection = inspection
+    if ((inspection.lighting ?? 'studio') !== this.lighting) this.applyLighting(inspection.lighting ?? 'studio')
+    this.view = inspection.view ?? 0
+    if (reframe) this.frameAvatar()
     this.applyInspection()
     if (!this.running) this.render()
   }
@@ -387,11 +447,15 @@ export class AvatarEngine {
     const head = this.vrm?.humanoid.getRawBoneNode('head')
     const measured = head ? head.getWorldPosition(new THREE.Vector3()).y : 0
     const headY = measured > 0.2 ? measured : 1.4
-    const portrait = this.framing === 'portrait'
     // Full framing leaves headroom for raised arms (waves, cheers, flips).
-    const target = new THREE.Vector3(0, portrait ? headY - 0.05 : headY * 0.6, 0)
-    const distance = portrait ? 1.1 : headY * 2.9
-    this.camera.position.set(0, target.y + (portrait ? 0.05 : 0.1), distance)
+    const shot = {
+      portrait: { y: headY - 0.05, distance: 1.1, lift: 0.05 },
+      bust: { y: headY - 0.28, distance: 1.9, lift: 0.08 },
+      full: { y: headY * 0.6, distance: headY * 2.9, lift: 0.1 },
+    }[this.framing]
+    const target = new THREE.Vector3(0, shot.y, 0)
+    const turn = THREE.MathUtils.degToRad(this.view)
+    this.camera.position.set(Math.sin(turn) * shot.distance, target.y + shot.lift, Math.cos(turn) * shot.distance)
     this.camera.lookAt(target)
     if (this.controls) {
       this.controls.target.copy(target)

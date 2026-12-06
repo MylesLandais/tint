@@ -38,7 +38,7 @@ How to add a component: [CONTRIBUTING.md](CONTRIBUTING.md). Design rules:
 
 | Import | Components | Docs page | Purpose |
 |---|---|---|---|
-| `@nebula/tint/avatar` | `AvatarStage` | Avatar Stage (`#/components/avatar`) | A VRM avatar with an idle loop, performances and crossfades. |
+| `@nebula/tint/avatar` | `AvatarInspector`, `AvatarStage` | Avatar Stage (`#/components/avatar`) | A VRM avatar with an idle loop, performances and crossfades. |
 | `@nebula/tint/context-menu` | `ContextMenu` | Context Menu (`#/components/context-menu`) | Pointer-positioned actions with keyboard navigation. |
 | `@nebula/tint/dialog` | `Dialog` | Dialog (`#/components/dialog`) | Controlled modal surface with focus management. |
 | `@nebula/tint/dice` | `D10`, `D20`, `DiceRoller` | Dice (`#/components/dice`) | A controlled die that animates a host-owned result. |
@@ -141,4 +141,4 @@ How to add a component: [CONTRIBUTING.md](CONTRIBUTING.md). Design rules:
 - `#/components/form-fields`: Form Fields
 - `#/components/roleplay-forms`: Roleplay Forms
 
-Totals: 70 module subpaths, 15 stylesheets, 298 component exports across subpaths (a component exported from two subpaths counts twice).
+Totals: 70 module subpaths, 15 stylesheets, 299 component exports across subpaths (a component exported from two subpaths counts twice).

@@ -4,9 +4,8 @@
   import type { AvatarClip, AvatarMood, AvatarPerformance, AvatarStageStatus } from '../core/avatar'
   import Button from '../svelte/components/button/Button.svelte'
   import TextField from '../svelte/form/TextField.svelte'
-  import SliderField from '../svelte/form/SliderField.svelte'
-  import ToggleField from '../svelte/form/ToggleField.svelte'
-  import type { AvatarInspection, AvatarModelInfo } from '../svelte/components/avatar/engine'
+  import AvatarInspector from '../svelte/components/avatar/AvatarInspector.svelte'
+  import type { AvatarFraming, AvatarInspection, AvatarModelInfo } from '../svelte/components/avatar/engine'
   import DocPage from './svelte/DocPage.svelte'
   import type { ApiRow } from './svelte/types'
 
@@ -22,20 +21,13 @@
   let count = 0
   const moods: AvatarMood[] = ['neutral', 'happy', 'sad', 'surprised', 'relaxed', 'angry', 'curious', 'thinking', 'playful',
     'attentive', 'amused', 'skeptical', 'delighted', 'embarrassed', 'focused']
-  let framing = $state<'portrait' | 'full'>('full')
+  let framing = $state<AvatarFraming>('full')
   // Character Studio: inspection of the loaded model.
   let info = $state<AvatarModelInfo | null>(null)
-  let wireframe = $state(false)
-  let skeleton = $state(false)
-  let springs = $state(false)
-  let pinned = $state<Record<string, number>>({})
-  let response = $state<Record<string, number>>({})
-  let expressionFilter = $state('')
+  let inspection = $state<AvatarInspection>({})
   let previewUrl = $state('')
   let compareUrl = $state('')
   const previewId = $derived(`preview:${previewUrl}`)
-  const inspection = $derived<AvatarInspection>({ wireframe, skeleton, springs, expressions: pinned, springResponse: response })
-  const shownExpressions = $derived((info?.expressions ?? []).filter((name) => name.toLowerCase().includes(expressionFilter.toLowerCase())))
   // Wrap the element once, before it first plays, so its sound never changes route.
   $effect(() => { if (speech) speechTap(speech) })
   const clipFiles = [
@@ -58,9 +50,9 @@
     { prop: 'clips', type: 'readonly AvatarClip[]', description: 'Clips the stage may play: `{ id, label, kind, url, sha256? }`. Idle clips loop; others play once.' },
     { prop: 'idle', type: 'string | null', description: 'Catalog id of the clip that loops underneath performances.' },
     { prop: 'performance', type: 'AvatarPerformance | null', description: 'Newest request `{ id, clip }`. Each id plays once; pass live requests only, not history.' },
-    { prop: 'inspection', type: 'AvatarInspection', description: 'Developer inspection (Character Studio): `wireframe`, `skeleton` and `springs` overlays, `expressions` pinned weights that win over the face, and `springResponse` multipliers by joint-bone prefix such as `hair` or `skirt`. Leave unset in product surfaces.' },
+    { prop: 'inspection', type: 'AvatarInspection', description: 'Developer inspection (Character Studio): `wireframe`, `skeleton` and `springs` overlays, `expressions` pinned weights that win over the face, and `springResponse` multipliers by joint-bone prefix such as `hair` or `skirt`, `lighting` (`studio`, `neutral` or `broadcast`) and `view`, a camera turn in degrees. `AvatarInspector` provides these controls. Leave unset in product surfaces.' },
     { prop: 'onModelInfo', type: '(info: AvatarModelInfo) => void', description: 'The loaded model\'s expression names, spring groups, joint and collider counts.' },
-    { prop: 'framing', type: "'portrait' | 'full'", description: 'Head and shoulders, or the whole body.' },
+    { prop: 'framing', type: "'portrait' | 'bust' | 'full'", description: 'Head and shoulders, head to waist, or the whole body.' },
     { prop: 'interactive', type: 'boolean', description: 'Allow orbiting and zooming the camera.' },
     { prop: 'mood', type: 'AvatarMood', description: 'Held facial mood: neutral, happy, angry, sad, relaxed, surprised, curious, thinking, playful, attentive, amused, skeptical, delighted, embarrassed or focused. A model without a custom mood shows a reviewed stand-in (curious: lighter surprised; playful, amused, delighted, embarrassed: happy at their own strength; attentive: lighter relaxed) or neutral.' },
     { prop: 'moodIntensity', type: 'number', description: 'Strength of the mood, 0 to 1. Defaults to 1. Mood changes crossfade over 250 ms.' },
@@ -97,64 +89,37 @@ await resumeSpeech()
     {#if speechUrl}
       <audio bind:this={speech} src={speechUrl} controls onplay={() => void resumeSpeech()}></audio>
     {/if}
-    <div class="stages" class:compare={!!compareUrl}>
-      <AvatarStage subject="Maya" modelUrl={modelUrl || null} {clips} idle="idle" {performance} {mood} speech={speech ?? null} {framing} {inspection}
-        interactive height="22rem" onStatusChange={(next) => { status = next }} onModelInfo={(next) => { info = next; pinned = {}; response = {} }} />
-      {#if compareUrl}
-        <AvatarStage subject="Comparison" modelUrl={compareUrl} {clips} idle="idle" {performance} {mood} {framing} interactive height="22rem" />
-      {/if}
+    <div class="studio" class:compare={!!compareUrl}>
+      <div class="viewports">
+        <AvatarStage subject="Maya" modelUrl={modelUrl || null} {clips} idle="idle" {performance} {mood} speech={speech ?? null} {framing} {inspection}
+          interactive height="34rem" onStatusChange={(next) => { status = next }} onModelInfo={(next) => { info = next; inspection = { lighting: inspection.lighting, view: inspection.view } }} />
+        {#if compareUrl}
+          <!-- The comparison follows the same framing, view, light and pinned expressions. -->
+          <AvatarStage subject="Comparison" modelUrl={compareUrl} {clips} idle="idle" {performance} {mood} {framing}
+            inspection={{ lighting: inspection.lighting, view: inspection.view, expressions: inspection.expressions }} interactive height="34rem" />
+        {/if}
+      </div>
+      <aside class="dock" aria-label="Character Studio">
+        <h3>Character Studio</h3>
+        <TextField id="avatar-doc-preview" label="Preview clip URL (.vrma)" value={previewUrl} onValueChange={(next) => { previewUrl = next }} />
+        <TextField id="avatar-doc-compare" label="Compare with model URL (.vrm)" value={compareUrl} onValueChange={(next) => { compareUrl = next }} />
+        <AvatarInspector idPrefix="avatar-doc" {info} {inspection} onInspectionChange={(next) => { inspection = next }}
+          {framing} onFramingChange={(next) => { framing = next }} />
+      </aside>
     </div>
     <div class="actions" role="group" aria-label="Perform">
       {#each clipFiles.filter((clip) => clip.kind !== 'idle') as clip (clip.id)}
         <Button size="sm" disabled={status.kind !== 'ready'} onclick={() => perform(clip.id)}>{clip.label}</Button>
       {/each}
-    </div>
-    <div class="actions" role="group" aria-label="Framing">
-      {#each ['full', 'portrait'] as const as option (option)}
-        <Button size="sm" variant="ghost" aria-pressed={framing === option} onclick={() => { framing = option }}>{option}</Button>
-      {/each}
-    </div>
-    {#if previewUrl}
-      <div class="actions" role="group" aria-label="Preview">
+      {#if previewUrl}
         <Button size="sm" disabled={status.kind !== 'ready'} onclick={() => perform(previewId)}>play the preview clip</Button>
-      </div>
-    {/if}
+      {/if}
+    </div>
     <div class="actions" role="group" aria-label="Mood">
       {#each moods as option (option)}
         <Button size="sm" variant="ghost" aria-pressed={mood === option} onclick={() => { mood = option }}>{option}</Button>
       {/each}
     </div>
-    <section class="studio" aria-label="Character Studio">
-      <h3>Character Studio</h3>
-      <div class="fields">
-        <TextField id="avatar-doc-preview" label="Preview clip URL (.vrma)" value={previewUrl} onValueChange={(next) => { previewUrl = next }} />
-        <TextField id="avatar-doc-compare" label="Compare with model URL (.vrm)" value={compareUrl} onValueChange={(next) => { compareUrl = next }} />
-      </div>
-      <div class="toggles">
-        <ToggleField id="avatar-doc-wireframe" label="Wireframe" inline checked={wireframe} onCheckedChange={(next) => { wireframe = next }} />
-        <ToggleField id="avatar-doc-skeleton" label="Skeleton" inline checked={skeleton} onCheckedChange={(next) => { skeleton = next }} />
-        <ToggleField id="avatar-doc-springs" label="Springs and colliders" inline checked={springs} onCheckedChange={(next) => { springs = next }} />
-      </div>
-      {#if info}
-        <p class="summary">{info.expressions.length} expressions · {info.joints} spring joints · {info.colliders} colliders</p>
-        {#if info.springGroups.length}
-          <div class="sliders" role="group" aria-label="Spring response">
-            {#each info.springGroups as group (group)}
-              <SliderField id={`avatar-doc-spring-${group}`} label={`${group} response`} min={0.2} max={2} step={0.05}
-                value={response[group] ?? 1} onValueChange={(next) => { response = { ...response, [group]: next } }} formatValue={(value) => `${value.toFixed(2)}×`} />
-            {/each}
-          </div>
-        {/if}
-        <TextField id="avatar-doc-expression-filter" label="Filter expressions" value={expressionFilter} onValueChange={(next) => { expressionFilter = next }} />
-        <div class="sliders expressions" role="group" aria-label="Expressions">
-          {#each shownExpressions as name (name)}
-            <SliderField id={`avatar-doc-expression-${name}`} label={name} min={0} max={1} step={0.05}
-              value={pinned[name] ?? 0} onValueChange={(next) => { pinned = { ...pinned, [name]: next } }} />
-          {/each}
-        </div>
-        <Button size="sm" variant="ghost" onclick={() => { pinned = {} }}>Release pinned expressions</Button>
-      {/if}
-    </section>
   </div>
 </DocPage>
 
@@ -162,12 +127,10 @@ await resumeSpeech()
   .demo { display: grid; gap: var(--tint-space-3); padding: var(--tint-space-4); }
   .fields { display: grid; gap: var(--tint-space-3); grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
   .actions { display: flex; flex-wrap: wrap; gap: var(--tint-space-2); }
-  .stages { display: grid; gap: var(--tint-space-3); }
-  .stages.compare { grid-template-columns: 1fr 1fr; }
-  .studio { display: grid; gap: var(--tint-space-3); }
-  .studio h3 { margin: 0; }
-  .toggles { display: flex; flex-wrap: wrap; gap: var(--tint-space-4); }
-  .sliders { display: grid; gap: var(--tint-space-2); grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); }
-  .expressions { max-height: 24rem; overflow: auto; }
-  .summary { margin: 0; color: var(--tint-muted); }
+  .studio { display: grid; gap: var(--tint-space-4); grid-template-columns: minmax(0, 1fr) 22rem; align-items: start; }
+  .viewports { display: grid; gap: var(--tint-space-3); }
+  .studio.compare .viewports { grid-template-columns: 1fr 1fr; }
+  .dock { display: grid; gap: var(--tint-space-3); max-height: 46rem; overflow: auto; }
+  .dock h3 { margin: 0; }
+  @media (max-width: 60rem) { .studio { grid-template-columns: 1fr; } }
 </style>
