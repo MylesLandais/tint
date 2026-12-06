@@ -43,6 +43,7 @@ test('acceptance reel: turnaround, light, moods and motion', async ({ page }, te
   const errors: string[] = []
   page.on('pageerror', (error) => errors.push(error.message))
   const opened = Date.now()
+  await page.addInitScript(() => { (window as unknown as { __tintAvatarProbes: unknown[] }).__tintAvatarProbes = [] })
   await page.route('**/fixtures/avatar.vrm', (route) => route.fulfill({ status: 200, contentType: 'model/gltf-binary', body: readFileSync(MODEL) }))
   const serve = (pattern: string, folder: string) => page.route(pattern, (route) => {
     const file = join(folder, new URL(route.request().url()).pathname.split('/').pop()!)
@@ -69,6 +70,11 @@ test('acceptance reel: turnaround, light, moods and motion', async ({ page }, te
     await assertShowing(stage)
     expect(await stage.boundingBox(), 'the stage must not move during the reel').toEqual(box)
     await expect(motion).toHaveText(/Pause motion/)
+    // Freeze between blinks, unless the mood itself closes an eye.
+    await expect.poll(() => page.evaluate(() => {
+      const probes = (window as unknown as { __tintAvatarProbes: Array<() => { expressions: Record<string, number> }> }).__tintAvatarProbes
+      return probes.at(-1)?.().expressions.blink ?? 0
+    }), { timeout: 8000 }).toBeLessThan(0.05)
     await motion.click()
     await page.waitForTimeout(150)
     const path = testInfo.outputPath(`${LABEL}-${name}.png`)
