@@ -97,7 +97,7 @@ export { ThemePicker, ThemeToggle, themeNameStore, colorSchemeStore, displayScal
 export type { ThemePickerProps, ThemeToggleProps, ColorSchemePreference, ResolvedColorScheme, ColorSchemeState, DisplayScale, DisplayScaleState, ThemeNameState, ThemeOption } from './components/theme'
 export { AvatarStage, resumeSpeech, speechContextState, speechTap } from './components/avatar'
 export type {
-  AvatarClip, AvatarClipKind, AvatarFaceProbe, AvatarFraming, AvatarMood, AvatarPerformance, AvatarStageStatus, SpeechContextState,
+  AvatarClip, AvatarClipKind, AvatarFaceProbe, AvatarFraming, AvatarInspection, AvatarModelInfo, AvatarMood, AvatarPerformance, AvatarStageStatus, SpeechContextState,
 } from './components/avatar'
 export { AudioInput } from './components/audio-input'
 export type { AudioTranscriber, TranscriptChunk, AudioCaptureMeta } from './components/audio-input'

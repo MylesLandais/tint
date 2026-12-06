@@ -109,7 +109,10 @@ describe('faceExpressionWrites', () => {
     mouth: { aa: 0.5, ih: 0, ou: 0, ee: 0.2, oh: 0 },
     blink: 0.8,
     gaze: { yaw: 0, pitch: 0 },
-    moods: { happy: 0, angry: 0, sad: 0, relaxed: 0, surprised: 0, curious: 0, thinking: 0.7, playful: 0.5 },
+    moods: {
+      happy: 0, angry: 0, sad: 0, relaxed: 0, surprised: 0, curious: 0, thinking: 0.7, playful: 0.5,
+      attentive: 0, amused: 0, skeptical: 0, delighted: 0, embarrassed: 0, focused: 0,
+    },
   }
   const standard = new Set(['aa', 'ih', 'ou', 'ee', 'oh', 'blink', 'happy', 'angry', 'sad', 'relaxed', 'surprised', 'neutral'])
 
@@ -129,6 +132,16 @@ describe('faceExpressionWrites', () => {
     expect(custom.thinking).toBeCloseTo(0.7)
     expect(custom.playful).toBeCloseTo(0.5)
     expect(custom.happy).toBe(0)
+  })
+
+  it('gives each signature mood a reviewed stand-in or none', () => {
+    const only = (mood: keyof typeof state.moods) => ({ ...state, moods: { ...Object.fromEntries(Object.keys(state.moods).map((k) => [k, 0])), [mood]: 1 } as typeof state.moods })
+    expect(faceExpressionWrites(only('delighted'), standard).happy).toBeCloseTo(1)
+    expect(faceExpressionWrites(only('amused'), standard).happy).toBeCloseTo(0.5)
+    expect(faceExpressionWrites(only('attentive'), standard).relaxed).toBeCloseTo(0.3)
+    const skeptical = faceExpressionWrites(only('skeptical'), standard)
+    for (const mood of ['happy', 'angry', 'sad', 'relaxed', 'surprised']) expect(skeptical[mood] ?? 0).toBe(0)
+    expect(faceExpressionWrites(only('skeptical'), new Set([...standard, 'skeptical'])).skeptical).toBeCloseTo(1)
   })
 
   it('never writes an expression the model does not define', () => {

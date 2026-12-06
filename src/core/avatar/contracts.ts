@@ -37,7 +37,9 @@ export type AvatarStageStatus =
   | { kind: 'error'; message: string }
 
 /** Semantic affect; individual models may support only a subset. */
-export type AvatarMood = 'neutral' | 'happy' | 'angry' | 'sad' | 'relaxed' | 'surprised' | 'curious' | 'thinking' | 'playful'
+export type AvatarMood =
+  | 'neutral' | 'happy' | 'angry' | 'sad' | 'relaxed' | 'surprised'
+  | 'curious' | 'thinking' | 'playful' | 'attentive' | 'amused' | 'skeptical' | 'delighted' | 'embarrassed' | 'focused'
 export type AvatarMouthWeights = Record<'aa' | 'ih' | 'ou' | 'ee' | 'oh', number>
 export type AvatarFaceState = {
   mouth: AvatarMouthWeights

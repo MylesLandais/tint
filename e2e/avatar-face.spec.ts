@@ -57,7 +57,7 @@ test('the avatar blinks, lip-syncs to played speech and holds a mood', async ({ 
   await page.route('**/fixtures/vowels.wav', (route) => route.fulfill({ status: 200, contentType: 'audio/wav', body: vowels() }))
 
   await page.goto('/#/components/avatar')
-  await page.getByLabel('Model URL (.vrm)').fill('/fixtures/avatar.vrm')
+  await page.getByLabel('Model URL (.vrm)', { exact: true }).fill('/fixtures/avatar.vrm')
   const stage = page.locator('[data-tint-avatar-stage]')
   await expect(stage).toHaveAttribute('data-status', 'ready', { timeout: 60_000 })
 
@@ -91,7 +91,7 @@ test('the avatar blinks, lip-syncs to played speech and holds a mood', async ({ 
 
   // Hiding the stage does not stop speech the host is playing.
   await audio.evaluate((element: HTMLAudioElement) => { element.currentTime = 0; return element.play() })
-  await page.getByLabel('Model URL (.vrm)').fill('')
+  await page.getByLabel('Model URL (.vrm)', { exact: true }).fill('')
   await expect(stage).toHaveAttribute('data-status', 'empty')
   expect(await audio.evaluate((element: HTMLAudioElement) => element.paused)).toBe(false)
   expect(errors).toEqual([])

@@ -12,6 +12,8 @@ const engine = vi.hoisted(() => ({
 vi.mock('./engine', () => ({
   AvatarEngine: class {
     onFinished: (clip: string) => void = () => {}
+    onModelInfo: (info: unknown) => void = () => {}
+    inspection: unknown = null
     calls: string[] = []
     constructor() { engine.instances.push(this as never) }
     setFraming() {}
@@ -20,6 +22,7 @@ vi.mock('./engine', () => ({
     setMood(mood: string, intensity: number) { this.calls.push(`mood ${mood} ${intensity}`) }
     setSpeech(element: HTMLMediaElement | null) { this.calls.push(`speech ${element ? element.id : 'none'}`) }
     setReducedMotion(reduced: boolean) { this.calls.push(`reduced ${reduced}`) }
+    setInspection(inspection: unknown) { this.inspection = inspection }
     preload() {}
     loadModel(url: string) {
       this.calls.push(`load ${url}`)
@@ -58,6 +61,16 @@ describe('AvatarStage', () => {
     render(AvatarStage, { subject: 'Maya', modelUrl: null })
     expect(screen.getByRole('img', { name: 'Maya, 3D avatar' })).toBeInTheDocument()
     expect(screen.getByRole('status')).toHaveTextContent('No avatar model for Maya.')
+  })
+
+  it('passes developer inspection to the engine and reports what the model offers', async () => {
+    const onModelInfo = vi.fn()
+    const inspection = { wireframe: true, springResponse: { hair: 0.5 } }
+    render(AvatarStage, { subject: 'Maya', modelUrl: '/maya.vrm', inspection, onModelInfo })
+    await waitFor(() => expect(engine.instances[0]?.inspection).toEqual(inspection))
+    const info = { expressions: ['aa', 'happy'], springGroups: ['hair'], joints: 4, colliders: 2 }
+    ;(engine.instances[0] as unknown as { onModelInfo: (info: unknown) => void }).onModelInfo(info)
+    expect(onModelInfo).toHaveBeenCalledWith(info)
   })
 
   it('shows a load failure as text instead of an empty canvas', async () => {

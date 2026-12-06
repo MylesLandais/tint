@@ -2,7 +2,10 @@
 import type { AvatarFaceState, AvatarMood, AvatarMouthWeights } from './contracts'
 
 export const MOUTH_KEYS = ['aa', 'ih', 'ou', 'ee', 'oh'] as const
-export const MOOD_KEYS = ['happy', 'angry', 'sad', 'relaxed', 'surprised', 'curious', 'thinking', 'playful'] as const
+export const MOOD_KEYS = [
+  'happy', 'angry', 'sad', 'relaxed', 'surprised', 'curious', 'thinking', 'playful',
+  'attentive', 'amused', 'skeptical', 'delighted', 'embarrassed', 'focused',
+] as const
 export type FaceMoodWeights = Record<(typeof MOOD_KEYS)[number], number>
 export type SpeechBands = {
   /** Linear RMS amplitude in [0, 1], measured on the played speech track. */
@@ -23,7 +26,7 @@ const seconds = (dt: number) => Number.isFinite(dt) ? Math.max(0, Math.min(0.25,
 const smooth = (t: number) => { const x = unit(t); return x * x * (3 - 2 * x) }
 const ease = (from: number, to: number, dt: number, tau: number) => from + (to - from) * -Math.expm1(-dt / tau)
 const mouthZero = (): AvatarMouthWeights => ({ aa: 0, ih: 0, ou: 0, ee: 0, oh: 0 })
-const moodZero = (): FaceMoodWeights => ({ happy: 0, angry: 0, sad: 0, relaxed: 0, surprised: 0, curious: 0, thinking: 0, playful: 0 })
+const moodZero = (): FaceMoodWeights => Object.fromEntries(MOOD_KEYS.map((key) => [key, 0])) as FaceMoodWeights
 
 /** Simulation-time blink events. Inject a seeded RNG; tick with fixed-step seconds. */
 export class BlinkScheduler {
@@ -228,6 +231,10 @@ export class AvatarFaceController {
 export const MOOD_FALLBACKS: Partial<Record<(typeof MOOD_KEYS)[number], { expression: string; scale: number }>> = {
   curious: { expression: 'surprised', scale: 0.35 },
   playful: { expression: 'happy', scale: 0.6 },
+  attentive: { expression: 'relaxed', scale: 0.3 },
+  amused: { expression: 'happy', scale: 0.5 },
+  delighted: { expression: 'happy', scale: 1 },
+  embarrassed: { expression: 'happy', scale: 0.3 },
 }
 
 /**

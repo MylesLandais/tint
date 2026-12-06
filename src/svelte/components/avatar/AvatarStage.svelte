@@ -9,7 +9,7 @@
     type AvatarStageStatus,
   } from '../../../core/avatar'
   import Button from '../button/Button.svelte'
-  import type { AvatarEngine, AvatarFraming } from './engine'
+  import type { AvatarEngine, AvatarFraming, AvatarInspection, AvatarModelInfo } from './engine'
 
   type Props = Omit<HTMLAttributes<HTMLDivElement>, 'children'> & {
     /** VRM model URL; `null` shows the empty state. */
@@ -42,6 +42,14 @@
      * stage never stops it. Wrap it once with `speechTap` before first play.
      */
     speech?: HTMLMediaElement | null
+    /**
+     * Developer inspection (Character Studio): wireframe, skeleton, spring and
+     * collider overlays, pinned expression weights and spring response.
+     * Leave unset in product surfaces.
+     */
+    inspection?: AvatarInspection
+    /** The loaded model's expressions and spring groups, for inspection tools. */
+    onModelInfo?: (info: AvatarModelInfo) => void
     /** Height of the stage; any CSS length. */
     height?: string
     onStatusChange?: (status: AvatarStageStatus) => void
@@ -53,7 +61,7 @@
 
   let {
     modelUrl, modelSha256, subject, clips = [], idle = null, performance = null, framing = 'portrait',
-    mood = 'neutral', moodIntensity = 1, speech = null, interactive = false, height = '18rem', onStatusChange, onPerformanceEnd, children, class: className, ...rest
+    mood = 'neutral', moodIntensity = 1, speech = null, interactive = false, height = '18rem', inspection, onModelInfo, onStatusChange, onPerformanceEnd, children, class: className, ...rest
   }: Props = $props()
 
   let canvas = $state<HTMLCanvasElement | undefined>()
@@ -150,6 +158,7 @@
         const playing = director.playing
         if (playing?.performance && playing.clip === clip) dispatch({ type: 'finished', performance: playing.performance })
       }
+      created.onModelInfo = (info) => onModelInfo?.(info)
       engine = created
     })
     return () => {
@@ -165,6 +174,7 @@
   $effect(() => { engine?.setMood(mood, moodIntensity) })
   $effect(() => { engine?.setSpeech(speech) })
   $effect(() => { engine?.setReducedMotion(reducedMotion) })
+  $effect(() => { engine?.setInspection(inspection ?? {}) })
 
   // Load the model whenever its URL changes.
   $effect(() => {

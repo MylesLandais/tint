@@ -4,7 +4,9 @@
 import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
-import { VRMLoaderPlugin, VRMUtils, type VRM } from '@pixiv/three-vrm'
+import {
+  VRMLoaderPlugin, VRMSpringBoneColliderHelper, VRMSpringBoneJointHelper, VRMUtils, type VRM,
+} from '@pixiv/three-vrm'
 import { createVRMAnimationClip, VRMAnimationLoaderPlugin, type VRMAnimation } from '@pixiv/three-vrm-animation'
 import {
   AvatarFaceController, faceExpressionWrites, type AvatarClip, type AvatarMood, type SpeechBands,
@@ -16,7 +18,31 @@ export type AvatarFraming = 'portrait' | 'full'
 const FIXED_STEP = 1 / 60
 
 /** Read-only view of the face weights the engine wrote, for browser tests. */
-export type AvatarFaceProbe = { expressions: Record<string, number>; speaking: boolean; mood: AvatarMood }
+export type AvatarFaceProbe = {
+  expressions: Record<string, number>
+  speaking: boolean
+  mood: AvatarMood
+  /** World positions of a few humanoid bones, for pose and physics checks. */
+  bones: Record<string, [number, number, number]>
+}
+
+/**
+ * Developer inspection of a loaded model (Character Studio). None of it is
+ * persisted or sent anywhere; it changes only what this stage draws.
+ * - `expressions` pins weights that win over the procedural face.
+ * - `springResponse` scales authored spring stiffness and drag by joint-bone
+ *   name prefix, such as `hair`, `skirt`, `pendant` or `breast` (1 = authored).
+ */
+export type AvatarInspection = {
+  wireframe?: boolean
+  skeleton?: boolean
+  springs?: boolean
+  expressions?: Readonly<Record<string, number>>
+  springResponse?: Readonly<Record<string, number>>
+}
+
+/** What a loaded model offers for inspection. */
+export type AvatarModelInfo = { expressions: string[]; springGroups: string[]; joints: number; colliders: number }
 
 declare global {
   // Test harnesses opt in by defining this array before the stage mounts.
@@ -70,6 +96,10 @@ export class AvatarEngine {
   private clipExpressions = new Set<string>()
   private readonly written: Record<string, number> = {}
   private probe: (() => AvatarFaceProbe) | null = null
+  private inspection: AvatarInspection = {}
+  private helpers: THREE.Object3D[] = []
+  private authoredSprings = new Map<object, { stiffness: number; drag: number }>()
+  onModelInfo: (info: AvatarModelInfo) => void = () => {}
 
   /** Called with a clip id when a one-shot clip reaches its end. */
   onFinished: (clip: string) => void = () => {}
@@ -96,7 +126,9 @@ export class AvatarEngine {
     document.addEventListener('visibilitychange', this.onVisibility)
     this.scene.add(this.gazeTarget)
     if (globalThis.__tintAvatarProbes) {
-      this.probe = () => ({ expressions: { ...this.written }, speaking: Boolean(this.speech?.audible), mood: this.mood })
+      this.probe = () => ({
+        expressions: { ...this.written }, speaking: Boolean(this.speech?.audible), mood: this.mood, bones: this.boneProbe(),
+      })
       globalThis.__tintAvatarProbes.push(this.probe)
     }
     this.resize()
@@ -192,11 +224,83 @@ export class AvatarEngine {
       this.onFinished(clip)
     })
     this.scene.add(vrm.scene)
+    this.authoredSprings.clear()
+    for (const joint of vrm.springBoneManager?.joints ?? []) {
+      this.authoredSprings.set(joint, { stiffness: joint.settings.stiffness, drag: joint.settings.dragForce })
+    }
+    this.applyInspection()
+    this.onModelInfo(this.modelInfo())
     this.restPose()
     vrm.update(0)
     vrm.springBoneManager?.setInitState()
     this.frameAvatar()
     this.schedule()
+  }
+
+  private boneProbe(): Record<string, [number, number, number]> {
+    const out: Record<string, [number, number, number]> = {}
+    const humanoid = this.vrm?.humanoid
+    for (const name of ['hips', 'head', 'leftFoot', 'rightFoot', 'leftToes', 'leftHand'] as const) {
+      const node = humanoid?.getRawBoneNode(name)
+      if (node) out[name] = node.getWorldPosition(new THREE.Vector3()).toArray() as [number, number, number]
+    }
+    for (const joint of this.vrm?.springBoneManager?.joints ?? []) {
+      const group = springGroup(joint.bone.name)
+      if (!(group in out) && joint.child) out[group] = joint.child.getWorldPosition(new THREE.Vector3()).toArray() as [number, number, number]
+    }
+    return out
+  }
+
+  setInspection(inspection: AvatarInspection) {
+    this.inspection = inspection
+    this.applyInspection()
+    if (!this.running) this.render()
+  }
+
+  private modelInfo(): AvatarModelInfo {
+    const joints = [...(this.vrm?.springBoneManager?.joints ?? [])]
+    const groups = new Set(joints.map((joint) => springGroup(joint.bone.name)))
+    return {
+      expressions: [...this.expressions].sort(),
+      springGroups: [...groups].sort(),
+      joints: joints.length,
+      colliders: this.vrm?.springBoneManager?.colliders.length ?? 0,
+    }
+  }
+
+  private applyInspection() {
+    for (const helper of this.helpers) {
+      helper.removeFromParent()
+      ;(helper as unknown as { dispose?: () => void }).dispose?.()
+    }
+    this.helpers = []
+    const vrm = this.vrm
+    if (!vrm) return
+    const { wireframe = false, skeleton = false, springs = false, springResponse = {} } = this.inspection
+    vrm.scene.traverse((node) => {
+      const mesh = node as THREE.Mesh
+      if (!mesh.isMesh) return
+      for (const material of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
+        if ('wireframe' in material) (material as THREE.MeshBasicMaterial).wireframe = wireframe
+      }
+    })
+    if (skeleton) {
+      const helper = new THREE.SkeletonHelper(vrm.scene)
+      this.scene.add(helper)
+      this.helpers.push(helper)
+    }
+    const manager = vrm.springBoneManager
+    if (springs && manager) {
+      for (const joint of manager.joints) this.helpers.push(addTo(this.scene, new VRMSpringBoneJointHelper(joint)))
+      for (const collider of manager.colliders) this.helpers.push(addTo(this.scene, new VRMSpringBoneColliderHelper(collider)))
+    }
+    for (const [joint, authored] of this.authoredSprings) {
+      const spring = joint as { bone: THREE.Object3D; settings: { stiffness: number; dragForce: number } }
+      const scale = springResponse[springGroup(spring.bone.name)] ?? 1
+      // Lower response means stiffer and more damped: scale the motion, not the rest.
+      spring.settings.stiffness = authored.stiffness / Math.max(0.05, scale)
+      spring.settings.dragForce = Math.min(1, authored.drag / Math.max(0.05, scale))
+    }
   }
 
   /** Fetch and retarget a clip onto the current model. Cached per model. */
@@ -354,6 +458,11 @@ export class AvatarEngine {
       manager.setValue(name, weight)
       this.written[name] = weight
     }
+    for (const [name, weight] of Object.entries(this.inspection.expressions ?? {})) {
+      if (!this.expressions.has(name)) continue
+      manager.setValue(name, weight)
+      this.written[name] = weight
+    }
     if (vrm.lookAt) this.placeGaze(state.gaze)
   }
 
@@ -375,6 +484,7 @@ export class AvatarEngine {
   }
 
   dispose() {
+    for (const helper of this.helpers) helper.removeFromParent()
     if (this.probe && globalThis.__tintAvatarProbes) {
       const index = globalThis.__tintAvatarProbes.indexOf(this.probe)
       if (index >= 0) globalThis.__tintAvatarProbes.splice(index, 1)
@@ -390,4 +500,14 @@ export class AvatarEngine {
     if (this.vrm) VRMUtils.deepDispose(this.vrm.scene)
     this.renderer.dispose()
   }
+}
+
+/** Spring group of a joint bone: its name up to the first `_` or digit. */
+export function springGroup(boneName: string): string {
+  return boneName.toLowerCase().match(/^[a-z]+/)?.[0] ?? boneName
+}
+
+function addTo(scene: THREE.Scene, helper: THREE.Object3D): THREE.Object3D {
+  scene.add(helper)
+  return helper
 }
