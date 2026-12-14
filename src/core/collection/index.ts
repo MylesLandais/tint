@@ -9,6 +9,8 @@
 
 import type { GraphDocument } from '../graph/document'
 
+export { aspectOf, justify, justifiedStep, type JustifiedBox, type JustifiedRow, type JustifyOptions } from './justify'
+
 export type CollectionValueType =
   | 'text' | 'number' | 'integer' | 'boolean' | 'date' | 'date_time'
   | 'interval' | 'enum' | 'entity_ref' | 'asset_ref' | 'json'
@@ -49,12 +51,18 @@ export type CollectionRow = {
   values: Readonly<Record<string, unknown>>
 }
 
-export type GalleryVariant = 'poster' | 'landscape' | 'square' | 'compact'
+export type GalleryVariant = 'poster' | 'landscape' | 'square' | 'compact' | 'justified'
 export type MediaFit = 'cover' | 'contain'
 export type CollectionDensity = 'compact' | 'comfortable' | 'spacious'
 
 export type CollectionRenderer =
-  | { kind: 'table'; leading_media: string | null; columns: readonly { field: string; width: number | null }[] }
+  | {
+      kind: 'table'
+      leading_media: string | null
+      columns: readonly { field: string; width: number | null }[]
+      /** Action run on a row when its leading media is activated. */
+      leading_action?: string
+    }
   | {
       kind: 'gallery'
       variant: GalleryVariant

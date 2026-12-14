@@ -120,7 +120,45 @@ describe('CollectionGallery', () => {
   })
 })
 
+describe('CollectionGallery justified', () => {
+  const config = { ...(renderers[1] as Extract<CollectionRenderer, { kind: 'gallery' }>), variant: 'justified' as const }
+
+  it('sizes each card from its image aspect and keeps the shared card', () => {
+    render(CollectionGallery, { rows, fields, config, label: 'Games' })
+    const cards = screen.getAllByRole('option')
+    expect(cards).toHaveLength(3)
+    // 640x360 artwork is wider than the square cards without artwork.
+    const widths = cards.map((card) => parseInt(card.style.width, 10))
+    expect(widths[0]).toBeGreaterThan(widths[1])
+    expect(screen.getAllByText('Wii · 2007')).toHaveLength(1)
+  })
+
+  it('navigates justified rows with the keyboard', async () => {
+    const onSelect = vi.fn()
+    render(CollectionGallery, { rows, fields, config, selected: rows[0].entity, onSelect, label: 'Games' })
+    const cards = screen.getAllByRole('option')
+    await fireEvent.keyDown(cards[0], { key: 'ArrowRight' })
+    expect(onSelect).toHaveBeenLastCalledWith(rows[1].entity)
+  })
+})
+
 describe('CollectionView', () => {
+  it('runs the table leading action without selecting the row', async () => {
+    const onSelect = vi.fn()
+    const onLeadingAction = vi.fn()
+    const table = { ...renderers[0], leading_action: 'music.play_album' } as CollectionRenderer
+    render(CollectionView, { fields, rows, renderers: [table], mode: 'table', onSelect, onLeadingAction, label: 'Catalog' })
+    await fireEvent.click(screen.getByRole('button', { name: 'Play album: Radiant Dawn' }))
+    expect(onLeadingAction).toHaveBeenCalledWith('music.play_album', rows[0])
+    expect(onSelect).not.toHaveBeenCalled()
+  })
+
+  it('shows plain leading media when the host handles no actions', () => {
+    const table = { ...renderers[0], leading_action: 'music.play_album' } as CollectionRenderer
+    render(CollectionView, { fields, rows, renderers: [table], mode: 'table', label: 'Catalog' })
+    expect(screen.queryByRole('button', { name: /Play album/ })).toBeNull()
+  })
+
   it('keeps one selection across table and gallery', async () => {
     const onSelect = vi.fn()
     const { rerender } = render(CollectionView, { fields, rows, renderers, mode: 'table', selected: rows[1].entity, onSelect, label: 'Catalog' })
