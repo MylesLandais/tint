@@ -106,7 +106,8 @@
     "./popover": "./src/svelte/components/popover/index.ts",
     "./tabs": "./src/svelte/components/tabs/index.ts",
     "./session": "./src/svelte/components/session/index.ts",
-    "./themes/nebula-beta.css": "./src/styles/themes/nebula-beta.css",
+    "./themes/nebula.css": "./src/styles/themes/nebula.css",
+    "./themes/nebula-beta.css": "./src/styles/themes/nebula.css",
     "./avatar": "./src/svelte/components/avatar/index.ts"
   },
   "dependencies": {

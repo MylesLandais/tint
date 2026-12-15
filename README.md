@@ -245,8 +245,8 @@ connections, FIFO order and playback. No controller lease is implied. The live
 `#/components/watch-together` page replays Rust-validated command/time snapshots;
 `src/docs/fixtures/session/golden.json` must match the host's contract fixture.
 
-Nebula Beta hosts may import `@nebula/tint/themes/nebula-beta.css`. The palette
-is scoped by `data-theme="nebula-beta"`; typography and compact product recipes
+Nebula hosts may import `@nebula/tint/themes/nebula.css`. The palette
+is scoped by `data-theme="nebula"`; typography and compact product recipes
 remain host-owned. Media Slider `onCommit` / MediaScrubber `onSeekCommit` separate
 completed gestures from `onChange` previews for shared playback.
 

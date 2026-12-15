@@ -123,7 +123,8 @@ How to add a component: [CONTRIBUTING.md](CONTRIBUTING.md). Design rules:
 | `@nebula/tint/themes/latte.css` | `src/styles/themes/latte.css` |
 | `@nebula/tint/themes/macchiato.css` | `src/styles/themes/macchiato.css` |
 | `@nebula/tint/themes/mocha.css` | `src/styles/themes/mocha.css` |
-| `@nebula/tint/themes/nebula-beta.css` | `src/styles/themes/nebula-beta.css` |
+| `@nebula/tint/themes/nebula-beta.css` | `src/styles/themes/nebula.css` |
+| `@nebula/tint/themes/nebula.css` | `src/styles/themes/nebula.css` |
 | `@nebula/tint/themes/solarized.css` | `src/styles/themes/solarized.css` |
 
 ## Docs pages without a package subpath
@@ -135,4 +136,4 @@ How to add a component: [CONTRIBUTING.md](CONTRIBUTING.md). Design rules:
 - `#/components/form-fields`: Form Fields
 - `#/components/roleplay-forms`: Roleplay Forms
 
-Totals: 64 module subpaths, 15 stylesheets, 284 component exports across subpaths (a component exported from two subpaths counts twice).
+Totals: 64 module subpaths, 16 stylesheets, 284 component exports across subpaths (a component exported from two subpaths counts twice).
