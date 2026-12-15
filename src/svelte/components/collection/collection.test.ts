@@ -133,6 +133,19 @@ describe('CollectionGallery justified', () => {
     expect(screen.getAllByText('Wii · 2007')).toHaveLength(1)
   })
 
+  it('falls back to media.width and media.height fields when there is no artwork', () => {
+    const sized = [
+      ...fields,
+      field('g.w', 'Width', 'integer', { semantic_role: 'media.width' }),
+      field('g.h', 'Height', 'integer', { semantic_role: 'media.height' }),
+    ]
+    const wide = { entity: { entity_type: 'Game', id: 'w' }, values: { 'g.title': 'Wide', 'g.hero': null, 'g.w': 2000, 'g.h': 1000 } }
+    const tall = { entity: { entity_type: 'Game', id: 't' }, values: { 'g.title': 'Tall', 'g.hero': null, 'g.w': 1000, 'g.h': 2000 } }
+    render(CollectionGallery, { rows: [wide, tall], fields: sized, config, label: 'Sized' })
+    const [a, b] = screen.getAllByRole('option').map((card) => parseInt(card.style.width, 10))
+    expect(a).toBeGreaterThan(b * 3)
+  })
+
   it('navigates justified rows with the keyboard', async () => {
     const onSelect = vi.fn()
     render(CollectionGallery, { rows, fields, config, selected: rows[0].entity, onSelect, label: 'Games' })

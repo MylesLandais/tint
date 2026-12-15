@@ -51,8 +51,24 @@
   const justified = $derived(config.variant === 'justified')
   // Each card keeps its image's aspect ratio; rows without an image are square.
   // Until the container is measured the layout assumes a typical width.
+  // Without an image size (no artwork yet), fields with the media.width and
+  // media.height roles give the item's own shape.
+  const sizeFields = $derived({
+    width: fields.find((f) => f.semantic_role === 'media.width'),
+    height: fields.find((f) => f.semantic_role === 'media.height'),
+  })
+  const numberOf = (row: CollectionRow, field: CollectionField | undefined) => {
+    const v = field ? row.values[field.id] : null
+    return typeof v === 'number' ? v : null
+  }
+  const aspectOfRow = (row: CollectionRow) => {
+    const image = imageOf(row)
+    return image?.width && image.height
+      ? aspectOf(image.width, image.height)
+      : aspectOf(numberOf(row, sizeFields.width), numberOf(row, sizeFields.height))
+  }
   const layout = $derived(justified
-    ? justify(rows.map((row) => { const image = imageOf(row); return aspectOf(image?.width, image?.height) }), { width: width || 960, targetHeight: ROW_HEIGHT, gap: ROW_GAP })
+    ? justify(rows.map(aspectOfRow), { width: width || 960, targetHeight: ROW_HEIGHT, gap: ROW_GAP })
     : [])
 
   $effect(() => {
