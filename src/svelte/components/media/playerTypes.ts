@@ -55,10 +55,24 @@ export type MediaPlayerAudioProps = MediaPlayerBaseProps & {
   seekRequest?: { id: string | number; src: string; positionSeconds: number; play?: boolean }
 }
 
+/** The host resolves and commits track changes. IDs are opaque to Tint. */
+export type AudioTrackMenuProps = {
+  tracks: readonly { id: string; label: string; group?: string; description?: string }[]
+  value?: string
+  onSelect: (id: string) => void
+  onOpenChange?: (open: boolean) => void
+  label?: string
+  hint?: string
+  loading?: boolean
+  error?: string
+  disabled?: boolean
+}
+
 export type MediaPlayerVideoProps = MediaPlayerBaseProps & {
   kind: 'video'
   poster?: string
   tracks?: readonly MediaTextTrack[]
+  audioTracks?: AudioTrackMenuProps
   playbackSpeeds?: readonly number[]
   autoHideControls?: boolean
 } & Omit<HTMLVideoAttributes, 'src' | 'poster' | 'class' | 'controls' | 'onplay' | 'onpause'>
