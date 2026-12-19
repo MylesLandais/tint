@@ -144,7 +144,7 @@
     <div class="chrome">
       <p class="title">{playerTitle}</p>
       {#if snapshot.failed}<p role="alert" class="error">This video could not be played.</p>{/if}
-      <div class="controls">
+      <div class="controls" class:with-audio={!!audioTracks}>
         <button type="button" data-video-transport="" aria-label={snapshot.playing ? `Pause ${label}` : `Play ${label}`} onclick={() => transport.toggle()} disabled={snapshot.failed}><Icon icon={snapshot.playing ? Pause : Play} size="sm" /></button>
         <span class="time">{formatTime(snapshot.currentTime)}</span>
         <Slider value={progress} onChange={(value) => transport.seek(value)} aria-label={`Seek ${label}`} class="seek" />
@@ -196,4 +196,10 @@
   .time:nth-of-type(2) { text-align: right; }
   :global(.tint-video-player .seek) { min-width: 1rem; flex: 1; color: var(--tint-chrome-ink); }
   @container (max-width: 40rem) { .chrome { right: .5rem; left: .5rem; } }
+  @container (max-width: 24rem) {
+    .controls.with-audio { display: grid; grid-template-columns: auto 1fr auto auto auto; gap: .25rem; }
+    .with-audio .time:first-of-type { grid-area: 1 / 1; }
+    .with-audio :global(.seek) { grid-area: 1 / 2 / auto / 5; }
+    .with-audio .time:nth-of-type(2) { grid-area: 1 / 5; }
+  }
 </style>

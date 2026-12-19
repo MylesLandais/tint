@@ -94,32 +94,31 @@
     oninput={(event) => { query = event.currentTarget.value; activeIndex = 0; onQueryChange?.(query) }}
     onkeydown={onKeydown}
   /></div>
-  <div id={listId} role="listbox" aria-label={label} class="list">
-    {#if flat.length === 0}
-      <div class="empty">{#if typeof emptySearchText === 'string'}{emptySearchText}{:else}{@render emptySearchText()}{/if}</div>
-    {:else}
-      {#each groups as group (group.heading ?? 'ungrouped')}
-        <div class="group">
-          {#if group.heading}<div class="heading">{group.heading}</div>{/if}
-          {#each group.items as item (item.id)}
-            {@const index = flat.findIndex((candidate) => candidate.id === item.id)}
-            <button
-              id={`${listId}-${item.id}`}
-              type="button"
-              role="option"
-              aria-selected={item.id === value}
-              data-active={index === activeIndex}
-              onpointerenter={() => activeIndex = index}
-              onclick={() => select(item.id)}
-            >
-              <span class="item-label">{item.label}</span>
-              {#if item.shortcut}<kbd>{item.shortcut}</kbd>{/if}
-              {#if item.id === value}<Icon icon={Check} size="sm" />{/if}
-            </button>
-          {/each}
-        </div>
-      {/each}
-    {/if}
+  {#if flat.length === 0}
+    <div class="empty">{#if typeof emptySearchText === 'string'}{emptySearchText}{:else}{@render emptySearchText()}{/if}</div>
+  {/if}
+  <div id={listId} role="listbox" aria-label={label} class="list" hidden={!flat.length}>
+    {#each groups as group (group.heading ?? 'ungrouped')}
+      <div class="group">
+        {#if group.heading}<div class="heading">{group.heading}</div>{/if}
+        {#each group.items as item (item.id)}
+          {@const index = flat.findIndex((candidate) => candidate.id === item.id)}
+          <button
+            id={`${listId}-${item.id}`}
+            type="button"
+            role="option"
+            aria-selected={item.id === value}
+            data-active={index === activeIndex}
+            onpointerenter={() => activeIndex = index}
+            onclick={() => select(item.id)}
+          >
+            <span class="item-label">{item.label}</span>
+            {#if item.shortcut}<kbd>{item.shortcut}</kbd>{/if}
+            {#if item.id === value}<Icon icon={Check} size="sm" />{/if}
+          </button>
+        {/each}
+      </div>
+    {/each}
   </div>
   <div class="footer">{#if footer}{#if typeof footer === 'string'}{footer}{:else}{@render footer()}{/if}{:else}↑ ↓ navigate · ↵ select · esc close{/if}</div>
 </Popover>
@@ -131,15 +130,15 @@
   .search-row { display: flex; align-items: center; gap: .5rem; padding: .625rem .75rem; border-bottom: 1px solid var(--tint-chrome-border); }
   .search-row:focus-within { outline: 2px solid var(--tint-accent); outline-offset: -2px; }
   input { min-width: 0; width: 100%; border: 0; background: transparent; color: inherit; font: inherit; font-size: var(--tint-font-size-sm); outline: none; }
-  input::placeholder { color: color-mix(in srgb, var(--tint-chrome-ink) 40%, transparent); }
+  input::placeholder { color: color-mix(in srgb, var(--tint-chrome-ink) 80%, transparent); }
   .list { max-height: 16rem; overflow: auto; padding: .375rem; }
   .group + .group { margin-top: .25rem; }
-  .heading { padding: .375rem .625rem .25rem; color: color-mix(in srgb, var(--tint-chrome-ink) 55%, transparent); font-size: .6875rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+  .heading { padding: .375rem .625rem .25rem; color: color-mix(in srgb, var(--tint-chrome-ink) 85%, transparent); font-size: .6875rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
   .group button { display: flex; width: 100%; align-items: center; gap: .5rem; padding: .5rem .625rem; border: 0; border-radius: var(--tint-radius-sm); background: transparent; color: inherit; font: inherit; font-size: var(--tint-font-size-sm); text-align: left; cursor: pointer; }
   .group button:hover, .group button[data-active='true'] { background: color-mix(in srgb, var(--tint-chrome-ink) 12%, transparent); }
   .group button:focus-visible { outline: 2px solid var(--tint-chrome-ink); }
   .item-label { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   kbd { border-radius: var(--tint-radius-sm); padding: .125rem .375rem; background: color-mix(in srgb, var(--tint-chrome-ink) 10%, transparent); font-size: .6875rem; }
-  .empty { padding: 1.5rem .75rem; color: color-mix(in srgb, var(--tint-chrome-ink) 55%, transparent); text-align: center; }
-  .footer { border-top: 1px solid var(--tint-chrome-border); padding: .5rem .75rem; color: color-mix(in srgb, var(--tint-chrome-ink) 55%, transparent); font-size: .6875rem; }
+  .empty { padding: 1.5rem .75rem; color: color-mix(in srgb, var(--tint-chrome-ink) 85%, transparent); text-align: center; }
+  .footer { border-top: 1px solid var(--tint-chrome-border); padding: .5rem .75rem; color: color-mix(in srgb, var(--tint-chrome-ink) 85%, transparent); font-size: .6875rem; }
 </style>
