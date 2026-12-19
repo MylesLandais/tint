@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/svelte'
 import { tick } from 'svelte'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import Harness from './InteractionHarness.svelte'
+import Menu from '../menu/Menu.svelte'
 import Tabs from '../tabs/Tabs.svelte'
 import Dialog from '../dialog/Dialog.svelte'
 
@@ -32,6 +33,23 @@ function stubResizeObserver() {
 }
 
 describe('Menu', () => {
+  it('presents compact symbol choices with names, wraparound and focus return', async () => {
+    const select = vi.fn()
+    render(Menu, { open: true, label: 'React', side: 'top', onOpenChange: vi.fn(), items: [
+      { id: 'a', label: 'Heart', symbol: '♡' },
+      { id: 'b', label: 'Star', symbol: '☆', selected: true, onSelect: select },
+    ] })
+    await tick()
+    const heart = screen.getByRole('menuitem', { name: 'Heart' })
+    const star = screen.getByRole('menuitemcheckbox', { name: 'Star', checked: true })
+    expect(heart).toHaveFocus()
+    await fireEvent.keyDown(heart, { key: 'ArrowLeft' })
+    expect(star).toHaveFocus()
+    await fireEvent.click(star)
+    expect(select).toHaveBeenCalledOnce()
+    expect(screen.getByRole('button', { name: 'React' })).toHaveFocus()
+  })
+
   it('passes controlled trigger attributes and reports opening intent', async () => {
     const onOpenChange = vi.fn()
     render(Harness, { kind: 'menu', open: false, onOpenChange })

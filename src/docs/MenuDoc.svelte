@@ -15,6 +15,7 @@
     { prop: 'open', type: 'boolean', description: 'Host-owned menu visibility.' },
     { prop: 'onOpenChange', type: '(open: boolean) => void', description: 'Intent to open or close.' },
     { prop: 'items', type: 'MenuItem[]', description: 'Actions and separators with stable IDs.' },
+    { prop: 'side', type: 'top | bottom', description: 'Preferred side. Supply a symbol and accessible label on every item for a compact picker of up to ten choices. Mark active choices with selected.' },
     { prop: 'trigger', type: 'Snippet', description: 'Optional custom trigger with Tint-provided ARIA props.' },
     { prop: 'label', type: 'string', description: 'Accessible name for the default trigger and menu.' },
     { prop: 'class', type: 'string', description: 'Additional class on the menu surface.' },

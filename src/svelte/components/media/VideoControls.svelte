@@ -3,7 +3,7 @@
   import { ChevronUp, SkipBack, SkipForward } from '@lucide/svelte'
   import { adjacentChapter, chapterIndex, chapterStops, formatTime, type MediaChapter } from '../../../core/media/model'
 
-  let { position, duration, title, timeline, leading, primary, secondary, overlay = true,
+  let { position, duration, title, timeline, leading, primary, secondary, compact = false, overlay = true,
     chapters, source, disabled = false, onSeek, onBrowseChange, shortcuts = false }: {
     position: number
     duration: number
@@ -12,6 +12,7 @@
     leading?: Snippet
     primary: Snippet
     secondary: Snippet
+    compact?: boolean
     overlay?: boolean
     chapters?: readonly MediaChapter[]
     source?: string
@@ -115,7 +116,7 @@
   {/if}
 {/snippet}
 
-<div class="tint-video-controls" class:overlay>
+<div class="tint-video-controls" class:overlay class:compact>
   {#if browsing && targets.length}
     <div class="chapters" role="group" aria-label={label} id={stripId} bind:this={strip}>
       {#each targets as chapter, index (index)}
@@ -234,5 +235,18 @@
     .clock { font-size: .6875rem; }
     .browse .clock { overflow: hidden; text-overflow: ellipsis; }
     .row :global(.video-action svg) { width: 1rem; height: 1rem; }
+  }
+  .compact.overlay { padding-top: 1.875rem; }
+  .compact .timeline:not(:empty) { min-block-size: 1rem; }
+  .compact :is(.leading, .center, .tools) { gap: 0; }
+  .compact .row :global(:is(.video-action, .audio-tracks, .mute-button) svg) { width: 1rem; height: 1rem; }
+  .compact .title { font-size: var(--tint-font-size-xs); }
+  @media (pointer: fine) {
+    .compact .row :global(:is(.video-action, .audio-tracks, .mute-button)) { inline-size: min(2rem, 10cqi); block-size: 2rem; }
+    .compact .browse { min-block-size: 2rem; padding-block: 0; }
+  }
+  @container (max-width: 30rem) {
+    /* Reserve space for three transport actions and four tools on either side. */
+    .compact .row :global(:is(.video-action, .audio-tracks, .mute-button)) { inline-size: clamp(1.5rem, 9cqi, 2.25rem); }
   }
 </style>
