@@ -100,8 +100,12 @@
     node.addEventListener('progress', capture)
     node.addEventListener('seeked', capture)
     const detach = transport.attach(node)
-    return { destroy: () => { node.removeEventListener('progress', capture); node.removeEventListener('seeked', capture)
-      detach(); if (video === node) video = null! } }
+    return { destroy: () => {
+      node.removeEventListener('progress', capture)
+      node.removeEventListener('seeked', capture)
+      detach()
+      if (video === node) video = null!
+    } }
   }
 
   onMount(() => {

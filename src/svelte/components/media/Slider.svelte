@@ -180,7 +180,7 @@
   .buffer, .marker, .preview { position: absolute; pointer-events: none; }
   .buffer { inset-block: 0; background: color-mix(in srgb, currentColor 40%, transparent); }
   .marker { top: 50%; width: .25rem; height: .5rem; transform: translate(-50%, -50%); border-radius: var(--tint-radius-sm); background: currentColor; box-shadow: 0 0 0 1px var(--tint-chrome); }
-  .preview { bottom: 1rem; display: flex; gap: var(--tint-space-2); align-items: baseline; width: max-content; max-width: min(100%, 20rem); padding: var(--tint-space-1) var(--tint-space-2); border: 1px solid var(--tint-chrome-border); border-radius: var(--tint-radius-md); color: var(--tint-chrome-ink); background: var(--tint-chrome); font-size: var(--tint-font-size-xs); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .preview { bottom: 3rem; backdrop-filter: blur(12px); display: flex; gap: var(--tint-space-2); align-items: baseline; width: max-content; box-sizing: border-box; max-width: min(100%, 20rem); padding: var(--tint-space-1) var(--tint-space-2); border: 1px solid var(--tint-chrome-border); border-radius: var(--tint-radius-md); color: var(--tint-chrome-ink); background: var(--tint-chrome); font-size: var(--tint-font-size-xs); font-variant-numeric: tabular-nums; white-space: nowrap; }
   .chapter { overflow: hidden; text-overflow: ellipsis; }
   @media (prefers-reduced-motion: reduce) { .fill, .thumb { transition: none; } }
 </style>

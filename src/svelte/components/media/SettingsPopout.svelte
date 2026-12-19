@@ -113,7 +113,7 @@
             role="option"
             aria-selected={item.id === value}
             data-active={index === activeIndex}
-            onpointerenter={() => activeIndex = index}
+            onpointermove={() => activeIndex = index}
             onclick={() => select(item.id)}
           >
             <span class="item-label">{item.label}</span>
@@ -139,7 +139,7 @@
   .group + .group { margin-top: .25rem; }
   .heading { padding: .375rem .625rem .25rem; color: color-mix(in srgb, var(--tint-chrome-ink) 85%, transparent); font-size: .6875rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
   .group button { display: flex; width: 100%; align-items: center; gap: .5rem; padding: .5rem .625rem; border: 0; border-radius: var(--tint-radius-sm); background: transparent; color: inherit; font: inherit; font-size: var(--tint-font-size-sm); text-align: left; cursor: pointer; }
-  .group button:hover, .group button[data-active='true'] { background: color-mix(in srgb, var(--tint-chrome-ink) 12%, transparent); }
+  .group button[data-active='true'] { background: color-mix(in srgb, var(--tint-chrome-ink) 12%, transparent); }
   .group button:focus-visible { outline: 2px solid var(--tint-chrome-ink); }
   .item-label { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   kbd { border-radius: var(--tint-radius-sm); padding: .125rem .375rem; background: color-mix(in srgb, var(--tint-chrome-ink) 10%, transparent); font-size: .6875rem; }
