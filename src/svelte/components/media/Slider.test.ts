@@ -93,4 +93,17 @@ describe('video timeline', () => {
     expect(onCommit).toHaveBeenCalledTimes(1)
     expect(onScrubbingChange.mock.calls.flat()).toEqual([true, false, true, false])
   })
+
+  it('cancels a pending seek and refuses new input while disabled', async () => {
+    const onCommit = vi.fn()
+    const { rerender } = render(Slider, { ...props, value: 10, onCommit })
+    const slider = screen.getByRole('slider')
+    await fireEvent.keyDown(slider, { key: 'ArrowRight' })
+    await rerender({ disabled: true })
+    await fireEvent.keyUp(slider, { key: 'ArrowRight' })
+    await fireEvent.keyDown(slider, { key: 'PageUp' })
+    expect(onCommit).not.toHaveBeenCalled()
+    expect(slider).toHaveAttribute('aria-disabled', 'true')
+    expect(slider).toHaveAttribute('aria-valuetext', '0:20 · Opening')
+  })
 })
