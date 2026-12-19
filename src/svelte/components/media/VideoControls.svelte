@@ -76,6 +76,7 @@
   @container (max-width: 23rem) {
     .row { gap: 0; }
     .row :global(:is(.video-action, .audio-tracks, .mute-button)) { inline-size: 2.25rem; block-size: 2.25rem; }
+    .row :global(.tint-volume .drawer) { max-height: 7rem; }
     .total { display: none; }
   }
 </style>
