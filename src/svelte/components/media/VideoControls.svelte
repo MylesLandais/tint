@@ -23,7 +23,7 @@
     {@render primary()}
     {#if duration > 0}
       <span class="clock" title={time(position) + ' / ' + time(duration)}>
-        {time(position)}<span class="total"> / {time(duration)}</span>
+        {time(position)}<span class="total">{' / '}{time(duration)}</span>
       </span>
     {/if}
     <span class="space"></span>
