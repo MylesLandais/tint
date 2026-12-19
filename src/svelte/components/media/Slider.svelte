@@ -7,6 +7,7 @@
 
   type Props = {
     value: number
+    disabled?: boolean
     /** Opt into video seeking. The host keeps ownership of playback and selection. */
     timeline?: { duration: number; chapters?: readonly MediaChapter[]; buffered?: TimeRanges; source?: string }
     onScrubbingChange?: (active: boolean) => void
@@ -22,7 +23,7 @@
   }
 
   let {
-    value, timeline, onScrubbingChange, onChange, onCommit, 'aria-label': ariaLabel, orientation = 'horizontal',
+    value, disabled = false, timeline, onScrubbingChange, onChange, onCommit, 'aria-label': ariaLabel, orientation = 'horizontal',
     showThumb = false, class: className, fillClassName, thumbClassName,
   }: Props = $props()
   const helpId = $props.id()
@@ -30,6 +31,7 @@
   let draft = $state<number | null>(null)
   let origin = 0
   let active = false
+  let pointer: number | null = null
   const held = new Set<string>()
   let safeValue = $derived(draft ?? clampPercent(value))
 
@@ -49,6 +51,13 @@
   }
   const current = $derived(describe(safeValue))
   const tip = $derived(describe(preview ?? safeValue))
+  $effect(() => {
+    const currentSource = timeline?.source
+    if (disabled || (active && source !== currentSource)) {
+      hover = null
+      cancel()
+    }
+  })
   onDestroy(() => { if (active) onScrubbingChange?.(false) })
 
   function begin() {
@@ -64,13 +73,13 @@
   function finish() {
     if (!active) return
     const next = draft ?? origin
-    active = false; held.clear(); draft = null
+    pointer = null; active = false; held.clear(); draft = null
     onScrubbingChange?.(false)
-    if (source === timeline?.source && next !== origin) onCommit?.(next)
+    if (!disabled && source === timeline?.source && next !== origin) onCommit?.(next)
   }
   function cancel() {
     if (!active) return
-    active = false; held.clear(); draft = null; onScrubbingChange?.(false); onChange(origin)
+    pointer = null; active = false; held.clear(); draft = null; onScrubbingChange?.(false); onChange(origin)
   }
   function updateFromPointer(event: PointerEvent) {
     const rect = track.getBoundingClientRect()
@@ -79,23 +88,32 @@
       : pointerPercent(event.clientX, rect.left, rect.width))
   }
   function onPointerDown(event: PointerEvent) {
-    if (event.button !== 0 || active) return
+    if (disabled || event.button !== 0 || active) return
     event.preventDefault(); track.focus(); begin()
+    pointer = event.pointerId
     track.setPointerCapture(event.pointerId); updateFromPointer(event)
   }
   function onPointerMove(event: PointerEvent) {
-    if (track.hasPointerCapture(event.pointerId)) {
-      if (active) updateFromPointer(event)
+    if (disabled) return
+    if (active) {
+      if (pointer === event.pointerId) updateFromPointer(event)
     } else if (duration && event.pointerType !== 'touch') {
       const rect = track.getBoundingClientRect()
       hover = pointerPercent(event.clientX, rect.left, rect.width)
     }
   }
+  function endPointer(event: PointerEvent) {
+    if (pointer !== event.pointerId) return
+    if (event.type === 'pointerup') finish()
+    else cancel()
+  }
   function onKeydown(event: KeyboardEvent) {
+    if (disabled) return
     if (event.key === 'Escape') {
       if (active || hover !== null) { event.preventDefault(); event.stopPropagation(); hover = null; cancel() }
       return
     }
+    if (pointer !== null) return
     hover = null
     const delta = event.key === 'ArrowRight' || event.key === 'ArrowUp' ? step
       : event.key === 'ArrowLeft' || event.key === 'ArrowDown' ? -step : 0
@@ -125,6 +143,7 @@
   role="slider"
   tabindex="0"
   aria-label={ariaLabel}
+  aria-disabled={disabled || undefined}
   aria-orientation={orientation}
   aria-valuetext={duration ? [current.time, current.title].filter(Boolean).join(' · ') : undefined}
   aria-describedby={stops.length ? helpId : undefined}
@@ -137,9 +156,9 @@
   onpointerdown={onPointerDown}
   onpointermove={onPointerMove}
   onpointerleave={() => hover = null}
-  onpointerup={(event) => { finish(); if (track.hasPointerCapture(event.pointerId)) track.releasePointerCapture(event.pointerId) }}
-  onpointercancel={(event) => { cancel(); if (track.hasPointerCapture(event.pointerId)) track.releasePointerCapture(event.pointerId) }}
-  onlostpointercapture={cancel}
+  onpointerup={endPointer}
+  onpointercancel={endPointer}
+  onlostpointercapture={endPointer}
   onblur={cancel}
   onkeyup={(event) => { if (held.delete(event.key) && held.size === 0) finish() }}
   onkeydown={onKeydown}
@@ -175,6 +194,7 @@
   [data-orientation='vertical'] .fill { top: auto; bottom: 0; width: 100%; }
   .thumb { position: absolute; top: 50%; width: .375rem; height: .75rem; border-radius: var(--tint-radius-sm); background: currentColor; transform: translate(-50%, -50%); transition: left var(--tint-motion-base) var(--tint-ease), bottom var(--tint-motion-base) var(--tint-ease); pointer-events: none; }
   [data-orientation='vertical'] .thumb { top: auto; left: 50%; width: .75rem; height: .375rem; transform: translate(-50%, 50%); }
+  .tint-media-slider[aria-disabled='true'] { opacity: .5; cursor: not-allowed; }
   .timeline::before { content: ''; position: absolute; inset: -.75rem 0; }
   .timeline .thumb, .timeline .fill { transition: none; }
   .buffer, .marker, .preview { position: absolute; pointer-events: none; }
