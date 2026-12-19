@@ -186,14 +186,40 @@ describe('Video audio tracks', () => {
 })
 
 describe('video controls', () => {
-  it('keeps the title in settings and the seek bar above one row of actions', async () => {
+  it('shows the title and centers playback beneath the timeline', async () => {
     const { container } = render(MediaPlayer, { kind: 'video', src: 'episode.mp4', label: 'Episode',
       title: 'A long episode title', autoHideControls: false, duration: 1420 })
     const controls = container.querySelector('.tint-video-controls')!
-    expect(controls).not.toHaveTextContent('A long episode title')
+    expect(controls.querySelector('.leading')).toHaveTextContent('A long episode title')
+    expect(controls.querySelector('.center button')).toHaveAccessibleName('Play Episode')
+    expect(screen.queryByRole('button', { name: /^Chapters/ })).toBeNull()
     expect(controls.querySelector('.timeline [role=slider]')).toHaveAccessibleName('Seek Episode')
     expect(controls.querySelector('.row')).toHaveTextContent('0:00 / 23:40')
     await fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
     expect(screen.getByRole('dialog')).toHaveTextContent('A long episode title')
+  })
+
+  it('browses without seeking, commits a chapter once and stops at the last marker', async () => {
+    const { container } = render(MediaPlayer, { kind: 'video', src: 'episode.mp4', label: 'Episode', duration: 90,
+      chapters: [{ start: 0, title: 'Intro' }, { start: 20, title: 'Story' }, { start: 70, title: 'Credits' }] })
+    const video = container.querySelector('video')!
+    const browse = screen.getByRole('button', { name: /^Chapters/ })
+    await fireEvent.click(browse)
+    const intro = screen.getByRole('button', { name: /Intro/ })
+    await fireEvent.keyDown(intro, { key: 'ArrowRight' })
+    expect(screen.getByRole('button', { name: /Story/ })).toHaveFocus()
+    expect(video.currentTime).toBe(0)
+    await fireEvent.keyDown(document.activeElement!, { key: 'Escape' })
+    expect(browse).toHaveFocus()
+    await fireEvent.click(screen.getByRole('button', { name: 'Next chapter' }))
+    expect(video.currentTime).toBe(20)
+    await fireEvent.click(browse)
+    await fireEvent.click(screen.getByRole('button', { name: /Credits/ }))
+    expect(video.currentTime).toBe(70)
+    expect(screen.getByRole('button', { name: 'Next chapter' })).toHaveAttribute('aria-disabled', 'true')
+    await fireEvent.click(screen.getByRole('button', { name: 'Previous chapter' }))
+    expect(video.currentTime).toBe(20)
+    await fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
+    expect(screen.getByRole('dialog')).not.toHaveTextContent('Credits')
   })
 })

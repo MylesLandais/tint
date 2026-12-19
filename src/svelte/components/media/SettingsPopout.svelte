@@ -1,12 +1,13 @@
 <script lang="ts">
   import { tick, type Snippet } from 'svelte'
-  import { Check, Search } from '@lucide/svelte'
+  import { Check, Search, X } from '@lucide/svelte'
   import { filterSettings, groupSettings, type SettingsItem } from '../../../core/media/settings'
   import Icon from '../icon/Icon.svelte'
   import Popover from '../popover/Popover.svelte'
   import type { PopoverTriggerProps } from '../popover/types'
 
   type Props = {
+    compact?: boolean
     isOpen: boolean
     onOpenChange: (open: boolean) => void
     items: readonly SettingsItem[]
@@ -21,7 +22,7 @@
     class?: string
   }
   let {
-    isOpen, onOpenChange, items, value, onSelect,
+    compact = false, isOpen, onOpenChange, items, value, onSelect,
     label = 'Settings', placeholder = 'Search settings…', footer,
     emptySearchText = 'No results', onQueryChange, trigger, class: className,
   }: Props = $props()
@@ -56,7 +57,11 @@
     closeAndFocus()
   }
 
-  async function onKeydown(event: KeyboardEvent) {
+  async function onKeydown(event: KeyboardEvent, focused?: number) {
+    if (focused !== undefined) {
+      if (event.key === 'Enter') return
+      activeIndex = focused
+    }
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault()
       activeIndex = flat.length ? (activeIndex + (event.key === 'ArrowDown' ? 1 : -1) + flat.length) % flat.length : 0
@@ -71,7 +76,10 @@
     } else return
     await tick()
     const active = flat[activeIndex]
-    if (active) document.getElementById(listId + '-' + active.id)?.scrollIntoView?.({ block: 'nearest' })
+    if (!active) return
+    const node = document.getElementById(listId + '-' + active.id)
+    if (focused !== undefined) node?.focus({ preventScroll: true })
+    node?.scrollIntoView?.({ block: 'nearest' })
   }
 </script>
 
@@ -86,6 +94,9 @@
 {/snippet}
 
 <Popover open={isOpen} {onOpenChange} trigger={forwardedTrigger} {label} side="top" class={['tint-settings-popout', className].filter(Boolean).join(' ')}>
+  {#if compact}
+    <div class="compact-header">{label}<button type="button" aria-label="Close settings" onclick={closeAndFocus}><Icon icon={X} size="sm" /></button></div>
+  {:else}
   <div class="search-row"><Icon icon={Search} size="sm" /><input
     role="combobox"
     aria-label={`Search ${label}`}
@@ -98,6 +109,7 @@
     oninput={(event) => { query = event.currentTarget.value; activeIndex = 0; onQueryChange?.(query) }}
     onkeydown={onKeydown}
   /></div>
+  {/if}
   {#if flat.length === 0}
     <div class="empty">{#if typeof emptySearchText === 'string'}{emptySearchText}{:else}{@render emptySearchText()}{/if}</div>
   {/if}
@@ -112,7 +124,8 @@
             type="button"
             role="option"
             aria-selected={item.id === value}
-            data-active={index === activeIndex}
+            data-active={!compact && index === activeIndex}
+            onkeydown={compact ? (event) => onKeydown(event, index) : undefined}
             onpointermove={() => activeIndex = index}
             onclick={() => select(item.id)}
           >
@@ -131,6 +144,13 @@
   .trigger-holder { display: inline-flex; }
   .trigger-holder button { border: 0; border-radius: var(--tint-radius-sm); padding: var(--tint-space-2); background: transparent; color: var(--tint-chrome-ink); cursor: pointer; }
   :global(.tint-settings-popout) { width: 18rem !important; max-width: min(20rem, calc(100vw - 1rem)) !important; padding: 0 !important; border-color: var(--tint-chrome-border) !important; backdrop-filter: blur(1rem); background: var(--tint-chrome) !important; color: var(--tint-chrome-ink) !important; }
+  .compact-header { display: flex; align-items: center; justify-content: space-between; padding: .25rem .5rem .25rem 1rem; font-weight: 600; font-size: var(--tint-font-size-sm); border-bottom: 1px solid var(--tint-chrome-border); }
+  .compact-header button { display: grid; place-items: center; width: 2rem; height: 2rem; color: inherit; border: none; background: transparent; cursor: pointer; border-radius: var(--tint-radius-full); }
+  .compact-header button:hover, .compact-header ~ .list button:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
+  .compact-header ~ .list { max-height: min(19rem, 55vh); }
+  .compact-header ~ .list .heading { text-transform: none; letter-spacing: normal; padding-block: .25rem 0; }
+  .compact-header ~ .list button { padding-block: .375rem; }
+  .compact-header ~ .list kbd { font: inherit; font-size: var(--tint-font-size-xs); }
   .search-row { display: flex; align-items: center; gap: .5rem; padding: .625rem .75rem; border-bottom: 1px solid var(--tint-chrome-border); }
   .search-row:focus-within { outline: 2px solid var(--tint-accent); outline-offset: -2px; }
   input { min-width: 0; width: 100%; border: 0; background: transparent; color: inherit; font: inherit; font-size: var(--tint-font-size-sm); outline: none; }
