@@ -4,7 +4,7 @@ import { createTimelineViewport } from '../../../core/timeline/viewport'
 import AutomationLane from './AutomationLane.svelte'
 import BeatGridOverlay from './BeatGridOverlay.svelte'
 import TransitionRegion from './TransitionRegion.svelte'
-import WaveformCanvas from './WaveformCanvas.svelte'
+import TimelineWaveform from './TimelineWaveform.svelte'
 
 const viewport = createTimelineViewport({ totalBeats: 128, widthPixels: 320, pixelsPerBeat: 10, scrollBeat: 16 })
 
@@ -36,7 +36,7 @@ describe('Svelte timeline', () => {
   it('lets keyboard users choose and seek a waveform beat', async () => {
     const onSeek = vi.fn()
     const context = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
-    render(WaveformCanvas, { viewport, peaks: [], color: '#f00', onSeek })
+    render(TimelineWaveform, { viewport, peaks: [], color: '#f00', onSeek })
     const waveform = screen.getByRole('button', { name: /Seek waveform, selected beat 16/ })
     await fireEvent.keyDown(waveform, { key: 'ArrowRight' })
     expect(waveform).toHaveAccessibleName(/selected beat 17/)

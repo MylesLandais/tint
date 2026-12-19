@@ -1,7 +1,7 @@
 {
   "schema": "tint.workspace-names/v1",
   "compatibility_files": {
-    "src/core/compatibility/workspace.ts": "One-release route/header/environment boundary",
+    "src/core/compatibility/workspace.ts": "One-release route/header boundary",
     "src/core/compatibility/table.ts": "Deprecated table aliases, prop and attributes",
     "src/core/compatibility/framebuffer.ts": "Deprecated discovery/stream helpers",
     "src/svelte/compatibility/workspace.ts": "Deprecated public component alias",
@@ -9,8 +9,7 @@
     "src/svelte/compatibility/workspace.test.ts": "Actual component and prop compatibility coverage",
     "docs/migrations/workspace-names.md": "Explains exact migration and aliases",
     "migration/workspace-names.json": "Boundary inventory",
-    "scripts/check-workspace-names.mjs": "Branding verifier pattern",
-    "e2e/workspace-compatibility.spec.ts": "Browser coverage of legacy routes and read failure exclusion"
+    "scripts/check-workspace-names.mjs": "Branding verifier pattern"
   },
   "historical_files": {
     "docs/migrations/consumer-inventory.md": {

@@ -14,12 +14,13 @@ Rows reflect source files and local migration gates; behavior parity and consume
 - Packages with extracted core modules: **44**
 - Carbon imports outside approved Tint implementation paths: **0**
 - Public component packages still React-backed: **0**
-- Public UI packages with local gates met: **51/53 (96%)**
+- Public UI packages with local gates met: **51/57 (89%)**
 
 | Package | Core extracted | Svelte component | Tests | Docs | A11y | React removed | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | activity | Yes | Yes | Yes | Yes | Reviewed | Yes | Local gates met |
 | annotation | Yes | Yes | Yes | Yes | Reviewed | Yes | Local gates met |
+| attachments | — | Yes | — | — | Pending | Yes | Needs gates |
 | audio-engine | Yes | Yes | Yes | Yes | Reviewed | Yes | Local gates met |
 | audio-input | Yes | Yes | Yes | Yes | Reviewed | Yes | Local gates met |
 | audio-workspace | — | Yes | Yes | Yes | Reviewed | Yes | Local gates met |
@@ -31,6 +32,9 @@ Rows reflect source files and local migration gates; behavior parity and consume
 | button | — | Yes | Yes | Yes | Reviewed | Yes | Local gates met |
 | calendar | Yes | Yes | Yes | Yes | Reviewed | Yes | Local gates met |
 | calendar/client | — | — | — | — | — | Yes | Plain TS |
+| camera | Yes | — | — | — | — | Yes | Core only |
+| canvas | — | Yes | Yes | Yes | Pending | Yes | Needs gates |
+| canvas-editor | Yes | Yes | Yes | Yes | Pending | Yes | Needs gates |
 | character-card | Yes | Yes | Yes | Yes | Reviewed | Yes | Local gates met |
 | charts | Yes | Yes | Yes | Yes | Reviewed | Yes | Local gates met |
 | chat | Yes | Yes | Yes | Yes | Reviewed | Yes | Local gates met |
@@ -66,6 +70,7 @@ Rows reflect source files and local migration gates; behavior parity and consume
 | panel | — | Yes | Yes | Yes | Reviewed | Yes | Local gates met |
 | policy | Yes | Yes | Yes | Yes | Reviewed | Yes | Local gates met |
 | popover | — | Yes | Yes | Yes | Reviewed | Yes | Local gates met |
+| presentation | Yes | — | — | — | — | Yes | Core only |
 | progress | Yes | Yes | Yes | Yes | Reviewed | Yes | Local gates met |
 | release-chart | Yes | Yes | Yes | Yes | Reviewed | Yes | Local gates met |
 | scatter-plot | Yes | Yes | Yes | Yes | Reviewed | Yes | Local gates met |
@@ -85,6 +90,7 @@ Rows reflect source files and local migration gates; behavior parity and consume
 | tile-map | Yes | Yes | Yes | Yes | Reviewed | Yes | Local gates met |
 | timeline | Yes | Yes | Yes | Yes | Reviewed | Yes | Local gates met |
 | toast | Yes | Yes | Yes | Yes | Reviewed | Yes | Local gates met |
+| toolbar | — | Yes | — | — | Pending | Yes | Needs gates |
 | tree | Yes | Yes | Yes | Yes | Reviewed | Yes | Local gates met |
 | video-player | — | — | — | — | — | Yes | Svelte alias → media |
 | workspace-grid | — | — | — | — | — | Yes | Svelte alias → table |

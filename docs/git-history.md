@@ -42,7 +42,7 @@ Map the `@nebula` scope to that URL in a consumer's `.npmrc` and leave the defau
 registry alone, so only nebula names resolve privately. Installing needs a Forgejo
 access token with `read:package`; publishing needs `write:package`. Tokens are passed
 through `NODE_AUTH_TOKEN` and are never committed — CI reads the `FORGEJO_NPM_TOKEN`
-repository secret. Releases are cut by pushing a `v<version>` tag to Forgejo; see the
+repository secret. Releases use date versions and are cut by pushing a `v<version>` tag to Forgejo; see the
 README for the full flow.
 
 The registry is part of the canonical Forgejo instance, not the GitHub mirror. Mirroring

@@ -236,6 +236,34 @@ Open decisions (RFC 0044):
 
 There is no `Workspace` domain type yet. Do not create one without the RFC.
 
+### Camera and viewport: active (component)
+
+A **camera** is where a pannable surface is looking: an offset and a zoom, so
+that screen position = world position × zoom + offset. A **viewport** is the
+screen rectangle you look through. Panning and zooming change the camera;
+resizing a window changes the viewport.
+
+- **Evidence:** Tint `core/camera` (`@nebula/tint/camera`), used by `Canvas`,
+  its map and graph renderers, and `InteractiveGraphView`
+- **Note:** `GraphViewport` (the camera saved in a graph document) is the same
+  type under its stored name. `OrthoTransform` is deprecated. `TimelineViewport`
+  is a different, one-dimensional idea: the visible beat range of a timeline.
+
+### Canvas editor: active (component)
+
+Editing tools over a canvas. Exactly one tool is active, and the canvas decides
+what pointer input does with it. A tool with settings opens a panel beside the
+palette that stays open while the tool is active.
+
+- **Evidence:** Tint `CanvasEditor` (`@nebula/tint/canvas-editor`), `annotationTools`,
+  and `canvasTools`, which the map and graph `Canvas` uses for its own tools
+- **Use:** "canvas editor" for the component, "tool" for one mode in it (select,
+  bounding box, zone, segment, brush). **Avoid:** "toolbar" for tools: a toolbar
+  is a row of commands and view controls such as zoom and fit, and it does not
+  change what a click on the canvas does.
+- **Note:** a rendered waveform is a drawing, not a canvas. Tint names it
+  `TimelineWaveform`; `WaveformCanvas` remains as a deprecated alias.
+
 ## Cross-product correspondences
 
 These are approximate correspondences, not schema equivalences. They are for

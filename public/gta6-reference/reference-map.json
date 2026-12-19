@@ -1,0 +1,6081 @@
+{
+  "schema_version": "0.2.0",
+  "id": "source.gta6.gtadb.day-demo",
+  "revision": "1",
+  "kind": "raster_tiles",
+  "frame_ref": {
+    "id": "frame.gta6.gtadb",
+    "revision": "1"
+  },
+  "availability": "ready",
+  "attribution": {
+    "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+    "url": "https://map.gtadb.org",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "changes": "Tile bytes unchanged. A bounded subset is selected and registered for a demo; landmark arrays are normalized into a separate place fixture."
+  },
+  "descriptor": {
+    "frame_bounds": {
+      "min": [
+        -16384,
+        -16384
+      ],
+      "max": [
+        16384,
+        16384
+      ]
+    },
+    "y_axis": "up",
+    "tile_pixels": 256,
+    "initial_bounds": {
+      "min": [
+        -1500,
+        -500
+      ],
+      "max": [
+        4000,
+        4500
+      ]
+    },
+    "tiles": [
+      {
+        "id": "gtadb.day.2.2.2",
+        "url": "/gta6-reference/tiles/day/2/2,2,2.jpg",
+        "bounds": {
+          "min": [
+            -12288.0,
+            10240.0
+          ],
+          "max": [
+            -10240.0,
+            12288.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.2.3",
+        "url": "/gta6-reference/tiles/day/2/2,2,3.jpg",
+        "bounds": {
+          "min": [
+            -10240.0,
+            10240.0
+          ],
+          "max": [
+            -8192.0,
+            12288.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.2.4",
+        "url": "/gta6-reference/tiles/day/2/2,2,4.jpg",
+        "bounds": {
+          "min": [
+            -8192.0,
+            10240.0
+          ],
+          "max": [
+            -6144.0,
+            12288.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.2.5",
+        "url": "/gta6-reference/tiles/day/2/2,2,5.jpg",
+        "bounds": {
+          "min": [
+            -6144.0,
+            10240.0
+          ],
+          "max": [
+            -4096.0,
+            12288.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.2.6",
+        "url": "/gta6-reference/tiles/day/2/2,2,6.jpg",
+        "bounds": {
+          "min": [
+            -4096.0,
+            10240.0
+          ],
+          "max": [
+            -2048.0,
+            12288.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.2.7",
+        "url": "/gta6-reference/tiles/day/2/2,2,7.jpg",
+        "bounds": {
+          "min": [
+            -2048.0,
+            10240.0
+          ],
+          "max": [
+            0.0,
+            12288.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.2.8",
+        "url": "/gta6-reference/tiles/day/2/2,2,8.jpg",
+        "bounds": {
+          "min": [
+            0.0,
+            10240.0
+          ],
+          "max": [
+            2048.0,
+            12288.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.2.9",
+        "url": "/gta6-reference/tiles/day/2/2,2,9.jpg",
+        "bounds": {
+          "min": [
+            2048.0,
+            10240.0
+          ],
+          "max": [
+            4096.0,
+            12288.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.2.10",
+        "url": "/gta6-reference/tiles/day/2/2,2,10.jpg",
+        "bounds": {
+          "min": [
+            4096.0,
+            10240.0
+          ],
+          "max": [
+            6144.0,
+            12288.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.3.2",
+        "url": "/gta6-reference/tiles/day/2/2,3,2.jpg",
+        "bounds": {
+          "min": [
+            -12288.0,
+            8192.0
+          ],
+          "max": [
+            -10240.0,
+            10240.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.3.3",
+        "url": "/gta6-reference/tiles/day/2/2,3,3.jpg",
+        "bounds": {
+          "min": [
+            -10240.0,
+            8192.0
+          ],
+          "max": [
+            -8192.0,
+            10240.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.3.4",
+        "url": "/gta6-reference/tiles/day/2/2,3,4.jpg",
+        "bounds": {
+          "min": [
+            -8192.0,
+            8192.0
+          ],
+          "max": [
+            -6144.0,
+            10240.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.3.5",
+        "url": "/gta6-reference/tiles/day/2/2,3,5.jpg",
+        "bounds": {
+          "min": [
+            -6144.0,
+            8192.0
+          ],
+          "max": [
+            -4096.0,
+            10240.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.3.6",
+        "url": "/gta6-reference/tiles/day/2/2,3,6.jpg",
+        "bounds": {
+          "min": [
+            -4096.0,
+            8192.0
+          ],
+          "max": [
+            -2048.0,
+            10240.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.3.7",
+        "url": "/gta6-reference/tiles/day/2/2,3,7.jpg",
+        "bounds": {
+          "min": [
+            -2048.0,
+            8192.0
+          ],
+          "max": [
+            0.0,
+            10240.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.3.8",
+        "url": "/gta6-reference/tiles/day/2/2,3,8.jpg",
+        "bounds": {
+          "min": [
+            0.0,
+            8192.0
+          ],
+          "max": [
+            2048.0,
+            10240.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.3.9",
+        "url": "/gta6-reference/tiles/day/2/2,3,9.jpg",
+        "bounds": {
+          "min": [
+            2048.0,
+            8192.0
+          ],
+          "max": [
+            4096.0,
+            10240.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.3.10",
+        "url": "/gta6-reference/tiles/day/2/2,3,10.jpg",
+        "bounds": {
+          "min": [
+            4096.0,
+            8192.0
+          ],
+          "max": [
+            6144.0,
+            10240.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.4.2",
+        "url": "/gta6-reference/tiles/day/2/2,4,2.jpg",
+        "bounds": {
+          "min": [
+            -12288.0,
+            6144.0
+          ],
+          "max": [
+            -10240.0,
+            8192.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.4.3",
+        "url": "/gta6-reference/tiles/day/2/2,4,3.jpg",
+        "bounds": {
+          "min": [
+            -10240.0,
+            6144.0
+          ],
+          "max": [
+            -8192.0,
+            8192.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.4.4",
+        "url": "/gta6-reference/tiles/day/2/2,4,4.jpg",
+        "bounds": {
+          "min": [
+            -8192.0,
+            6144.0
+          ],
+          "max": [
+            -6144.0,
+            8192.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.4.5",
+        "url": "/gta6-reference/tiles/day/2/2,4,5.jpg",
+        "bounds": {
+          "min": [
+            -6144.0,
+            6144.0
+          ],
+          "max": [
+            -4096.0,
+            8192.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.4.6",
+        "url": "/gta6-reference/tiles/day/2/2,4,6.jpg",
+        "bounds": {
+          "min": [
+            -4096.0,
+            6144.0
+          ],
+          "max": [
+            -2048.0,
+            8192.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.4.7",
+        "url": "/gta6-reference/tiles/day/2/2,4,7.jpg",
+        "bounds": {
+          "min": [
+            -2048.0,
+            6144.0
+          ],
+          "max": [
+            0.0,
+            8192.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.4.8",
+        "url": "/gta6-reference/tiles/day/2/2,4,8.jpg",
+        "bounds": {
+          "min": [
+            0.0,
+            6144.0
+          ],
+          "max": [
+            2048.0,
+            8192.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.4.9",
+        "url": "/gta6-reference/tiles/day/2/2,4,9.jpg",
+        "bounds": {
+          "min": [
+            2048.0,
+            6144.0
+          ],
+          "max": [
+            4096.0,
+            8192.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.4.10",
+        "url": "/gta6-reference/tiles/day/2/2,4,10.jpg",
+        "bounds": {
+          "min": [
+            4096.0,
+            6144.0
+          ],
+          "max": [
+            6144.0,
+            8192.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.5.2",
+        "url": "/gta6-reference/tiles/day/2/2,5,2.jpg",
+        "bounds": {
+          "min": [
+            -12288.0,
+            4096.0
+          ],
+          "max": [
+            -10240.0,
+            6144.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.5.3",
+        "url": "/gta6-reference/tiles/day/2/2,5,3.jpg",
+        "bounds": {
+          "min": [
+            -10240.0,
+            4096.0
+          ],
+          "max": [
+            -8192.0,
+            6144.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.5.4",
+        "url": "/gta6-reference/tiles/day/2/2,5,4.jpg",
+        "bounds": {
+          "min": [
+            -8192.0,
+            4096.0
+          ],
+          "max": [
+            -6144.0,
+            6144.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.5.5",
+        "url": "/gta6-reference/tiles/day/2/2,5,5.jpg",
+        "bounds": {
+          "min": [
+            -6144.0,
+            4096.0
+          ],
+          "max": [
+            -4096.0,
+            6144.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.5.6",
+        "url": "/gta6-reference/tiles/day/2/2,5,6.jpg",
+        "bounds": {
+          "min": [
+            -4096.0,
+            4096.0
+          ],
+          "max": [
+            -2048.0,
+            6144.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.5.7",
+        "url": "/gta6-reference/tiles/day/2/2,5,7.jpg",
+        "bounds": {
+          "min": [
+            -2048.0,
+            4096.0
+          ],
+          "max": [
+            0.0,
+            6144.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.5.8",
+        "url": "/gta6-reference/tiles/day/2/2,5,8.jpg",
+        "bounds": {
+          "min": [
+            0.0,
+            4096.0
+          ],
+          "max": [
+            2048.0,
+            6144.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.5.9",
+        "url": "/gta6-reference/tiles/day/2/2,5,9.jpg",
+        "bounds": {
+          "min": [
+            2048.0,
+            4096.0
+          ],
+          "max": [
+            4096.0,
+            6144.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.5.10",
+        "url": "/gta6-reference/tiles/day/2/2,5,10.jpg",
+        "bounds": {
+          "min": [
+            4096.0,
+            4096.0
+          ],
+          "max": [
+            6144.0,
+            6144.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.6.2",
+        "url": "/gta6-reference/tiles/day/2/2,6,2.jpg",
+        "bounds": {
+          "min": [
+            -12288.0,
+            2048.0
+          ],
+          "max": [
+            -10240.0,
+            4096.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.6.3",
+        "url": "/gta6-reference/tiles/day/2/2,6,3.jpg",
+        "bounds": {
+          "min": [
+            -10240.0,
+            2048.0
+          ],
+          "max": [
+            -8192.0,
+            4096.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.6.4",
+        "url": "/gta6-reference/tiles/day/2/2,6,4.jpg",
+        "bounds": {
+          "min": [
+            -8192.0,
+            2048.0
+          ],
+          "max": [
+            -6144.0,
+            4096.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.6.5",
+        "url": "/gta6-reference/tiles/day/2/2,6,5.jpg",
+        "bounds": {
+          "min": [
+            -6144.0,
+            2048.0
+          ],
+          "max": [
+            -4096.0,
+            4096.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.6.6",
+        "url": "/gta6-reference/tiles/day/2/2,6,6.jpg",
+        "bounds": {
+          "min": [
+            -4096.0,
+            2048.0
+          ],
+          "max": [
+            -2048.0,
+            4096.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.6.7",
+        "url": "/gta6-reference/tiles/day/2/2,6,7.jpg",
+        "bounds": {
+          "min": [
+            -2048.0,
+            2048.0
+          ],
+          "max": [
+            0.0,
+            4096.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.6.8",
+        "url": "/gta6-reference/tiles/day/2/2,6,8.jpg",
+        "bounds": {
+          "min": [
+            0.0,
+            2048.0
+          ],
+          "max": [
+            2048.0,
+            4096.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.6.9",
+        "url": "/gta6-reference/tiles/day/2/2,6,9.jpg",
+        "bounds": {
+          "min": [
+            2048.0,
+            2048.0
+          ],
+          "max": [
+            4096.0,
+            4096.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.6.10",
+        "url": "/gta6-reference/tiles/day/2/2,6,10.jpg",
+        "bounds": {
+          "min": [
+            4096.0,
+            2048.0
+          ],
+          "max": [
+            6144.0,
+            4096.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.7.2",
+        "url": "/gta6-reference/tiles/day/2/2,7,2.jpg",
+        "bounds": {
+          "min": [
+            -12288.0,
+            0.0
+          ],
+          "max": [
+            -10240.0,
+            2048.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.7.3",
+        "url": "/gta6-reference/tiles/day/2/2,7,3.jpg",
+        "bounds": {
+          "min": [
+            -10240.0,
+            0.0
+          ],
+          "max": [
+            -8192.0,
+            2048.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.7.4",
+        "url": "/gta6-reference/tiles/day/2/2,7,4.jpg",
+        "bounds": {
+          "min": [
+            -8192.0,
+            0.0
+          ],
+          "max": [
+            -6144.0,
+            2048.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.7.5",
+        "url": "/gta6-reference/tiles/day/2/2,7,5.jpg",
+        "bounds": {
+          "min": [
+            -6144.0,
+            0.0
+          ],
+          "max": [
+            -4096.0,
+            2048.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.7.6",
+        "url": "/gta6-reference/tiles/day/2/2,7,6.jpg",
+        "bounds": {
+          "min": [
+            -4096.0,
+            0.0
+          ],
+          "max": [
+            -2048.0,
+            2048.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.7.7",
+        "url": "/gta6-reference/tiles/day/2/2,7,7.jpg",
+        "bounds": {
+          "min": [
+            -2048.0,
+            0.0
+          ],
+          "max": [
+            0.0,
+            2048.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.7.8",
+        "url": "/gta6-reference/tiles/day/2/2,7,8.jpg",
+        "bounds": {
+          "min": [
+            0.0,
+            0.0
+          ],
+          "max": [
+            2048.0,
+            2048.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.7.9",
+        "url": "/gta6-reference/tiles/day/2/2,7,9.jpg",
+        "bounds": {
+          "min": [
+            2048.0,
+            0.0
+          ],
+          "max": [
+            4096.0,
+            2048.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.7.10",
+        "url": "/gta6-reference/tiles/day/2/2,7,10.jpg",
+        "bounds": {
+          "min": [
+            4096.0,
+            0.0
+          ],
+          "max": [
+            6144.0,
+            2048.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.8.2",
+        "url": "/gta6-reference/tiles/day/2/2,8,2.jpg",
+        "bounds": {
+          "min": [
+            -12288.0,
+            -2048.0
+          ],
+          "max": [
+            -10240.0,
+            0.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.8.3",
+        "url": "/gta6-reference/tiles/day/2/2,8,3.jpg",
+        "bounds": {
+          "min": [
+            -10240.0,
+            -2048.0
+          ],
+          "max": [
+            -8192.0,
+            0.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.8.4",
+        "url": "/gta6-reference/tiles/day/2/2,8,4.jpg",
+        "bounds": {
+          "min": [
+            -8192.0,
+            -2048.0
+          ],
+          "max": [
+            -6144.0,
+            0.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.8.5",
+        "url": "/gta6-reference/tiles/day/2/2,8,5.jpg",
+        "bounds": {
+          "min": [
+            -6144.0,
+            -2048.0
+          ],
+          "max": [
+            -4096.0,
+            0.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.8.6",
+        "url": "/gta6-reference/tiles/day/2/2,8,6.jpg",
+        "bounds": {
+          "min": [
+            -4096.0,
+            -2048.0
+          ],
+          "max": [
+            -2048.0,
+            0.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.8.7",
+        "url": "/gta6-reference/tiles/day/2/2,8,7.jpg",
+        "bounds": {
+          "min": [
+            -2048.0,
+            -2048.0
+          ],
+          "max": [
+            0.0,
+            0.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.8.8",
+        "url": "/gta6-reference/tiles/day/2/2,8,8.jpg",
+        "bounds": {
+          "min": [
+            0.0,
+            -2048.0
+          ],
+          "max": [
+            2048.0,
+            0.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.8.9",
+        "url": "/gta6-reference/tiles/day/2/2,8,9.jpg",
+        "bounds": {
+          "min": [
+            2048.0,
+            -2048.0
+          ],
+          "max": [
+            4096.0,
+            0.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.8.10",
+        "url": "/gta6-reference/tiles/day/2/2,8,10.jpg",
+        "bounds": {
+          "min": [
+            4096.0,
+            -2048.0
+          ],
+          "max": [
+            6144.0,
+            0.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.9.2",
+        "url": "/gta6-reference/tiles/day/2/2,9,2.jpg",
+        "bounds": {
+          "min": [
+            -12288.0,
+            -4096.0
+          ],
+          "max": [
+            -10240.0,
+            -2048.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.9.3",
+        "url": "/gta6-reference/tiles/day/2/2,9,3.jpg",
+        "bounds": {
+          "min": [
+            -10240.0,
+            -4096.0
+          ],
+          "max": [
+            -8192.0,
+            -2048.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.9.4",
+        "url": "/gta6-reference/tiles/day/2/2,9,4.jpg",
+        "bounds": {
+          "min": [
+            -8192.0,
+            -4096.0
+          ],
+          "max": [
+            -6144.0,
+            -2048.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.9.5",
+        "url": "/gta6-reference/tiles/day/2/2,9,5.jpg",
+        "bounds": {
+          "min": [
+            -6144.0,
+            -4096.0
+          ],
+          "max": [
+            -4096.0,
+            -2048.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.9.6",
+        "url": "/gta6-reference/tiles/day/2/2,9,6.jpg",
+        "bounds": {
+          "min": [
+            -4096.0,
+            -4096.0
+          ],
+          "max": [
+            -2048.0,
+            -2048.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.9.7",
+        "url": "/gta6-reference/tiles/day/2/2,9,7.jpg",
+        "bounds": {
+          "min": [
+            -2048.0,
+            -4096.0
+          ],
+          "max": [
+            0.0,
+            -2048.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.9.8",
+        "url": "/gta6-reference/tiles/day/2/2,9,8.jpg",
+        "bounds": {
+          "min": [
+            0.0,
+            -4096.0
+          ],
+          "max": [
+            2048.0,
+            -2048.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.9.9",
+        "url": "/gta6-reference/tiles/day/2/2,9,9.jpg",
+        "bounds": {
+          "min": [
+            2048.0,
+            -4096.0
+          ],
+          "max": [
+            4096.0,
+            -2048.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.9.10",
+        "url": "/gta6-reference/tiles/day/2/2,9,10.jpg",
+        "bounds": {
+          "min": [
+            4096.0,
+            -4096.0
+          ],
+          "max": [
+            6144.0,
+            -2048.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.10.2",
+        "url": "/gta6-reference/tiles/day/2/2,10,2.jpg",
+        "bounds": {
+          "min": [
+            -12288.0,
+            -6144.0
+          ],
+          "max": [
+            -10240.0,
+            -4096.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.10.3",
+        "url": "/gta6-reference/tiles/day/2/2,10,3.jpg",
+        "bounds": {
+          "min": [
+            -10240.0,
+            -6144.0
+          ],
+          "max": [
+            -8192.0,
+            -4096.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.10.4",
+        "url": "/gta6-reference/tiles/day/2/2,10,4.jpg",
+        "bounds": {
+          "min": [
+            -8192.0,
+            -6144.0
+          ],
+          "max": [
+            -6144.0,
+            -4096.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.10.5",
+        "url": "/gta6-reference/tiles/day/2/2,10,5.jpg",
+        "bounds": {
+          "min": [
+            -6144.0,
+            -6144.0
+          ],
+          "max": [
+            -4096.0,
+            -4096.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.10.6",
+        "url": "/gta6-reference/tiles/day/2/2,10,6.jpg",
+        "bounds": {
+          "min": [
+            -4096.0,
+            -6144.0
+          ],
+          "max": [
+            -2048.0,
+            -4096.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.10.7",
+        "url": "/gta6-reference/tiles/day/2/2,10,7.jpg",
+        "bounds": {
+          "min": [
+            -2048.0,
+            -6144.0
+          ],
+          "max": [
+            0.0,
+            -4096.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.10.8",
+        "url": "/gta6-reference/tiles/day/2/2,10,8.jpg",
+        "bounds": {
+          "min": [
+            0.0,
+            -6144.0
+          ],
+          "max": [
+            2048.0,
+            -4096.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.10.9",
+        "url": "/gta6-reference/tiles/day/2/2,10,9.jpg",
+        "bounds": {
+          "min": [
+            2048.0,
+            -6144.0
+          ],
+          "max": [
+            4096.0,
+            -4096.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.10.10",
+        "url": "/gta6-reference/tiles/day/2/2,10,10.jpg",
+        "bounds": {
+          "min": [
+            4096.0,
+            -6144.0
+          ],
+          "max": [
+            6144.0,
+            -4096.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.11.2",
+        "url": "/gta6-reference/tiles/day/2/2,11,2.jpg",
+        "bounds": {
+          "min": [
+            -12288.0,
+            -8192.0
+          ],
+          "max": [
+            -10240.0,
+            -6144.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.11.3",
+        "url": "/gta6-reference/tiles/day/2/2,11,3.jpg",
+        "bounds": {
+          "min": [
+            -10240.0,
+            -8192.0
+          ],
+          "max": [
+            -8192.0,
+            -6144.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.11.4",
+        "url": "/gta6-reference/tiles/day/2/2,11,4.jpg",
+        "bounds": {
+          "min": [
+            -8192.0,
+            -8192.0
+          ],
+          "max": [
+            -6144.0,
+            -6144.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.11.5",
+        "url": "/gta6-reference/tiles/day/2/2,11,5.jpg",
+        "bounds": {
+          "min": [
+            -6144.0,
+            -8192.0
+          ],
+          "max": [
+            -4096.0,
+            -6144.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.11.6",
+        "url": "/gta6-reference/tiles/day/2/2,11,6.jpg",
+        "bounds": {
+          "min": [
+            -4096.0,
+            -8192.0
+          ],
+          "max": [
+            -2048.0,
+            -6144.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.11.7",
+        "url": "/gta6-reference/tiles/day/2/2,11,7.jpg",
+        "bounds": {
+          "min": [
+            -2048.0,
+            -8192.0
+          ],
+          "max": [
+            0.0,
+            -6144.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.11.8",
+        "url": "/gta6-reference/tiles/day/2/2,11,8.jpg",
+        "bounds": {
+          "min": [
+            0.0,
+            -8192.0
+          ],
+          "max": [
+            2048.0,
+            -6144.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.11.9",
+        "url": "/gta6-reference/tiles/day/2/2,11,9.jpg",
+        "bounds": {
+          "min": [
+            2048.0,
+            -8192.0
+          ],
+          "max": [
+            4096.0,
+            -6144.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.11.10",
+        "url": "/gta6-reference/tiles/day/2/2,11,10.jpg",
+        "bounds": {
+          "min": [
+            4096.0,
+            -8192.0
+          ],
+          "max": [
+            6144.0,
+            -6144.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.12.2",
+        "url": "/gta6-reference/tiles/day/2/2,12,2.jpg",
+        "bounds": {
+          "min": [
+            -12288.0,
+            -10240.0
+          ],
+          "max": [
+            -10240.0,
+            -8192.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.12.3",
+        "url": "/gta6-reference/tiles/day/2/2,12,3.jpg",
+        "bounds": {
+          "min": [
+            -10240.0,
+            -10240.0
+          ],
+          "max": [
+            -8192.0,
+            -8192.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.12.4",
+        "url": "/gta6-reference/tiles/day/2/2,12,4.jpg",
+        "bounds": {
+          "min": [
+            -8192.0,
+            -10240.0
+          ],
+          "max": [
+            -6144.0,
+            -8192.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.12.5",
+        "url": "/gta6-reference/tiles/day/2/2,12,5.jpg",
+        "bounds": {
+          "min": [
+            -6144.0,
+            -10240.0
+          ],
+          "max": [
+            -4096.0,
+            -8192.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.12.6",
+        "url": "/gta6-reference/tiles/day/2/2,12,6.jpg",
+        "bounds": {
+          "min": [
+            -4096.0,
+            -10240.0
+          ],
+          "max": [
+            -2048.0,
+            -8192.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.12.7",
+        "url": "/gta6-reference/tiles/day/2/2,12,7.jpg",
+        "bounds": {
+          "min": [
+            -2048.0,
+            -10240.0
+          ],
+          "max": [
+            0.0,
+            -8192.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.12.8",
+        "url": "/gta6-reference/tiles/day/2/2,12,8.jpg",
+        "bounds": {
+          "min": [
+            0.0,
+            -10240.0
+          ],
+          "max": [
+            2048.0,
+            -8192.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.12.9",
+        "url": "/gta6-reference/tiles/day/2/2,12,9.jpg",
+        "bounds": {
+          "min": [
+            2048.0,
+            -10240.0
+          ],
+          "max": [
+            4096.0,
+            -8192.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.2.12.10",
+        "url": "/gta6-reference/tiles/day/2/2,12,10.jpg",
+        "bounds": {
+          "min": [
+            4096.0,
+            -10240.0
+          ],
+          "max": [
+            6144.0,
+            -8192.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.20.28",
+        "url": "/gta6-reference/tiles/day/4/4,20,28.jpg",
+        "bounds": {
+          "min": [
+            -2048.0,
+            5632.0
+          ],
+          "max": [
+            -1536.0,
+            6144.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.20.29",
+        "url": "/gta6-reference/tiles/day/4/4,20,29.jpg",
+        "bounds": {
+          "min": [
+            -1536.0,
+            5632.0
+          ],
+          "max": [
+            -1024.0,
+            6144.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.20.30",
+        "url": "/gta6-reference/tiles/day/4/4,20,30.jpg",
+        "bounds": {
+          "min": [
+            -1024.0,
+            5632.0
+          ],
+          "max": [
+            -512.0,
+            6144.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.20.31",
+        "url": "/gta6-reference/tiles/day/4/4,20,31.jpg",
+        "bounds": {
+          "min": [
+            -512.0,
+            5632.0
+          ],
+          "max": [
+            0.0,
+            6144.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.20.32",
+        "url": "/gta6-reference/tiles/day/4/4,20,32.jpg",
+        "bounds": {
+          "min": [
+            0.0,
+            5632.0
+          ],
+          "max": [
+            512.0,
+            6144.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.20.33",
+        "url": "/gta6-reference/tiles/day/4/4,20,33.jpg",
+        "bounds": {
+          "min": [
+            512.0,
+            5632.0
+          ],
+          "max": [
+            1024.0,
+            6144.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.20.34",
+        "url": "/gta6-reference/tiles/day/4/4,20,34.jpg",
+        "bounds": {
+          "min": [
+            1024.0,
+            5632.0
+          ],
+          "max": [
+            1536.0,
+            6144.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.20.35",
+        "url": "/gta6-reference/tiles/day/4/4,20,35.jpg",
+        "bounds": {
+          "min": [
+            1536.0,
+            5632.0
+          ],
+          "max": [
+            2048.0,
+            6144.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.20.36",
+        "url": "/gta6-reference/tiles/day/4/4,20,36.jpg",
+        "bounds": {
+          "min": [
+            2048.0,
+            5632.0
+          ],
+          "max": [
+            2560.0,
+            6144.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.20.37",
+        "url": "/gta6-reference/tiles/day/4/4,20,37.jpg",
+        "bounds": {
+          "min": [
+            2560.0,
+            5632.0
+          ],
+          "max": [
+            3072.0,
+            6144.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.20.38",
+        "url": "/gta6-reference/tiles/day/4/4,20,38.jpg",
+        "bounds": {
+          "min": [
+            3072.0,
+            5632.0
+          ],
+          "max": [
+            3584.0,
+            6144.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.20.39",
+        "url": "/gta6-reference/tiles/day/4/4,20,39.jpg",
+        "bounds": {
+          "min": [
+            3584.0,
+            5632.0
+          ],
+          "max": [
+            4096.0,
+            6144.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.20.40",
+        "url": "/gta6-reference/tiles/day/4/4,20,40.jpg",
+        "bounds": {
+          "min": [
+            4096.0,
+            5632.0
+          ],
+          "max": [
+            4608.0,
+            6144.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.21.28",
+        "url": "/gta6-reference/tiles/day/4/4,21,28.jpg",
+        "bounds": {
+          "min": [
+            -2048.0,
+            5120.0
+          ],
+          "max": [
+            -1536.0,
+            5632.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.21.29",
+        "url": "/gta6-reference/tiles/day/4/4,21,29.jpg",
+        "bounds": {
+          "min": [
+            -1536.0,
+            5120.0
+          ],
+          "max": [
+            -1024.0,
+            5632.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.21.30",
+        "url": "/gta6-reference/tiles/day/4/4,21,30.jpg",
+        "bounds": {
+          "min": [
+            -1024.0,
+            5120.0
+          ],
+          "max": [
+            -512.0,
+            5632.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.21.31",
+        "url": "/gta6-reference/tiles/day/4/4,21,31.jpg",
+        "bounds": {
+          "min": [
+            -512.0,
+            5120.0
+          ],
+          "max": [
+            0.0,
+            5632.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.21.32",
+        "url": "/gta6-reference/tiles/day/4/4,21,32.jpg",
+        "bounds": {
+          "min": [
+            0.0,
+            5120.0
+          ],
+          "max": [
+            512.0,
+            5632.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.21.33",
+        "url": "/gta6-reference/tiles/day/4/4,21,33.jpg",
+        "bounds": {
+          "min": [
+            512.0,
+            5120.0
+          ],
+          "max": [
+            1024.0,
+            5632.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.21.34",
+        "url": "/gta6-reference/tiles/day/4/4,21,34.jpg",
+        "bounds": {
+          "min": [
+            1024.0,
+            5120.0
+          ],
+          "max": [
+            1536.0,
+            5632.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.21.35",
+        "url": "/gta6-reference/tiles/day/4/4,21,35.jpg",
+        "bounds": {
+          "min": [
+            1536.0,
+            5120.0
+          ],
+          "max": [
+            2048.0,
+            5632.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.21.36",
+        "url": "/gta6-reference/tiles/day/4/4,21,36.jpg",
+        "bounds": {
+          "min": [
+            2048.0,
+            5120.0
+          ],
+          "max": [
+            2560.0,
+            5632.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.21.37",
+        "url": "/gta6-reference/tiles/day/4/4,21,37.jpg",
+        "bounds": {
+          "min": [
+            2560.0,
+            5120.0
+          ],
+          "max": [
+            3072.0,
+            5632.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.21.38",
+        "url": "/gta6-reference/tiles/day/4/4,21,38.jpg",
+        "bounds": {
+          "min": [
+            3072.0,
+            5120.0
+          ],
+          "max": [
+            3584.0,
+            5632.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.21.39",
+        "url": "/gta6-reference/tiles/day/4/4,21,39.jpg",
+        "bounds": {
+          "min": [
+            3584.0,
+            5120.0
+          ],
+          "max": [
+            4096.0,
+            5632.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.21.40",
+        "url": "/gta6-reference/tiles/day/4/4,21,40.jpg",
+        "bounds": {
+          "min": [
+            4096.0,
+            5120.0
+          ],
+          "max": [
+            4608.0,
+            5632.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.22.28",
+        "url": "/gta6-reference/tiles/day/4/4,22,28.jpg",
+        "bounds": {
+          "min": [
+            -2048.0,
+            4608.0
+          ],
+          "max": [
+            -1536.0,
+            5120.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.22.29",
+        "url": "/gta6-reference/tiles/day/4/4,22,29.jpg",
+        "bounds": {
+          "min": [
+            -1536.0,
+            4608.0
+          ],
+          "max": [
+            -1024.0,
+            5120.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.22.30",
+        "url": "/gta6-reference/tiles/day/4/4,22,30.jpg",
+        "bounds": {
+          "min": [
+            -1024.0,
+            4608.0
+          ],
+          "max": [
+            -512.0,
+            5120.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.22.31",
+        "url": "/gta6-reference/tiles/day/4/4,22,31.jpg",
+        "bounds": {
+          "min": [
+            -512.0,
+            4608.0
+          ],
+          "max": [
+            0.0,
+            5120.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.22.32",
+        "url": "/gta6-reference/tiles/day/4/4,22,32.jpg",
+        "bounds": {
+          "min": [
+            0.0,
+            4608.0
+          ],
+          "max": [
+            512.0,
+            5120.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.22.33",
+        "url": "/gta6-reference/tiles/day/4/4,22,33.jpg",
+        "bounds": {
+          "min": [
+            512.0,
+            4608.0
+          ],
+          "max": [
+            1024.0,
+            5120.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.22.34",
+        "url": "/gta6-reference/tiles/day/4/4,22,34.jpg",
+        "bounds": {
+          "min": [
+            1024.0,
+            4608.0
+          ],
+          "max": [
+            1536.0,
+            5120.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.22.35",
+        "url": "/gta6-reference/tiles/day/4/4,22,35.jpg",
+        "bounds": {
+          "min": [
+            1536.0,
+            4608.0
+          ],
+          "max": [
+            2048.0,
+            5120.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.22.36",
+        "url": "/gta6-reference/tiles/day/4/4,22,36.jpg",
+        "bounds": {
+          "min": [
+            2048.0,
+            4608.0
+          ],
+          "max": [
+            2560.0,
+            5120.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.22.37",
+        "url": "/gta6-reference/tiles/day/4/4,22,37.jpg",
+        "bounds": {
+          "min": [
+            2560.0,
+            4608.0
+          ],
+          "max": [
+            3072.0,
+            5120.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.22.38",
+        "url": "/gta6-reference/tiles/day/4/4,22,38.jpg",
+        "bounds": {
+          "min": [
+            3072.0,
+            4608.0
+          ],
+          "max": [
+            3584.0,
+            5120.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.22.39",
+        "url": "/gta6-reference/tiles/day/4/4,22,39.jpg",
+        "bounds": {
+          "min": [
+            3584.0,
+            4608.0
+          ],
+          "max": [
+            4096.0,
+            5120.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.22.40",
+        "url": "/gta6-reference/tiles/day/4/4,22,40.jpg",
+        "bounds": {
+          "min": [
+            4096.0,
+            4608.0
+          ],
+          "max": [
+            4608.0,
+            5120.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.23.28",
+        "url": "/gta6-reference/tiles/day/4/4,23,28.jpg",
+        "bounds": {
+          "min": [
+            -2048.0,
+            4096.0
+          ],
+          "max": [
+            -1536.0,
+            4608.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.23.29",
+        "url": "/gta6-reference/tiles/day/4/4,23,29.jpg",
+        "bounds": {
+          "min": [
+            -1536.0,
+            4096.0
+          ],
+          "max": [
+            -1024.0,
+            4608.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.23.30",
+        "url": "/gta6-reference/tiles/day/4/4,23,30.jpg",
+        "bounds": {
+          "min": [
+            -1024.0,
+            4096.0
+          ],
+          "max": [
+            -512.0,
+            4608.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.23.31",
+        "url": "/gta6-reference/tiles/day/4/4,23,31.jpg",
+        "bounds": {
+          "min": [
+            -512.0,
+            4096.0
+          ],
+          "max": [
+            0.0,
+            4608.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.23.32",
+        "url": "/gta6-reference/tiles/day/4/4,23,32.jpg",
+        "bounds": {
+          "min": [
+            0.0,
+            4096.0
+          ],
+          "max": [
+            512.0,
+            4608.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.23.33",
+        "url": "/gta6-reference/tiles/day/4/4,23,33.jpg",
+        "bounds": {
+          "min": [
+            512.0,
+            4096.0
+          ],
+          "max": [
+            1024.0,
+            4608.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.23.34",
+        "url": "/gta6-reference/tiles/day/4/4,23,34.jpg",
+        "bounds": {
+          "min": [
+            1024.0,
+            4096.0
+          ],
+          "max": [
+            1536.0,
+            4608.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.23.35",
+        "url": "/gta6-reference/tiles/day/4/4,23,35.jpg",
+        "bounds": {
+          "min": [
+            1536.0,
+            4096.0
+          ],
+          "max": [
+            2048.0,
+            4608.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.23.36",
+        "url": "/gta6-reference/tiles/day/4/4,23,36.jpg",
+        "bounds": {
+          "min": [
+            2048.0,
+            4096.0
+          ],
+          "max": [
+            2560.0,
+            4608.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.23.37",
+        "url": "/gta6-reference/tiles/day/4/4,23,37.jpg",
+        "bounds": {
+          "min": [
+            2560.0,
+            4096.0
+          ],
+          "max": [
+            3072.0,
+            4608.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.23.38",
+        "url": "/gta6-reference/tiles/day/4/4,23,38.jpg",
+        "bounds": {
+          "min": [
+            3072.0,
+            4096.0
+          ],
+          "max": [
+            3584.0,
+            4608.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.23.39",
+        "url": "/gta6-reference/tiles/day/4/4,23,39.jpg",
+        "bounds": {
+          "min": [
+            3584.0,
+            4096.0
+          ],
+          "max": [
+            4096.0,
+            4608.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.23.40",
+        "url": "/gta6-reference/tiles/day/4/4,23,40.jpg",
+        "bounds": {
+          "min": [
+            4096.0,
+            4096.0
+          ],
+          "max": [
+            4608.0,
+            4608.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.24.28",
+        "url": "/gta6-reference/tiles/day/4/4,24,28.jpg",
+        "bounds": {
+          "min": [
+            -2048.0,
+            3584.0
+          ],
+          "max": [
+            -1536.0,
+            4096.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.24.29",
+        "url": "/gta6-reference/tiles/day/4/4,24,29.jpg",
+        "bounds": {
+          "min": [
+            -1536.0,
+            3584.0
+          ],
+          "max": [
+            -1024.0,
+            4096.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.24.30",
+        "url": "/gta6-reference/tiles/day/4/4,24,30.jpg",
+        "bounds": {
+          "min": [
+            -1024.0,
+            3584.0
+          ],
+          "max": [
+            -512.0,
+            4096.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.24.31",
+        "url": "/gta6-reference/tiles/day/4/4,24,31.jpg",
+        "bounds": {
+          "min": [
+            -512.0,
+            3584.0
+          ],
+          "max": [
+            0.0,
+            4096.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.24.32",
+        "url": "/gta6-reference/tiles/day/4/4,24,32.jpg",
+        "bounds": {
+          "min": [
+            0.0,
+            3584.0
+          ],
+          "max": [
+            512.0,
+            4096.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.24.33",
+        "url": "/gta6-reference/tiles/day/4/4,24,33.jpg",
+        "bounds": {
+          "min": [
+            512.0,
+            3584.0
+          ],
+          "max": [
+            1024.0,
+            4096.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.24.34",
+        "url": "/gta6-reference/tiles/day/4/4,24,34.jpg",
+        "bounds": {
+          "min": [
+            1024.0,
+            3584.0
+          ],
+          "max": [
+            1536.0,
+            4096.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.24.35",
+        "url": "/gta6-reference/tiles/day/4/4,24,35.jpg",
+        "bounds": {
+          "min": [
+            1536.0,
+            3584.0
+          ],
+          "max": [
+            2048.0,
+            4096.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.24.36",
+        "url": "/gta6-reference/tiles/day/4/4,24,36.jpg",
+        "bounds": {
+          "min": [
+            2048.0,
+            3584.0
+          ],
+          "max": [
+            2560.0,
+            4096.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.24.37",
+        "url": "/gta6-reference/tiles/day/4/4,24,37.jpg",
+        "bounds": {
+          "min": [
+            2560.0,
+            3584.0
+          ],
+          "max": [
+            3072.0,
+            4096.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.24.38",
+        "url": "/gta6-reference/tiles/day/4/4,24,38.jpg",
+        "bounds": {
+          "min": [
+            3072.0,
+            3584.0
+          ],
+          "max": [
+            3584.0,
+            4096.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.24.39",
+        "url": "/gta6-reference/tiles/day/4/4,24,39.jpg",
+        "bounds": {
+          "min": [
+            3584.0,
+            3584.0
+          ],
+          "max": [
+            4096.0,
+            4096.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.24.40",
+        "url": "/gta6-reference/tiles/day/4/4,24,40.jpg",
+        "bounds": {
+          "min": [
+            4096.0,
+            3584.0
+          ],
+          "max": [
+            4608.0,
+            4096.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.25.28",
+        "url": "/gta6-reference/tiles/day/4/4,25,28.jpg",
+        "bounds": {
+          "min": [
+            -2048.0,
+            3072.0
+          ],
+          "max": [
+            -1536.0,
+            3584.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.25.29",
+        "url": "/gta6-reference/tiles/day/4/4,25,29.jpg",
+        "bounds": {
+          "min": [
+            -1536.0,
+            3072.0
+          ],
+          "max": [
+            -1024.0,
+            3584.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.25.30",
+        "url": "/gta6-reference/tiles/day/4/4,25,30.jpg",
+        "bounds": {
+          "min": [
+            -1024.0,
+            3072.0
+          ],
+          "max": [
+            -512.0,
+            3584.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.25.31",
+        "url": "/gta6-reference/tiles/day/4/4,25,31.jpg",
+        "bounds": {
+          "min": [
+            -512.0,
+            3072.0
+          ],
+          "max": [
+            0.0,
+            3584.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.25.32",
+        "url": "/gta6-reference/tiles/day/4/4,25,32.jpg",
+        "bounds": {
+          "min": [
+            0.0,
+            3072.0
+          ],
+          "max": [
+            512.0,
+            3584.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.25.33",
+        "url": "/gta6-reference/tiles/day/4/4,25,33.jpg",
+        "bounds": {
+          "min": [
+            512.0,
+            3072.0
+          ],
+          "max": [
+            1024.0,
+            3584.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.25.34",
+        "url": "/gta6-reference/tiles/day/4/4,25,34.jpg",
+        "bounds": {
+          "min": [
+            1024.0,
+            3072.0
+          ],
+          "max": [
+            1536.0,
+            3584.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.25.35",
+        "url": "/gta6-reference/tiles/day/4/4,25,35.jpg",
+        "bounds": {
+          "min": [
+            1536.0,
+            3072.0
+          ],
+          "max": [
+            2048.0,
+            3584.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.25.36",
+        "url": "/gta6-reference/tiles/day/4/4,25,36.jpg",
+        "bounds": {
+          "min": [
+            2048.0,
+            3072.0
+          ],
+          "max": [
+            2560.0,
+            3584.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.25.37",
+        "url": "/gta6-reference/tiles/day/4/4,25,37.jpg",
+        "bounds": {
+          "min": [
+            2560.0,
+            3072.0
+          ],
+          "max": [
+            3072.0,
+            3584.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.25.38",
+        "url": "/gta6-reference/tiles/day/4/4,25,38.jpg",
+        "bounds": {
+          "min": [
+            3072.0,
+            3072.0
+          ],
+          "max": [
+            3584.0,
+            3584.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.25.39",
+        "url": "/gta6-reference/tiles/day/4/4,25,39.jpg",
+        "bounds": {
+          "min": [
+            3584.0,
+            3072.0
+          ],
+          "max": [
+            4096.0,
+            3584.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.25.40",
+        "url": "/gta6-reference/tiles/day/4/4,25,40.jpg",
+        "bounds": {
+          "min": [
+            4096.0,
+            3072.0
+          ],
+          "max": [
+            4608.0,
+            3584.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.26.28",
+        "url": "/gta6-reference/tiles/day/4/4,26,28.jpg",
+        "bounds": {
+          "min": [
+            -2048.0,
+            2560.0
+          ],
+          "max": [
+            -1536.0,
+            3072.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.26.29",
+        "url": "/gta6-reference/tiles/day/4/4,26,29.jpg",
+        "bounds": {
+          "min": [
+            -1536.0,
+            2560.0
+          ],
+          "max": [
+            -1024.0,
+            3072.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.26.30",
+        "url": "/gta6-reference/tiles/day/4/4,26,30.jpg",
+        "bounds": {
+          "min": [
+            -1024.0,
+            2560.0
+          ],
+          "max": [
+            -512.0,
+            3072.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.26.31",
+        "url": "/gta6-reference/tiles/day/4/4,26,31.jpg",
+        "bounds": {
+          "min": [
+            -512.0,
+            2560.0
+          ],
+          "max": [
+            0.0,
+            3072.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.26.32",
+        "url": "/gta6-reference/tiles/day/4/4,26,32.jpg",
+        "bounds": {
+          "min": [
+            0.0,
+            2560.0
+          ],
+          "max": [
+            512.0,
+            3072.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.26.33",
+        "url": "/gta6-reference/tiles/day/4/4,26,33.jpg",
+        "bounds": {
+          "min": [
+            512.0,
+            2560.0
+          ],
+          "max": [
+            1024.0,
+            3072.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.26.34",
+        "url": "/gta6-reference/tiles/day/4/4,26,34.jpg",
+        "bounds": {
+          "min": [
+            1024.0,
+            2560.0
+          ],
+          "max": [
+            1536.0,
+            3072.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.26.35",
+        "url": "/gta6-reference/tiles/day/4/4,26,35.jpg",
+        "bounds": {
+          "min": [
+            1536.0,
+            2560.0
+          ],
+          "max": [
+            2048.0,
+            3072.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.26.36",
+        "url": "/gta6-reference/tiles/day/4/4,26,36.jpg",
+        "bounds": {
+          "min": [
+            2048.0,
+            2560.0
+          ],
+          "max": [
+            2560.0,
+            3072.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.26.37",
+        "url": "/gta6-reference/tiles/day/4/4,26,37.jpg",
+        "bounds": {
+          "min": [
+            2560.0,
+            2560.0
+          ],
+          "max": [
+            3072.0,
+            3072.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.26.38",
+        "url": "/gta6-reference/tiles/day/4/4,26,38.jpg",
+        "bounds": {
+          "min": [
+            3072.0,
+            2560.0
+          ],
+          "max": [
+            3584.0,
+            3072.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.26.39",
+        "url": "/gta6-reference/tiles/day/4/4,26,39.jpg",
+        "bounds": {
+          "min": [
+            3584.0,
+            2560.0
+          ],
+          "max": [
+            4096.0,
+            3072.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.26.40",
+        "url": "/gta6-reference/tiles/day/4/4,26,40.jpg",
+        "bounds": {
+          "min": [
+            4096.0,
+            2560.0
+          ],
+          "max": [
+            4608.0,
+            3072.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.27.28",
+        "url": "/gta6-reference/tiles/day/4/4,27,28.jpg",
+        "bounds": {
+          "min": [
+            -2048.0,
+            2048.0
+          ],
+          "max": [
+            -1536.0,
+            2560.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.27.29",
+        "url": "/gta6-reference/tiles/day/4/4,27,29.jpg",
+        "bounds": {
+          "min": [
+            -1536.0,
+            2048.0
+          ],
+          "max": [
+            -1024.0,
+            2560.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.27.30",
+        "url": "/gta6-reference/tiles/day/4/4,27,30.jpg",
+        "bounds": {
+          "min": [
+            -1024.0,
+            2048.0
+          ],
+          "max": [
+            -512.0,
+            2560.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.27.31",
+        "url": "/gta6-reference/tiles/day/4/4,27,31.jpg",
+        "bounds": {
+          "min": [
+            -512.0,
+            2048.0
+          ],
+          "max": [
+            0.0,
+            2560.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.27.32",
+        "url": "/gta6-reference/tiles/day/4/4,27,32.jpg",
+        "bounds": {
+          "min": [
+            0.0,
+            2048.0
+          ],
+          "max": [
+            512.0,
+            2560.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.27.33",
+        "url": "/gta6-reference/tiles/day/4/4,27,33.jpg",
+        "bounds": {
+          "min": [
+            512.0,
+            2048.0
+          ],
+          "max": [
+            1024.0,
+            2560.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.27.34",
+        "url": "/gta6-reference/tiles/day/4/4,27,34.jpg",
+        "bounds": {
+          "min": [
+            1024.0,
+            2048.0
+          ],
+          "max": [
+            1536.0,
+            2560.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.27.35",
+        "url": "/gta6-reference/tiles/day/4/4,27,35.jpg",
+        "bounds": {
+          "min": [
+            1536.0,
+            2048.0
+          ],
+          "max": [
+            2048.0,
+            2560.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.27.36",
+        "url": "/gta6-reference/tiles/day/4/4,27,36.jpg",
+        "bounds": {
+          "min": [
+            2048.0,
+            2048.0
+          ],
+          "max": [
+            2560.0,
+            2560.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.27.37",
+        "url": "/gta6-reference/tiles/day/4/4,27,37.jpg",
+        "bounds": {
+          "min": [
+            2560.0,
+            2048.0
+          ],
+          "max": [
+            3072.0,
+            2560.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.27.38",
+        "url": "/gta6-reference/tiles/day/4/4,27,38.jpg",
+        "bounds": {
+          "min": [
+            3072.0,
+            2048.0
+          ],
+          "max": [
+            3584.0,
+            2560.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.27.39",
+        "url": "/gta6-reference/tiles/day/4/4,27,39.jpg",
+        "bounds": {
+          "min": [
+            3584.0,
+            2048.0
+          ],
+          "max": [
+            4096.0,
+            2560.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.27.40",
+        "url": "/gta6-reference/tiles/day/4/4,27,40.jpg",
+        "bounds": {
+          "min": [
+            4096.0,
+            2048.0
+          ],
+          "max": [
+            4608.0,
+            2560.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.28.28",
+        "url": "/gta6-reference/tiles/day/4/4,28,28.jpg",
+        "bounds": {
+          "min": [
+            -2048.0,
+            1536.0
+          ],
+          "max": [
+            -1536.0,
+            2048.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.28.29",
+        "url": "/gta6-reference/tiles/day/4/4,28,29.jpg",
+        "bounds": {
+          "min": [
+            -1536.0,
+            1536.0
+          ],
+          "max": [
+            -1024.0,
+            2048.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.28.30",
+        "url": "/gta6-reference/tiles/day/4/4,28,30.jpg",
+        "bounds": {
+          "min": [
+            -1024.0,
+            1536.0
+          ],
+          "max": [
+            -512.0,
+            2048.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.28.31",
+        "url": "/gta6-reference/tiles/day/4/4,28,31.jpg",
+        "bounds": {
+          "min": [
+            -512.0,
+            1536.0
+          ],
+          "max": [
+            0.0,
+            2048.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.28.32",
+        "url": "/gta6-reference/tiles/day/4/4,28,32.jpg",
+        "bounds": {
+          "min": [
+            0.0,
+            1536.0
+          ],
+          "max": [
+            512.0,
+            2048.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.28.33",
+        "url": "/gta6-reference/tiles/day/4/4,28,33.jpg",
+        "bounds": {
+          "min": [
+            512.0,
+            1536.0
+          ],
+          "max": [
+            1024.0,
+            2048.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.28.34",
+        "url": "/gta6-reference/tiles/day/4/4,28,34.jpg",
+        "bounds": {
+          "min": [
+            1024.0,
+            1536.0
+          ],
+          "max": [
+            1536.0,
+            2048.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.28.35",
+        "url": "/gta6-reference/tiles/day/4/4,28,35.jpg",
+        "bounds": {
+          "min": [
+            1536.0,
+            1536.0
+          ],
+          "max": [
+            2048.0,
+            2048.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.28.36",
+        "url": "/gta6-reference/tiles/day/4/4,28,36.jpg",
+        "bounds": {
+          "min": [
+            2048.0,
+            1536.0
+          ],
+          "max": [
+            2560.0,
+            2048.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.28.37",
+        "url": "/gta6-reference/tiles/day/4/4,28,37.jpg",
+        "bounds": {
+          "min": [
+            2560.0,
+            1536.0
+          ],
+          "max": [
+            3072.0,
+            2048.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.28.38",
+        "url": "/gta6-reference/tiles/day/4/4,28,38.jpg",
+        "bounds": {
+          "min": [
+            3072.0,
+            1536.0
+          ],
+          "max": [
+            3584.0,
+            2048.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.28.39",
+        "url": "/gta6-reference/tiles/day/4/4,28,39.jpg",
+        "bounds": {
+          "min": [
+            3584.0,
+            1536.0
+          ],
+          "max": [
+            4096.0,
+            2048.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.28.40",
+        "url": "/gta6-reference/tiles/day/4/4,28,40.jpg",
+        "bounds": {
+          "min": [
+            4096.0,
+            1536.0
+          ],
+          "max": [
+            4608.0,
+            2048.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.29.28",
+        "url": "/gta6-reference/tiles/day/4/4,29,28.jpg",
+        "bounds": {
+          "min": [
+            -2048.0,
+            1024.0
+          ],
+          "max": [
+            -1536.0,
+            1536.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.29.29",
+        "url": "/gta6-reference/tiles/day/4/4,29,29.jpg",
+        "bounds": {
+          "min": [
+            -1536.0,
+            1024.0
+          ],
+          "max": [
+            -1024.0,
+            1536.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.29.30",
+        "url": "/gta6-reference/tiles/day/4/4,29,30.jpg",
+        "bounds": {
+          "min": [
+            -1024.0,
+            1024.0
+          ],
+          "max": [
+            -512.0,
+            1536.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.29.31",
+        "url": "/gta6-reference/tiles/day/4/4,29,31.jpg",
+        "bounds": {
+          "min": [
+            -512.0,
+            1024.0
+          ],
+          "max": [
+            0.0,
+            1536.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.29.32",
+        "url": "/gta6-reference/tiles/day/4/4,29,32.jpg",
+        "bounds": {
+          "min": [
+            0.0,
+            1024.0
+          ],
+          "max": [
+            512.0,
+            1536.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.29.33",
+        "url": "/gta6-reference/tiles/day/4/4,29,33.jpg",
+        "bounds": {
+          "min": [
+            512.0,
+            1024.0
+          ],
+          "max": [
+            1024.0,
+            1536.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.29.34",
+        "url": "/gta6-reference/tiles/day/4/4,29,34.jpg",
+        "bounds": {
+          "min": [
+            1024.0,
+            1024.0
+          ],
+          "max": [
+            1536.0,
+            1536.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.29.35",
+        "url": "/gta6-reference/tiles/day/4/4,29,35.jpg",
+        "bounds": {
+          "min": [
+            1536.0,
+            1024.0
+          ],
+          "max": [
+            2048.0,
+            1536.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.29.36",
+        "url": "/gta6-reference/tiles/day/4/4,29,36.jpg",
+        "bounds": {
+          "min": [
+            2048.0,
+            1024.0
+          ],
+          "max": [
+            2560.0,
+            1536.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.29.37",
+        "url": "/gta6-reference/tiles/day/4/4,29,37.jpg",
+        "bounds": {
+          "min": [
+            2560.0,
+            1024.0
+          ],
+          "max": [
+            3072.0,
+            1536.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.29.38",
+        "url": "/gta6-reference/tiles/day/4/4,29,38.jpg",
+        "bounds": {
+          "min": [
+            3072.0,
+            1024.0
+          ],
+          "max": [
+            3584.0,
+            1536.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.29.39",
+        "url": "/gta6-reference/tiles/day/4/4,29,39.jpg",
+        "bounds": {
+          "min": [
+            3584.0,
+            1024.0
+          ],
+          "max": [
+            4096.0,
+            1536.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.29.40",
+        "url": "/gta6-reference/tiles/day/4/4,29,40.jpg",
+        "bounds": {
+          "min": [
+            4096.0,
+            1024.0
+          ],
+          "max": [
+            4608.0,
+            1536.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.30.28",
+        "url": "/gta6-reference/tiles/day/4/4,30,28.jpg",
+        "bounds": {
+          "min": [
+            -2048.0,
+            512.0
+          ],
+          "max": [
+            -1536.0,
+            1024.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.30.29",
+        "url": "/gta6-reference/tiles/day/4/4,30,29.jpg",
+        "bounds": {
+          "min": [
+            -1536.0,
+            512.0
+          ],
+          "max": [
+            -1024.0,
+            1024.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.30.30",
+        "url": "/gta6-reference/tiles/day/4/4,30,30.jpg",
+        "bounds": {
+          "min": [
+            -1024.0,
+            512.0
+          ],
+          "max": [
+            -512.0,
+            1024.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.30.31",
+        "url": "/gta6-reference/tiles/day/4/4,30,31.jpg",
+        "bounds": {
+          "min": [
+            -512.0,
+            512.0
+          ],
+          "max": [
+            0.0,
+            1024.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.30.32",
+        "url": "/gta6-reference/tiles/day/4/4,30,32.jpg",
+        "bounds": {
+          "min": [
+            0.0,
+            512.0
+          ],
+          "max": [
+            512.0,
+            1024.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.30.33",
+        "url": "/gta6-reference/tiles/day/4/4,30,33.jpg",
+        "bounds": {
+          "min": [
+            512.0,
+            512.0
+          ],
+          "max": [
+            1024.0,
+            1024.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.30.34",
+        "url": "/gta6-reference/tiles/day/4/4,30,34.jpg",
+        "bounds": {
+          "min": [
+            1024.0,
+            512.0
+          ],
+          "max": [
+            1536.0,
+            1024.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.30.35",
+        "url": "/gta6-reference/tiles/day/4/4,30,35.jpg",
+        "bounds": {
+          "min": [
+            1536.0,
+            512.0
+          ],
+          "max": [
+            2048.0,
+            1024.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.30.36",
+        "url": "/gta6-reference/tiles/day/4/4,30,36.jpg",
+        "bounds": {
+          "min": [
+            2048.0,
+            512.0
+          ],
+          "max": [
+            2560.0,
+            1024.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.30.37",
+        "url": "/gta6-reference/tiles/day/4/4,30,37.jpg",
+        "bounds": {
+          "min": [
+            2560.0,
+            512.0
+          ],
+          "max": [
+            3072.0,
+            1024.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.30.38",
+        "url": "/gta6-reference/tiles/day/4/4,30,38.jpg",
+        "bounds": {
+          "min": [
+            3072.0,
+            512.0
+          ],
+          "max": [
+            3584.0,
+            1024.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.30.39",
+        "url": "/gta6-reference/tiles/day/4/4,30,39.jpg",
+        "bounds": {
+          "min": [
+            3584.0,
+            512.0
+          ],
+          "max": [
+            4096.0,
+            1024.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.30.40",
+        "url": "/gta6-reference/tiles/day/4/4,30,40.jpg",
+        "bounds": {
+          "min": [
+            4096.0,
+            512.0
+          ],
+          "max": [
+            4608.0,
+            1024.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.31.28",
+        "url": "/gta6-reference/tiles/day/4/4,31,28.jpg",
+        "bounds": {
+          "min": [
+            -2048.0,
+            0.0
+          ],
+          "max": [
+            -1536.0,
+            512.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.31.29",
+        "url": "/gta6-reference/tiles/day/4/4,31,29.jpg",
+        "bounds": {
+          "min": [
+            -1536.0,
+            0.0
+          ],
+          "max": [
+            -1024.0,
+            512.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.31.30",
+        "url": "/gta6-reference/tiles/day/4/4,31,30.jpg",
+        "bounds": {
+          "min": [
+            -1024.0,
+            0.0
+          ],
+          "max": [
+            -512.0,
+            512.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.31.31",
+        "url": "/gta6-reference/tiles/day/4/4,31,31.jpg",
+        "bounds": {
+          "min": [
+            -512.0,
+            0.0
+          ],
+          "max": [
+            0.0,
+            512.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.31.32",
+        "url": "/gta6-reference/tiles/day/4/4,31,32.jpg",
+        "bounds": {
+          "min": [
+            0.0,
+            0.0
+          ],
+          "max": [
+            512.0,
+            512.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.31.33",
+        "url": "/gta6-reference/tiles/day/4/4,31,33.jpg",
+        "bounds": {
+          "min": [
+            512.0,
+            0.0
+          ],
+          "max": [
+            1024.0,
+            512.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.31.34",
+        "url": "/gta6-reference/tiles/day/4/4,31,34.jpg",
+        "bounds": {
+          "min": [
+            1024.0,
+            0.0
+          ],
+          "max": [
+            1536.0,
+            512.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.31.35",
+        "url": "/gta6-reference/tiles/day/4/4,31,35.jpg",
+        "bounds": {
+          "min": [
+            1536.0,
+            0.0
+          ],
+          "max": [
+            2048.0,
+            512.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.31.36",
+        "url": "/gta6-reference/tiles/day/4/4,31,36.jpg",
+        "bounds": {
+          "min": [
+            2048.0,
+            0.0
+          ],
+          "max": [
+            2560.0,
+            512.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.31.37",
+        "url": "/gta6-reference/tiles/day/4/4,31,37.jpg",
+        "bounds": {
+          "min": [
+            2560.0,
+            0.0
+          ],
+          "max": [
+            3072.0,
+            512.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.31.38",
+        "url": "/gta6-reference/tiles/day/4/4,31,38.jpg",
+        "bounds": {
+          "min": [
+            3072.0,
+            0.0
+          ],
+          "max": [
+            3584.0,
+            512.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.31.39",
+        "url": "/gta6-reference/tiles/day/4/4,31,39.jpg",
+        "bounds": {
+          "min": [
+            3584.0,
+            0.0
+          ],
+          "max": [
+            4096.0,
+            512.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.31.40",
+        "url": "/gta6-reference/tiles/day/4/4,31,40.jpg",
+        "bounds": {
+          "min": [
+            4096.0,
+            0.0
+          ],
+          "max": [
+            4608.0,
+            512.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.32.28",
+        "url": "/gta6-reference/tiles/day/4/4,32,28.jpg",
+        "bounds": {
+          "min": [
+            -2048.0,
+            -512.0
+          ],
+          "max": [
+            -1536.0,
+            0.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.32.29",
+        "url": "/gta6-reference/tiles/day/4/4,32,29.jpg",
+        "bounds": {
+          "min": [
+            -1536.0,
+            -512.0
+          ],
+          "max": [
+            -1024.0,
+            0.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.32.30",
+        "url": "/gta6-reference/tiles/day/4/4,32,30.jpg",
+        "bounds": {
+          "min": [
+            -1024.0,
+            -512.0
+          ],
+          "max": [
+            -512.0,
+            0.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.32.31",
+        "url": "/gta6-reference/tiles/day/4/4,32,31.jpg",
+        "bounds": {
+          "min": [
+            -512.0,
+            -512.0
+          ],
+          "max": [
+            0.0,
+            0.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.32.32",
+        "url": "/gta6-reference/tiles/day/4/4,32,32.jpg",
+        "bounds": {
+          "min": [
+            0.0,
+            -512.0
+          ],
+          "max": [
+            512.0,
+            0.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.32.33",
+        "url": "/gta6-reference/tiles/day/4/4,32,33.jpg",
+        "bounds": {
+          "min": [
+            512.0,
+            -512.0
+          ],
+          "max": [
+            1024.0,
+            0.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.32.34",
+        "url": "/gta6-reference/tiles/day/4/4,32,34.jpg",
+        "bounds": {
+          "min": [
+            1024.0,
+            -512.0
+          ],
+          "max": [
+            1536.0,
+            0.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.32.35",
+        "url": "/gta6-reference/tiles/day/4/4,32,35.jpg",
+        "bounds": {
+          "min": [
+            1536.0,
+            -512.0
+          ],
+          "max": [
+            2048.0,
+            0.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.32.36",
+        "url": "/gta6-reference/tiles/day/4/4,32,36.jpg",
+        "bounds": {
+          "min": [
+            2048.0,
+            -512.0
+          ],
+          "max": [
+            2560.0,
+            0.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.32.37",
+        "url": "/gta6-reference/tiles/day/4/4,32,37.jpg",
+        "bounds": {
+          "min": [
+            2560.0,
+            -512.0
+          ],
+          "max": [
+            3072.0,
+            0.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.32.38",
+        "url": "/gta6-reference/tiles/day/4/4,32,38.jpg",
+        "bounds": {
+          "min": [
+            3072.0,
+            -512.0
+          ],
+          "max": [
+            3584.0,
+            0.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.32.39",
+        "url": "/gta6-reference/tiles/day/4/4,32,39.jpg",
+        "bounds": {
+          "min": [
+            3584.0,
+            -512.0
+          ],
+          "max": [
+            4096.0,
+            0.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.32.40",
+        "url": "/gta6-reference/tiles/day/4/4,32,40.jpg",
+        "bounds": {
+          "min": [
+            4096.0,
+            -512.0
+          ],
+          "max": [
+            4608.0,
+            0.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.33.28",
+        "url": "/gta6-reference/tiles/day/4/4,33,28.jpg",
+        "bounds": {
+          "min": [
+            -2048.0,
+            -1024.0
+          ],
+          "max": [
+            -1536.0,
+            -512.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.33.29",
+        "url": "/gta6-reference/tiles/day/4/4,33,29.jpg",
+        "bounds": {
+          "min": [
+            -1536.0,
+            -1024.0
+          ],
+          "max": [
+            -1024.0,
+            -512.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.33.30",
+        "url": "/gta6-reference/tiles/day/4/4,33,30.jpg",
+        "bounds": {
+          "min": [
+            -1024.0,
+            -1024.0
+          ],
+          "max": [
+            -512.0,
+            -512.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.33.31",
+        "url": "/gta6-reference/tiles/day/4/4,33,31.jpg",
+        "bounds": {
+          "min": [
+            -512.0,
+            -1024.0
+          ],
+          "max": [
+            0.0,
+            -512.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.33.32",
+        "url": "/gta6-reference/tiles/day/4/4,33,32.jpg",
+        "bounds": {
+          "min": [
+            0.0,
+            -1024.0
+          ],
+          "max": [
+            512.0,
+            -512.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.33.33",
+        "url": "/gta6-reference/tiles/day/4/4,33,33.jpg",
+        "bounds": {
+          "min": [
+            512.0,
+            -1024.0
+          ],
+          "max": [
+            1024.0,
+            -512.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.33.34",
+        "url": "/gta6-reference/tiles/day/4/4,33,34.jpg",
+        "bounds": {
+          "min": [
+            1024.0,
+            -1024.0
+          ],
+          "max": [
+            1536.0,
+            -512.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.33.35",
+        "url": "/gta6-reference/tiles/day/4/4,33,35.jpg",
+        "bounds": {
+          "min": [
+            1536.0,
+            -1024.0
+          ],
+          "max": [
+            2048.0,
+            -512.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.33.36",
+        "url": "/gta6-reference/tiles/day/4/4,33,36.jpg",
+        "bounds": {
+          "min": [
+            2048.0,
+            -1024.0
+          ],
+          "max": [
+            2560.0,
+            -512.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.33.37",
+        "url": "/gta6-reference/tiles/day/4/4,33,37.jpg",
+        "bounds": {
+          "min": [
+            2560.0,
+            -1024.0
+          ],
+          "max": [
+            3072.0,
+            -512.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.33.38",
+        "url": "/gta6-reference/tiles/day/4/4,33,38.jpg",
+        "bounds": {
+          "min": [
+            3072.0,
+            -1024.0
+          ],
+          "max": [
+            3584.0,
+            -512.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.33.39",
+        "url": "/gta6-reference/tiles/day/4/4,33,39.jpg",
+        "bounds": {
+          "min": [
+            3584.0,
+            -1024.0
+          ],
+          "max": [
+            4096.0,
+            -512.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.33.40",
+        "url": "/gta6-reference/tiles/day/4/4,33,40.jpg",
+        "bounds": {
+          "min": [
+            4096.0,
+            -1024.0
+          ],
+          "max": [
+            4608.0,
+            -512.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.34.28",
+        "url": "/gta6-reference/tiles/day/4/4,34,28.jpg",
+        "bounds": {
+          "min": [
+            -2048.0,
+            -1536.0
+          ],
+          "max": [
+            -1536.0,
+            -1024.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.34.29",
+        "url": "/gta6-reference/tiles/day/4/4,34,29.jpg",
+        "bounds": {
+          "min": [
+            -1536.0,
+            -1536.0
+          ],
+          "max": [
+            -1024.0,
+            -1024.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.34.30",
+        "url": "/gta6-reference/tiles/day/4/4,34,30.jpg",
+        "bounds": {
+          "min": [
+            -1024.0,
+            -1536.0
+          ],
+          "max": [
+            -512.0,
+            -1024.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.34.31",
+        "url": "/gta6-reference/tiles/day/4/4,34,31.jpg",
+        "bounds": {
+          "min": [
+            -512.0,
+            -1536.0
+          ],
+          "max": [
+            0.0,
+            -1024.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.34.32",
+        "url": "/gta6-reference/tiles/day/4/4,34,32.jpg",
+        "bounds": {
+          "min": [
+            0.0,
+            -1536.0
+          ],
+          "max": [
+            512.0,
+            -1024.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.34.33",
+        "url": "/gta6-reference/tiles/day/4/4,34,33.jpg",
+        "bounds": {
+          "min": [
+            512.0,
+            -1536.0
+          ],
+          "max": [
+            1024.0,
+            -1024.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.34.34",
+        "url": "/gta6-reference/tiles/day/4/4,34,34.jpg",
+        "bounds": {
+          "min": [
+            1024.0,
+            -1536.0
+          ],
+          "max": [
+            1536.0,
+            -1024.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.34.35",
+        "url": "/gta6-reference/tiles/day/4/4,34,35.jpg",
+        "bounds": {
+          "min": [
+            1536.0,
+            -1536.0
+          ],
+          "max": [
+            2048.0,
+            -1024.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.34.36",
+        "url": "/gta6-reference/tiles/day/4/4,34,36.jpg",
+        "bounds": {
+          "min": [
+            2048.0,
+            -1536.0
+          ],
+          "max": [
+            2560.0,
+            -1024.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.34.37",
+        "url": "/gta6-reference/tiles/day/4/4,34,37.jpg",
+        "bounds": {
+          "min": [
+            2560.0,
+            -1536.0
+          ],
+          "max": [
+            3072.0,
+            -1024.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.34.38",
+        "url": "/gta6-reference/tiles/day/4/4,34,38.jpg",
+        "bounds": {
+          "min": [
+            3072.0,
+            -1536.0
+          ],
+          "max": [
+            3584.0,
+            -1024.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.34.39",
+        "url": "/gta6-reference/tiles/day/4/4,34,39.jpg",
+        "bounds": {
+          "min": [
+            3584.0,
+            -1536.0
+          ],
+          "max": [
+            4096.0,
+            -1024.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.34.40",
+        "url": "/gta6-reference/tiles/day/4/4,34,40.jpg",
+        "bounds": {
+          "min": [
+            4096.0,
+            -1536.0
+          ],
+          "max": [
+            4608.0,
+            -1024.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.35.28",
+        "url": "/gta6-reference/tiles/day/4/4,35,28.jpg",
+        "bounds": {
+          "min": [
+            -2048.0,
+            -2048.0
+          ],
+          "max": [
+            -1536.0,
+            -1536.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.35.29",
+        "url": "/gta6-reference/tiles/day/4/4,35,29.jpg",
+        "bounds": {
+          "min": [
+            -1536.0,
+            -2048.0
+          ],
+          "max": [
+            -1024.0,
+            -1536.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.35.30",
+        "url": "/gta6-reference/tiles/day/4/4,35,30.jpg",
+        "bounds": {
+          "min": [
+            -1024.0,
+            -2048.0
+          ],
+          "max": [
+            -512.0,
+            -1536.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.35.31",
+        "url": "/gta6-reference/tiles/day/4/4,35,31.jpg",
+        "bounds": {
+          "min": [
+            -512.0,
+            -2048.0
+          ],
+          "max": [
+            0.0,
+            -1536.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.35.32",
+        "url": "/gta6-reference/tiles/day/4/4,35,32.jpg",
+        "bounds": {
+          "min": [
+            0.0,
+            -2048.0
+          ],
+          "max": [
+            512.0,
+            -1536.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.35.33",
+        "url": "/gta6-reference/tiles/day/4/4,35,33.jpg",
+        "bounds": {
+          "min": [
+            512.0,
+            -2048.0
+          ],
+          "max": [
+            1024.0,
+            -1536.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.35.34",
+        "url": "/gta6-reference/tiles/day/4/4,35,34.jpg",
+        "bounds": {
+          "min": [
+            1024.0,
+            -2048.0
+          ],
+          "max": [
+            1536.0,
+            -1536.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.35.35",
+        "url": "/gta6-reference/tiles/day/4/4,35,35.jpg",
+        "bounds": {
+          "min": [
+            1536.0,
+            -2048.0
+          ],
+          "max": [
+            2048.0,
+            -1536.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.35.36",
+        "url": "/gta6-reference/tiles/day/4/4,35,36.jpg",
+        "bounds": {
+          "min": [
+            2048.0,
+            -2048.0
+          ],
+          "max": [
+            2560.0,
+            -1536.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.35.37",
+        "url": "/gta6-reference/tiles/day/4/4,35,37.jpg",
+        "bounds": {
+          "min": [
+            2560.0,
+            -2048.0
+          ],
+          "max": [
+            3072.0,
+            -1536.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.35.38",
+        "url": "/gta6-reference/tiles/day/4/4,35,38.jpg",
+        "bounds": {
+          "min": [
+            3072.0,
+            -2048.0
+          ],
+          "max": [
+            3584.0,
+            -1536.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.35.39",
+        "url": "/gta6-reference/tiles/day/4/4,35,39.jpg",
+        "bounds": {
+          "min": [
+            3584.0,
+            -2048.0
+          ],
+          "max": [
+            4096.0,
+            -1536.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.35.40",
+        "url": "/gta6-reference/tiles/day/4/4,35,40.jpg",
+        "bounds": {
+          "min": [
+            4096.0,
+            -2048.0
+          ],
+          "max": [
+            4608.0,
+            -1536.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.36.28",
+        "url": "/gta6-reference/tiles/day/4/4,36,28.jpg",
+        "bounds": {
+          "min": [
+            -2048.0,
+            -2560.0
+          ],
+          "max": [
+            -1536.0,
+            -2048.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.36.29",
+        "url": "/gta6-reference/tiles/day/4/4,36,29.jpg",
+        "bounds": {
+          "min": [
+            -1536.0,
+            -2560.0
+          ],
+          "max": [
+            -1024.0,
+            -2048.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.36.30",
+        "url": "/gta6-reference/tiles/day/4/4,36,30.jpg",
+        "bounds": {
+          "min": [
+            -1024.0,
+            -2560.0
+          ],
+          "max": [
+            -512.0,
+            -2048.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.36.31",
+        "url": "/gta6-reference/tiles/day/4/4,36,31.jpg",
+        "bounds": {
+          "min": [
+            -512.0,
+            -2560.0
+          ],
+          "max": [
+            0.0,
+            -2048.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.36.32",
+        "url": "/gta6-reference/tiles/day/4/4,36,32.jpg",
+        "bounds": {
+          "min": [
+            0.0,
+            -2560.0
+          ],
+          "max": [
+            512.0,
+            -2048.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.36.33",
+        "url": "/gta6-reference/tiles/day/4/4,36,33.jpg",
+        "bounds": {
+          "min": [
+            512.0,
+            -2560.0
+          ],
+          "max": [
+            1024.0,
+            -2048.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.36.34",
+        "url": "/gta6-reference/tiles/day/4/4,36,34.jpg",
+        "bounds": {
+          "min": [
+            1024.0,
+            -2560.0
+          ],
+          "max": [
+            1536.0,
+            -2048.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.36.35",
+        "url": "/gta6-reference/tiles/day/4/4,36,35.jpg",
+        "bounds": {
+          "min": [
+            1536.0,
+            -2560.0
+          ],
+          "max": [
+            2048.0,
+            -2048.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.36.36",
+        "url": "/gta6-reference/tiles/day/4/4,36,36.jpg",
+        "bounds": {
+          "min": [
+            2048.0,
+            -2560.0
+          ],
+          "max": [
+            2560.0,
+            -2048.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.36.37",
+        "url": "/gta6-reference/tiles/day/4/4,36,37.jpg",
+        "bounds": {
+          "min": [
+            2560.0,
+            -2560.0
+          ],
+          "max": [
+            3072.0,
+            -2048.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.36.38",
+        "url": "/gta6-reference/tiles/day/4/4,36,38.jpg",
+        "bounds": {
+          "min": [
+            3072.0,
+            -2560.0
+          ],
+          "max": [
+            3584.0,
+            -2048.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.36.39",
+        "url": "/gta6-reference/tiles/day/4/4,36,39.jpg",
+        "bounds": {
+          "min": [
+            3584.0,
+            -2560.0
+          ],
+          "max": [
+            4096.0,
+            -2048.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.36.40",
+        "url": "/gta6-reference/tiles/day/4/4,36,40.jpg",
+        "bounds": {
+          "min": [
+            4096.0,
+            -2560.0
+          ],
+          "max": [
+            4608.0,
+            -2048.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.37.28",
+        "url": "/gta6-reference/tiles/day/4/4,37,28.jpg",
+        "bounds": {
+          "min": [
+            -2048.0,
+            -3072.0
+          ],
+          "max": [
+            -1536.0,
+            -2560.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.37.29",
+        "url": "/gta6-reference/tiles/day/4/4,37,29.jpg",
+        "bounds": {
+          "min": [
+            -1536.0,
+            -3072.0
+          ],
+          "max": [
+            -1024.0,
+            -2560.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.37.30",
+        "url": "/gta6-reference/tiles/day/4/4,37,30.jpg",
+        "bounds": {
+          "min": [
+            -1024.0,
+            -3072.0
+          ],
+          "max": [
+            -512.0,
+            -2560.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.37.31",
+        "url": "/gta6-reference/tiles/day/4/4,37,31.jpg",
+        "bounds": {
+          "min": [
+            -512.0,
+            -3072.0
+          ],
+          "max": [
+            0.0,
+            -2560.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.37.32",
+        "url": "/gta6-reference/tiles/day/4/4,37,32.jpg",
+        "bounds": {
+          "min": [
+            0.0,
+            -3072.0
+          ],
+          "max": [
+            512.0,
+            -2560.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.37.33",
+        "url": "/gta6-reference/tiles/day/4/4,37,33.jpg",
+        "bounds": {
+          "min": [
+            512.0,
+            -3072.0
+          ],
+          "max": [
+            1024.0,
+            -2560.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.37.34",
+        "url": "/gta6-reference/tiles/day/4/4,37,34.jpg",
+        "bounds": {
+          "min": [
+            1024.0,
+            -3072.0
+          ],
+          "max": [
+            1536.0,
+            -2560.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.37.35",
+        "url": "/gta6-reference/tiles/day/4/4,37,35.jpg",
+        "bounds": {
+          "min": [
+            1536.0,
+            -3072.0
+          ],
+          "max": [
+            2048.0,
+            -2560.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.37.36",
+        "url": "/gta6-reference/tiles/day/4/4,37,36.jpg",
+        "bounds": {
+          "min": [
+            2048.0,
+            -3072.0
+          ],
+          "max": [
+            2560.0,
+            -2560.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.37.37",
+        "url": "/gta6-reference/tiles/day/4/4,37,37.jpg",
+        "bounds": {
+          "min": [
+            2560.0,
+            -3072.0
+          ],
+          "max": [
+            3072.0,
+            -2560.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.37.38",
+        "url": "/gta6-reference/tiles/day/4/4,37,38.jpg",
+        "bounds": {
+          "min": [
+            3072.0,
+            -3072.0
+          ],
+          "max": [
+            3584.0,
+            -2560.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.37.39",
+        "url": "/gta6-reference/tiles/day/4/4,37,39.jpg",
+        "bounds": {
+          "min": [
+            3584.0,
+            -3072.0
+          ],
+          "max": [
+            4096.0,
+            -2560.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      },
+      {
+        "id": "gtadb.day.4.37.40",
+        "url": "/gta6-reference/tiles/day/4/4,37,40.jpg",
+        "bounds": {
+          "min": [
+            4096.0,
+            -3072.0
+          ],
+          "max": [
+            4608.0,
+            -2560.0
+          ]
+        },
+        "attribution": {
+          "text": "GTA VI Map Tiles (CC BY 4.0) \u2014 GTADB and contributors",
+          "url": "https://map.gtadb.org"
+        }
+      }
+    ],
+    "source_revision": "c47b7afd83b5578cfd4a8ecda4cb38684eeab658",
+    "source_url": "https://github.com/rolux/gtadb.org",
+    "registration": "tiles_per_side=4*2^z; x grows right; y tile index grows down; game y grows up",
+    "coverage": "99 overview tiles at z2 and a bounded Vice City detail subset at z4; unlisted tiles are not requested",
+    "independent_game_validation": false,
+    "coverage_bounds": {
+      "min": [
+        -12288.0,
+        -10240.0
+      ],
+      "max": [
+        6144.0,
+        12288.0
+      ]
+    },
+    "detail_bounds": {
+      "min": [
+        -2048.0,
+        -3072.0
+      ],
+      "max": [
+        4608.0,
+        6144.0
+      ]
+    },
+    "detail_view_bounds": {
+      "min": [
+        500,
+        0
+      ],
+      "max": [
+        2500,
+        3300
+      ]
+    },
+    "coverage_bounds_note": "An envelope of listed tiles, not a guarantee that every point inside has a tile. The tile inventory is authoritative.",
+    "provenance": {
+      "provider": "gtadb",
+      "tileset": "day",
+      "upstream_origin_claim": "official",
+      "claim_source_url": "https://github.com/rolux/gtadb.org/blob/c47b7afd83b5578cfd4a8ecda4cb38684eeab658/maps/tiles.py",
+      "publisher_image_comparison": "not_performed",
+      "independent_game_validation": false
+    }
+  }
+}

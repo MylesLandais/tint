@@ -4,6 +4,7 @@
     applyCommand, createDefaultGraphNodeRegistry, emptySelection, resolveNodeStatus,
     type GraphCommand, type GraphEdge, type GraphNode, type GraphSelection, type GraphViewport, type Point,
   } from '../../../core/graph'
+  import { fitBounds, movePan as movePanDrag, startPan as startPanDrag, wheelZoomFactor, zoomAt as zoomCamera, type PanDrag } from '../../../core/camera'
   import NodeInspector from './NodeInspector.svelte'
   import type { InteractiveGraphViewProps } from './types'
 
@@ -29,7 +30,8 @@
   let rootElement: HTMLDivElement | null = null
   let canvasElement: HTMLDivElement | null = null
   let formerFocus: HTMLElement | null = null
-  let pan: { id: number; x: number; y: number; camera: GraphViewport; moved: boolean } | null = null
+  const ZOOM_LIMITS = { min: .25, max: 2 }
+  let pan: PanDrag | null = null
   let nodeDrag: { id: number; nodeId: string; x: number; y: number; origin: Point; moved: boolean } | null = null
   let suppressNodeClick: string | null = null
   let focusedNodeId = $state<string | null>(null)
@@ -51,9 +53,7 @@
     const minY = Math.min(...graphDocument.nodes.map((node) => node.position.y))
     const maxX = Math.max(...graphDocument.nodes.map((node) => node.position.x + (node.size?.width ?? 210)))
     const maxY = Math.max(...graphDocument.nodes.map((node) => node.position.y + (node.size?.height ?? 110)))
-    const zoom = Math.max(.25, Math.min(2, (canvasSize.width - 64) / Math.max(1, maxX - minX), (canvasSize.height - 64) / Math.max(1, maxY - minY)))
-    return { x: (canvasSize.width - (maxX - minX) * zoom) / 2 - minX * zoom,
-      y: (canvasSize.height - (maxY - minY) * zoom) / 2 - minY * zoom, zoom }
+    return fitBounds({ minX, minY, maxX, maxY }, canvasSize, { padding: 32, limits: ZOOM_LIMITS })
   }
 
   $effect(() => {
@@ -116,36 +116,33 @@
   }
 
   function zoomAt(factor: number, x = canvasSize.width / 2, y = canvasSize.height / 2) {
-    const zoom = Math.min(2, Math.max(.25, camera.zoom * factor))
-    if (zoom === camera.zoom) return
-    const ratio = zoom / camera.zoom
-    commitCamera({ x: x - (x - camera.x) * ratio, y: y - (y - camera.y) * ratio, zoom })
+    const next = zoomCamera(camera, { x, y }, factor, ZOOM_LIMITS)
+    if (next !== camera) commitCamera(next)
   }
 
   function wheel(event: WheelEvent) {
     event.preventDefault()
     const rect = canvasElement?.getBoundingClientRect()
     if (!rect) return
-    zoomAt(event.deltaY < 0 ? 1.1 : 1 / 1.1, event.clientX - rect.left, event.clientY - rect.top)
+    zoomAt(wheelZoomFactor(event), event.clientX - rect.left, event.clientY - rect.top)
   }
 
   function startPan(event: PointerEvent) {
     if (event.button !== 0 || !(event.target instanceof Element)) return
     if (event.target.closest('button, .edge-hit')) return
-    pan = { id: event.pointerId, x: event.clientX, y: event.clientY, camera: { ...camera }, moved: false }
+    pan = startPanDrag(event.pointerId, { x: event.clientX, y: event.clientY }, camera)
     canvasElement?.setPointerCapture?.(event.pointerId)
   }
 
   function movePan(event: PointerEvent) {
-    if (!pan || event.pointerId !== pan.id) return
-    const dx = event.clientX - pan.x
-    const dy = event.clientY - pan.y
-    if (Math.abs(dx) + Math.abs(dy) > 2) pan.moved = true
-    camera = { ...pan.camera, x: pan.camera.x + dx, y: pan.camera.y + dy }
+    if (!pan || event.pointerId !== pan.pointerId) return
+    const next = movePanDrag(pan, { x: event.clientX, y: event.clientY })
+    pan = next.drag
+    camera = next.camera
   }
 
   function stopPan(event: PointerEvent) {
-    if (!pan || event.pointerId !== pan.id) return
+    if (!pan || event.pointerId !== pan.pointerId) return
     const moved = pan.moved
     pan = null
     canvasElement?.releasePointerCapture?.(event.pointerId)

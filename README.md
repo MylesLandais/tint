@@ -146,7 +146,9 @@ npm install
 npm run dev
 ```
 
-The docs site runs at `http://tint.localhost/` through the local Traefik route. Vite binds directly to `127.0.0.1:45173` and refuses a different port. The Svelte [route registry](src/docs/svelte/routes.ts) controls sidebar navigation, page search, and aliases for older bookmarks. `svelte-docs.html` redirects to `/` while preserving the hash. The Design Lab is at `/design-lab.html`.
+The published docs are at <https://myleslandais.github.io/tint/>. The [Pages workflow](.github/workflows/pages.yml) redeploys them from every release tag pushed to GitHub. Docs pages use mock data or browser storage, so they need no backend.
+
+Locally, the docs site runs at `http://tint.localhost/` through the local Traefik route. Vite binds directly to `127.0.0.1:45173` and refuses a different port. The Svelte [route registry](src/docs/svelte/routes.ts) controls sidebar navigation, page search, and aliases for older bookmarks. `svelte-docs.html` redirects to `/` while preserving the hash. The Design Lab is at `/design-lab.html`.
 
 After changing component imports, regenerate the docs dependency graph:
 
@@ -197,6 +199,8 @@ Tint does not execute regex rules or save profiles. See the
 ## Workspace and releases
 
 The Workspace gateway consumes Tint as a pinned git submodule at `third_party/tint`; published consumers move by package version. Make library changes in this checkout, land them on `dev`, then advance the gateway's submodule pin and run its `npm run check`. The consumer contract test here checks package entry points under a host TypeScript program before a pin or release moves.
+
+Releases are versioned by date as `YYYY.MMDD.N`, where `N` counts releases that day from 0. The first release on 4 December 2026 is `2026.1204.0`, and 5 January 2027 is `2027.105.0` because npm rejects leading zeros. Date versions carry no compatibility promise, so consumers pin an exact version.
 
 To publish, update `version` in `package.json` on `dev`, commit, and push a matching `v<version>` tag to Forgejo. The [release workflow](.forgejo/workflows/release.yml) runs checks and publishes with `FORGEJO_NPM_TOKEN`. `publishConfig` fixes the target registry to Forgejo. More repository history and mirror details are in [docs/git-history.md](docs/git-history.md).
 

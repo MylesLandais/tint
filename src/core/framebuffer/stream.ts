@@ -1,6 +1,18 @@
 import { parseFrameEnvelope, type FrameEncoding, type FrameMode } from './protocol'
 import { rgbaPresenter, type Presenter } from './rgbaPresenter'
 
+/** The part of `WebSocket` a frame stream uses, so hosts can supply another source. */
+export type FrameSocket = {
+  binaryType: BinaryType
+  readonly readyState: number
+  onopen: ((event: Event) => void) | null
+  onmessage: ((event: MessageEvent) => void) | null
+  onclose: ((event: CloseEvent) => void) | null
+  onerror: ((event: Event) => void) | null
+  send(data: string): void
+  close(): void
+}
+
 export type FramebufferStreamOptions = {
   url: string
   accountId: string
@@ -8,6 +20,8 @@ export type FramebufferStreamOptions = {
   mode: FrameMode
   forceWebGL?: boolean
   onContextLost: () => void
+  /** Opens the frame source. Defaults to a `WebSocket` on `url`. */
+  connect?: (url: string) => FrameSocket
 }
 
 /** Account-bound browser stream. UI frameworks only mount and dispose it. */
@@ -15,7 +29,7 @@ export class FramebufferStream {
   private readonly canvas: HTMLCanvasElement
   private readonly options: FramebufferStreamOptions
   private readonly onStatus: (status: string) => void
-  private socket: WebSocket | null = null
+  private socket: FrameSocket | null = null
   private presenter: Presenter | null = null
   private reconnectTimer: ReturnType<typeof setTimeout> | undefined
   private watchdog: ReturnType<typeof setInterval> | undefined
@@ -118,7 +132,7 @@ export class FramebufferStream {
     if (this.disposed || version !== this.version) { presenter.destroy(); return }
     this.presenter = presenter
     try {
-      const socket = new WebSocket(this.options.url)
+      const socket: FrameSocket = this.options.connect?.(this.options.url) ?? new WebSocket(this.options.url)
       socket.binaryType = 'arraybuffer'
       this.socket = socket
       socket.onopen = this.settings

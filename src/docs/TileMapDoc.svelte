@@ -12,7 +12,7 @@
   onMount(() => {
     let active = true
     let unsubscribe = client.subscribe(() => snapshot = client.getSnapshot())
-    void fetch('/pokeforce/map.json')
+    void fetch(`${import.meta.env.BASE_URL}pokeforce/map.json`)
       .then((response) => {
         if (!response.ok) throw new Error(`Map pack request failed: ${response.status}`)
         return response.json() as Promise<PokeforceMapPack>

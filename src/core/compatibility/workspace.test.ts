@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { resolveWorkspaceTarget, workspaceProxyPrefixes } from './workspace'
+import { workspaceProxyPrefixes } from './workspace'
 import { resolveWorkspaceResponsive, workbenchLayout, deriveWorkbenchRows } from './table'
 import { collectionWorkspaceLayout } from '../table/layout'
 import { deriveWorkspaceRows } from '../table/workspace'
@@ -10,9 +10,6 @@ afterEach(() => vi.unstubAllGlobals())
 const sessions = { sessions: [{ account_id: 'alpha' }, { account_id: 'alpha' }, { account_id: '' }, null, { account_id: 1 }, { account_id: 'beta' }] }
 describe('Workspace mixed-version compatibility', () => {
   it('prefers new configuration and explicit false over old values', () => {
-    expect(resolveWorkspaceTarget({ NEBULA_WORKSPACE_URL: 'new', ENDLESS_WORKBENCH_URL: 'old' })).toBe('new')
-    expect(resolveWorkspaceTarget({ ENDLESS_WORKBENCH_URL: 'old' })).toBe('old')
-    expect(resolveWorkspaceTarget({})).toBe('http://127.0.0.1:45177')
     expect(resolveWorkspaceResponsive(false, { workbenchResponsive: true })).toBe(false)
     expect(resolveWorkspaceResponsive(undefined, { workbenchResponsive: true })).toBe(true)
     expect(resolveWorkspaceResponsive(undefined, {})).toBe(false)

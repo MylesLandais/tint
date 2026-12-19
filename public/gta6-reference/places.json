@@ -1,0 +1,87 @@
+{
+  "source_revision": "c47b7afd83b5578cfd4a8ecda4cb38684eeab658",
+  "frame_ref": {
+    "id": "frame.gta6.gtadb",
+    "revision": "1"
+  },
+  "independent_game_validation": false,
+  "places": [
+    {
+      "entity_id": "place.gtadb.L1",
+      "source_id": "gtadb",
+      "record_id": "L1",
+      "label": "Vice Regal Hotel, Washington Beach, Vice Beach",
+      "geometry": {
+        "kind": "point",
+        "position": [
+          1409.40126306379,
+          2803.2135475894142
+        ]
+      },
+      "tags": [
+        "hotel"
+      ],
+      "name_status": "source_reported",
+      "verification": "source_reported",
+      "editable": false
+    },
+    {
+      "entity_id": "place.gtadb.L2",
+      "source_id": "gtadb",
+      "record_id": "L2",
+      "label": "Aichi, Washington Beach, Vice Beach",
+      "geometry": {
+        "kind": "point",
+        "position": [
+          1491.644642010651,
+          2633.3023385608108
+        ]
+      },
+      "tags": [
+        "residential"
+      ],
+      "name_status": "source_reported",
+      "verification": "source_reported",
+      "editable": false
+    },
+    {
+      "entity_id": "place.gtadb.L15",
+      "source_id": "gtadb",
+      "record_id": "L15",
+      "label": "?, Washington Beach, Vice Beach",
+      "geometry": {
+        "kind": "point",
+        "position": [
+          1973.4422339268026,
+          1715.5651119095949
+        ]
+      },
+      "tags": [
+        "construction"
+      ],
+      "name_status": "unknown",
+      "verification": "unconfirmed",
+      "editable": false
+    },
+    {
+      "entity_id": "place.gtadb.L52",
+      "source_id": "gtadb",
+      "record_id": "L52",
+      "label": "Diamond Sands Hotel, Shore Dr, Ocean Beach, Vice Beach",
+      "geometry": {
+        "kind": "point",
+        "position": [
+          1896.4217545099118,
+          277.93680572404116
+        ]
+      },
+      "tags": [
+        "hotel",
+        "unconfirmed"
+      ],
+      "name_status": "source_reported",
+      "verification": "unconfirmed",
+      "editable": false
+    }
+  ]
+}
