@@ -32,9 +32,10 @@
   let timer: ReturnType<typeof setTimeout> | undefined
   let audioOpen = $state(false)
   let settingsOpen = $state(false)
+  let browsing = $state(false)
   let volumeOpen = $state(false)
   const showControls = $derived(!autoHideControls || !snapshot.playing || snapshot.failed || !idle
-    || keyboard || scrubbing || audioOpen || settingsOpen || volumeOpen)
+    || browsing || keyboard || scrubbing || audioOpen || settingsOpen || volumeOpen)
   let playbackSpeed = $state(1)
   let fullscreen = $state(false)
   let theater = $state(false)
@@ -91,7 +92,7 @@
     document.body.style.overflow = 'hidden'
     void tick().then(() => { if (theater) root.focus() })
     const onKeydown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !audioOpen && !settingsOpen && !volumeOpen) { event.preventDefault(); theater = false; return }
+      if (event.key === 'Escape' && !browsing && !audioOpen && !settingsOpen && !volumeOpen) { event.preventDefault(); theater = false; return }
       if (event.key !== 'Tab') return
       const focusable = Array.from(root.querySelectorAll<HTMLElement>('button:not(:disabled), [tabindex="0"], input:not(:disabled)'))
       const first = focusable[0]
@@ -167,13 +168,18 @@
   {#if showControls}
     <div class="chrome">
       {#if snapshot.failed}<p role="alert" class="error">This video could not be played.</p>{/if}
-      <VideoControls position={snapshot.currentTime} duration={snapshot.duration}>
+      <VideoControls position={snapshot.currentTime} duration={snapshot.duration} title={playerTitle}
+        {chapters} source={src} disabled={snapshot.failed || scrubbing}
+        onBrowseChange={(open) => { browsing = open; if (open) volumeOpen = false }}
+        onSeek={(seconds) => transport.seekTo(seconds)}>
         {#snippet timeline()}
           <Slider onScrubbingChange={(active) => scrubbing = active} value={progress} timeline={{ duration: snapshot.duration, chapters, buffered, source: src }}
             onChange={() => { /* Draft stays in the slider until release. */ }} onCommit={(value) => transport.seek(value)} aria-label={`Seek ${label}`} class="seek" />
         {/snippet}
         {#snippet primary()}
           <button class="video-action" type="button" title={snapshot.playing ? 'Pause' : 'Play'} data-video-transport="" aria-label={snapshot.playing ? `Pause ${label}` : `Play ${label}`} onclick={() => transport.toggle()} disabled={snapshot.failed}><Icon icon={snapshot.playing ? Pause : Play} size="sm" /></button>
+        {/snippet}
+        {#snippet leading()}
           <VolumeControl volume={snapshot.volume} isMuted={snapshot.muted} onVolumeChange={(value) => transport.changeVolume(value)} onToggleMute={() => transport.toggleMute()} open={volumeOpen} onOpenChange={(open) => { if (open) settingsOpen = false; volumeOpen = open }} />
         {/snippet}
         {#snippet secondary()}
@@ -184,7 +190,7 @@
               audioTracks?.onOpenChange?.(open)
             }} />
           {/if}
-          <SettingsPopout isOpen={settingsOpen} onOpenChange={(open) => { if (open) volumeOpen = false; settingsOpen = open }} items={speedItems} value={`speed-${playbackSpeed}`} onSelect={(id) => { const speed = Number(id.replace('speed-', '')); if (Number.isFinite(speed)) setSpeed(speed) }} label="Player settings" footer={playerTitle}>
+          <SettingsPopout compact isOpen={settingsOpen} onOpenChange={(open) => { if (open) volumeOpen = false; settingsOpen = open }} items={speedItems} value={`speed-${playbackSpeed}`} onSelect={(id) => { const speed = Number(id.replace('speed-', '')); if (Number.isFinite(speed)) setSpeed(speed) }} label="Player settings" footer={playerTitle}>
             {#snippet trigger(triggerProps)}
               <button
                 class="video-action" title="Settings"
