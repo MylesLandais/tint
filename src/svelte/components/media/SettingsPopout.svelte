@@ -56,7 +56,7 @@
     closeAndFocus()
   }
 
-  function onKeydown(event: KeyboardEvent) {
+  async function onKeydown(event: KeyboardEvent) {
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault()
       activeIndex = flat.length ? (activeIndex + (event.key === 'ArrowDown' ? 1 : -1) + flat.length) % flat.length : 0
@@ -67,7 +67,11 @@
       event.preventDefault()
       const item = flat[activeIndex]
       if (item) select(item.id)
-    }
+      return
+    } else return
+    await tick()
+    const active = flat[activeIndex]
+    if (active) document.getElementById(listId + '-' + active.id)?.scrollIntoView?.({ block: 'nearest' })
   }
 </script>
 

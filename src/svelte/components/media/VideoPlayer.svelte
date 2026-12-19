@@ -12,7 +12,7 @@
 
   type Props = Omit<MediaPlayerVideoProps, 'kind' | 'label'> & { kind?: 'video'; label?: string }
   let {
-    kind: _kind, src, label = 'Video', title, poster, tracks = [], audioTracks, duration: durationHint,
+    kind: _kind, src, label = 'Video', title, poster, tracks = [], audioTracks, chapters, duration: durationHint,
     playbackSpeeds = [0.5, 1, 1.5, 2], autoHideControls = true,
     size, shadow = false, class: className, onPlay, onPause,
     waveform: _waveform, onPrevious: _onPrevious, onNext: _onNext,
@@ -21,6 +21,7 @@
   const transport = new MediaTransport()
   let root = $state<HTMLDivElement>(null!)
   let video = $state<HTMLVideoElement>(null!)
+  let buffered = $state.raw<TimeRanges>()
   let mounted = $state(false)
   let snapshot: MediaTransportSnapshot = $state(transport.snapshot)
   let showControls = $state(true)
@@ -94,8 +95,13 @@
     video = node
     node.volume = snapshot.volume; node.muted = videoAttrs.muted ?? snapshot.muted
     node.playbackRate = playbackSpeed
+    const capture = () => { buffered = node.buffered }
+    capture()
+    node.addEventListener('progress', capture)
+    node.addEventListener('seeked', capture)
     const detach = transport.attach(node)
-    return { destroy: () => { detach(); if (video === node) video = null! } }
+    return { destroy: () => { node.removeEventListener('progress', capture); node.removeEventListener('seeked', capture)
+      detach(); if (video === node) video = null! } }
   }
 
   onMount(() => {
@@ -147,7 +153,8 @@
       <div class="controls" class:with-audio={!!audioTracks}>
         <button type="button" data-video-transport="" aria-label={snapshot.playing ? `Pause ${label}` : `Play ${label}`} onclick={() => transport.toggle()} disabled={snapshot.failed}><Icon icon={snapshot.playing ? Pause : Play} size="sm" /></button>
         <span class="time">{formatTime(snapshot.currentTime)}</span>
-        <Slider value={progress} onChange={(value) => transport.seek(value)} aria-label={`Seek ${label}`} class="seek" />
+        <Slider value={progress} timeline={{ duration: snapshot.duration, chapters, buffered, source: src }}
+          onChange={() => { /* Draft stays in the slider until release. */ }} onCommit={(value) => transport.seek(value)} aria-label={`Seek ${label}`} class="seek" />
         <span class="time">{formatTime(snapshot.duration)}</span>
         <VolumeControl volume={snapshot.volume} isMuted={snapshot.muted} onVolumeChange={(value) => transport.changeVolume(value)} onToggleMute={() => transport.toggleMute()} open={volumeOpen} onOpenChange={(open) => { if (open) settingsOpen = false; volumeOpen = open }} />
         {#if audioTracks}
