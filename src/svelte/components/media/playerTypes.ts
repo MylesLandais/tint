@@ -1,3 +1,4 @@
+import type { MediaChapter } from '../../../core/media/model'
 import type { HTMLVideoAttributes } from 'svelte/elements'
 
 export type MediaSize = 'sm' | 'md' | 'lg'
@@ -72,6 +73,7 @@ export type MediaPlayerVideoProps = MediaPlayerBaseProps & {
   kind: 'video'
   poster?: string
   tracks?: readonly MediaTextTrack[]
+  chapters?: readonly MediaChapter[]
   audioTracks?: AudioTrackMenuProps
   playbackSpeeds?: readonly number[]
   autoHideControls?: boolean

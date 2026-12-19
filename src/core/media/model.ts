@@ -49,3 +49,50 @@ export function queueItemStatus(index: number, currentIndex: number, status: Pla
   }
   return currentIndex >= 0 && index < currentIndex ? 'Played' : 'Up next'
 }
+
+/** Media positions are seconds. Percentages are confined to the slider boundary. */
+export type MediaChapter = { start: number; title: string }
+
+export function chapterStops(chapters: readonly MediaChapter[], duration: number) {
+  if (!Number.isFinite(duration) || duration <= 0) return []
+  const seen = new Set<number>()
+  return chapters.filter(({ start, title }) => {
+    if (!Number.isFinite(start) || start < 0 || start >= duration || seen.has(start) || !title.trim()) return false
+    seen.add(start)
+    return true
+  }).sort((a, b) => a.start - b.start)
+}
+
+export function chapterIndex(chapters: readonly MediaChapter[], seconds: number) {
+  let low = 0
+  let high = chapters.length
+  while (low < high) {
+    const mid = Math.floor((low + high) / 2)
+    if (chapters[mid].start <= seconds + 0.0001) low = mid + 1
+    else high = mid
+  }
+  return low - 1
+}
+
+export function adjacentChapter(chapters: readonly MediaChapter[], seconds: number, forward: boolean) {
+  // Close to a boundary, go back one chapter. Farther in, replay the current one.
+  // Limit the grace period on short chapters so none are skipped.
+  const index = chapterIndex(chapters, seconds)
+  if (forward) return chapters[index + 1]?.start
+  const current = chapters[index]
+  if (!current) return 0
+  const next = chapters[index + 1]
+  const grace = next ? Math.min(10, (next.start - current.start) / 2) : 10
+  return seconds - current.start >= grace ? current.start : chapters[index - 1]?.start ?? 0
+}
+
+export function bufferedSpans(ranges: TimeRanges | undefined, duration: number) {
+  const spans: { start: number; width: number }[] = []
+  if (!ranges || !Number.isFinite(duration) || duration <= 0) return spans
+  for (let i = 0; i < ranges.length; i++) {
+    const start = playbackProgress(ranges.start(i), duration)
+    const end = playbackProgress(ranges.end(i), duration)
+    if (end > start) spans.push({ start, width: end - start })
+  }
+  return spans
+}

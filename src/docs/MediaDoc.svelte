@@ -45,6 +45,8 @@
     { prop: 'PlaybackQueue.status / positionSeconds / emptyLabel', type: 'PlaybackQueueStatus / number / string', description: 'Transport state, elapsed seconds for the current item, and the message shown for an empty queue.' },
     { prop: 'SettingsPopout.isOpen / value / onSelect', type: 'boolean / string / (id) => void', description: 'Controlled searchable setting choice.' },
     { prop: 'SettingsPopout.onOpenChange / onQueryChange', type: '(open) => void / (query) => void', description: 'Open-state intent and optional search-query updates; the host owns whether settings remain open.' },
+    { prop: 'VideoPlayer.chapters', type: 'readonly MediaChapter[]', description: 'Pass start times in seconds and titles. Hover or drag to preview. Page Up jumps ahead one chapter and Page Down restarts or goes back. Arrow keys step up to five seconds.' },
+    { prop: 'Slider.timeline', type: '{ duration, chapters?, buffered?, source? }', description: 'Provide seconds, chapter labels, browser TimeRanges and a source key. Use onScrubbingChange for local previews and onCommit for one seek on release. Escape cancels.' },
     { prop: 'VideoPlayer.audioTracks / AudioTrackMenu', type: 'AudioTrackMenuProps', description: 'Pass tracks with unique IDs and labels, the active value and onSelect. The host commits the change. Optional onOpenChange, loading, error, disabled, label and hint support on-demand lists and shared playback.' },
     { prop: 'SettingsPopout.placeholder / emptySearchText / footer / trigger', type: 'string / string | Snippet / string | Snippet / Snippet', description: 'Search hint, no-match content, optional footer, and custom trigger using the provided popover trigger props.' },
   ]
