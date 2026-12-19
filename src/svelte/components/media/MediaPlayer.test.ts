@@ -145,3 +145,42 @@ describe('Svelte MediaPlayer', () => {
     expect(container.querySelector('audio')).toBeInTheDocument()
   })
 })
+
+describe('Video audio tracks', () => {
+  const tracks = [
+    { id: 'ja', label: 'Original' },
+    { id: 'en', label: 'English dub' },
+  ]
+
+  it('keeps selection controlled and returns focus after a keyboard choice', async () => {
+    const onSelect = vi.fn(), onOpenChange = vi.fn()
+    render(MediaPlayer, { kind: 'video', src: 'clip.mp4', label: 'Film', autoHideControls: false,
+      audioTracks: { tracks, value: 'ja', onSelect, onOpenChange, hint: 'Changes audio for everyone.' } })
+    const button = screen.getByRole('button', { name: /Audio tracks · Original/ })
+    await fireEvent.click(button)
+    expect(screen.getByText('Changes audio for everyone.')).toBeVisible()
+    expect(screen.getByRole('option', { name: 'Original' })).toHaveAttribute('aria-selected', 'true')
+    const input = screen.getByRole('combobox')
+    await fireEvent.keyDown(input, { key: 'ArrowDown' })
+    await fireEvent.keyDown(input, { key: 'Enter' })
+    expect(onSelect).toHaveBeenCalledWith('en')
+    expect(onOpenChange.mock.calls).toEqual([[true], [false]])
+    await waitFor(() => expect(button).toHaveFocus())
+    expect(button).toHaveAccessibleName('Audio tracks · Original')
+  })
+
+  it('shows only real choices and keeps unavailable tracks out of the options', async () => {
+    const onSelect = vi.fn()
+    const props = { kind: 'video' as const, src: 'clip.mp4', label: 'Film', autoHideControls: false }
+    const { rerender } = render(MediaPlayer, { ...props, audioTracks: { tracks, loading: true, onSelect } })
+    await fireEvent.click(screen.getByRole('button', { name: 'Audio tracks' }))
+    expect(screen.getByText('Checking audio tracks…')).toBeInTheDocument()
+    expect(screen.queryByRole('option')).toBeNull()
+    await rerender({ ...props, audioTracks: { tracks, onSelect, error: 'Could not load audio.' } })
+    expect(screen.getByText('Could not load audio.')).toBeInTheDocument()
+    await fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Escape' })
+    await rerender({ ...props, audioTracks: { tracks, onSelect, disabled: true } })
+    expect(screen.getByRole('button', { name: 'Audio tracks' })).toBeDisabled()
+    expect(onSelect).not.toHaveBeenCalled()
+  })
+})

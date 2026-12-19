@@ -5,13 +5,14 @@
   import { MediaTransport, type MediaTransportSnapshot } from '../../../core/media/transport'
   import Icon from '../icon/Icon.svelte'
   import Slider from './Slider.svelte'
+  import AudioTrackMenu from './AudioTrackMenu.svelte'
   import SettingsPopout from './SettingsPopout.svelte'
   import VolumeControl from './VolumeControl.svelte'
   import type { MediaPlayerVideoProps } from './playerTypes'
 
   type Props = Omit<MediaPlayerVideoProps, 'kind' | 'label'> & { kind?: 'video'; label?: string }
   let {
-    kind: _kind, src, label = 'Video', title, poster, tracks = [], duration: durationHint,
+    kind: _kind, src, label = 'Video', title, poster, tracks = [], audioTracks, duration: durationHint,
     playbackSpeeds = [0.5, 1, 1.5, 2], autoHideControls = true,
     size, shadow = false, class: className, onPlay, onPause,
     waveform: _waveform, onPrevious: _onPrevious, onNext: _onNext,
@@ -23,6 +24,7 @@
   let mounted = $state(false)
   let snapshot: MediaTransportSnapshot = $state(transport.snapshot)
   let showControls = $state(true)
+  let audioOpen = $state(false)
   let settingsOpen = $state(false)
   let volumeOpen = $state(false)
   let playbackSpeed = $state(1)
@@ -39,6 +41,7 @@
 
   $effect(() => { transport.setCallbacks({ onPlay, onPause }) })
   $effect(() => { showControls = !autoHideControls })
+  $effect(() => { if (!audioTracks) audioOpen = false })
   $effect(() => {
     if (!mounted) return
     if (previousSource?.src !== src || previousSource.durationHint !== durationHint) {
@@ -53,7 +56,7 @@
   }
 
   function revealControls() { if (autoHideControls) showControls = true }
-  function maybeHideControls() { if (autoHideControls && !settingsOpen && !volumeOpen) showControls = false }
+  function maybeHideControls() { if (autoHideControls && !audioOpen && !settingsOpen && !volumeOpen) showControls = false }
 
   async function toggleFullscreen() {
     if (fullscreen) {
@@ -74,7 +77,7 @@
     document.body.style.overflow = 'hidden'
     void tick().then(() => { if (theater) root.focus() })
     const onKeydown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !settingsOpen && !volumeOpen) { event.preventDefault(); theater = false; return }
+      if (event.key === 'Escape' && !audioOpen && !settingsOpen && !volumeOpen) { event.preventDefault(); theater = false; return }
       if (event.key !== 'Tab') return
       const focusable = Array.from(root.querySelectorAll<HTMLElement>('button:not(:disabled), [tabindex="0"], input:not(:disabled)'))
       const first = focusable[0]
@@ -147,6 +150,13 @@
         <Slider value={progress} onChange={(value) => transport.seek(value)} aria-label={`Seek ${label}`} class="seek" />
         <span class="time">{formatTime(snapshot.duration)}</span>
         <VolumeControl volume={snapshot.volume} isMuted={snapshot.muted} onVolumeChange={(value) => transport.changeVolume(value)} onToggleMute={() => transport.toggleMute()} open={volumeOpen} onOpenChange={(open) => { if (open) settingsOpen = false; volumeOpen = open }} />
+        {#if audioTracks}
+          <AudioTrackMenu {...audioTracks} onOpenChange={(open) => {
+            audioOpen = open
+            if (open) { settingsOpen = false; volumeOpen = false }
+            audioTracks?.onOpenChange?.(open)
+          }} />
+        {/if}
         <SettingsPopout isOpen={settingsOpen} onOpenChange={(open) => { if (open) volumeOpen = false; settingsOpen = open }} items={speedItems} value={`speed-${playbackSpeed}`} onSelect={(id) => { const speed = Number(id.replace('speed-', '')); if (Number.isFinite(speed)) setSpeed(speed) }} label="Player settings">
           {#snippet trigger(triggerProps)}
             <button

@@ -75,12 +75,12 @@ export type {
 } from './components/board'
 export {
   Slider, MediaPlaceholder, MediaThumb, Waveform, MediaScrubber, VolumeControl,
-  PlaybackQueue, MediaPlayer, VideoPlayer, SettingsPopout,
+  PlaybackQueue, MediaPlayer, VideoPlayer, AudioTrackMenu, SettingsPopout,
 } from './components/media'
 export type {
   PlaybackQueueItem, PlaybackQueueStatus, MediaPlayerProps,
   MediaPlayerAudioProps, MediaPlayerVideoProps, MediaTextTrack, RemoteMediaController,
-  MediaSize, SettingsPopoutItem,
+  MediaSize, AudioTrackMenuProps, SettingsPopoutItem,
 } from './components/media'
 export { GalleryGrid, MediaLightbox, UploadDropzone, UploadQueue } from './components/media-assets'
 export type { MediaAsset, FileRejection } from './components/media-assets'

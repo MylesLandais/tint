@@ -45,6 +45,7 @@
     { prop: 'PlaybackQueue.status / positionSeconds / emptyLabel', type: 'PlaybackQueueStatus / number / string', description: 'Transport state, elapsed seconds for the current item, and the message shown for an empty queue.' },
     { prop: 'SettingsPopout.isOpen / value / onSelect', type: 'boolean / string / (id) => void', description: 'Controlled searchable setting choice.' },
     { prop: 'SettingsPopout.onOpenChange / onQueryChange', type: '(open) => void / (query) => void', description: 'Open-state intent and optional search-query updates; the host owns whether settings remain open.' },
+    { prop: 'VideoPlayer.audioTracks / AudioTrackMenu', type: 'AudioTrackMenuProps', description: 'Pass tracks with unique IDs and labels, the active value and onSelect. The host commits the change. Optional onOpenChange, loading, error, disabled, label and hint support on-demand lists and shared playback.' },
     { prop: 'SettingsPopout.placeholder / emptySearchText / footer / trigger', type: 'string / string | Snippet / string | Snippet / Snippet', description: 'Search hint, no-match content, optional footer, and custom trigger using the provided popover trigger props.' },
   ]
   const usage = `import { MediaPlayer, PlaybackQueue } from '@nebula/tint/media'
@@ -69,7 +70,8 @@ let currentId = $state('track-1')
     {#if kind === 'audio'}
       <MediaPlayer kind="audio" src="{import.meta.env.BASE_URL}audio/avery.wav" label={playerTitle} title={playerTitle} artist="Tint demo" duration={2} {waveform} />
     {:else}
-      <MediaPlayer kind="video" src="{import.meta.env.BASE_URL}videos/big-buck-bunny.mp4" label="Demo video" title="Big Buck Bunny" autoHideControls={false} />
+      <MediaPlayer kind="video" src="{import.meta.env.BASE_URL}videos/big-buck-bunny.mp4" label="Demo video" title="Big Buck Bunny" autoHideControls={false}
+        audioTracks={{ tracks: [], onSelect: () => {}, hint: 'This sample clip is silent.' }} />
     {/if}
     <div class="below">
       <PlaybackQueue items={queue} currentItemId={currentId} status="paused" onSelect={(item) => currentId = item.id} />
