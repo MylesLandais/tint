@@ -9,6 +9,8 @@
     /** Unit interval, 0–1. */
     volume: number
     isMuted: boolean
+    muteLabel?: string
+    volumeLabel?: string
     onVolumeChange: (percentage: number) => void
     onToggleMute: () => void
     /** Optional controlled drawer state. */
@@ -19,7 +21,7 @@
   }
 
   let {
-    volume, isMuted, onVolumeChange, onToggleMute, open: controlledOpen,
+    volume, isMuted, muteLabel, volumeLabel = 'Volume', onVolumeChange, onToggleMute, open: controlledOpen,
     onOpenChange, tone = 'chrome', class: className,
   }: Props = $props()
   const drawerId = $props.id()
@@ -112,7 +114,9 @@
   <button
     type="button"
     class="mute-button"
-    aria-label={isMuted ? 'Unmute' : 'Mute'}
+    aria-label={muteLabel ?? (isMuted ? 'Unmute' : 'Mute')}
+    title={isMuted ? 'Unmute' : 'Mute'}
+    aria-pressed={muteLabel ? isMuted : undefined}
     aria-expanded={isOpen}
     aria-controls={drawerId}
     onclick={onToggleMute}
@@ -134,7 +138,7 @@
           onkeydown={onInputKeydown}
         />
       </form>
-      <div class="range"><Slider orientation="vertical" value={displayVolume} onChange={(value) => { editing = false; onVolumeChange(value) }} aria-label="Volume" /></div>
+      <div class="range"><Slider orientation="vertical" value={displayVolume} onChange={(value) => { editing = false; onVolumeChange(value) }} aria-label={volumeLabel} /></div>
     </div>
   {/if}
 </div>
@@ -145,7 +149,7 @@
   .mute-button { display: inline-grid; width: 2rem; height: 2rem; place-items: center; border: 0; border-radius: var(--tint-radius-sm); background: transparent; color: inherit; cursor: pointer; }
   .mute-button:hover, .mute-button[aria-expanded='true'] { background: color-mix(in srgb, currentColor 12%, transparent); }
   .mute-button:focus-visible { outline: 2px solid var(--tint-accent); outline-offset: 2px; }
-  .drawer { position: absolute; bottom: calc(100% + .5rem); left: 50%; z-index: 30; display: flex; width: 3.5rem; height: 9rem; flex-direction: column; align-items: center; padding: .5rem .5rem .75rem; border: 1px solid var(--tint-chrome-border); border-radius: var(--tint-radius-lg); background: var(--tint-chrome); box-shadow: 0 12px 32px var(--tint-shadow-color); transform: translateX(-50%); }
+  .drawer { position: absolute; bottom: calc(100% + .5rem); left: 50%; z-index: 30; display: flex; width: 3.5rem; height: min(9rem, 30vh); box-sizing: border-box; flex-direction: column; align-items: center; padding: .5rem .5rem .75rem; border: 1px solid var(--tint-chrome-border); border-radius: var(--tint-radius-lg); background: var(--tint-chrome); box-shadow: 0 12px 32px var(--tint-shadow-color); transform: translateX(-50%); }
   [data-tone='surface'] .drawer { border-color: var(--tint-border); background: var(--tint-panel); }
   form { width: 100%; margin-bottom: .625rem; }
   input { width: 100%; border: 0; border-bottom: 1px solid currentColor; background: transparent; color: inherit; font: inherit; font-size: .6875rem; font-variant-numeric: tabular-nums; text-align: center; outline: none; }
