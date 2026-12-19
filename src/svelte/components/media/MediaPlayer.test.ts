@@ -184,3 +184,16 @@ describe('Video audio tracks', () => {
     expect(onSelect).not.toHaveBeenCalled()
   })
 })
+
+describe('video controls', () => {
+  it('keeps the title in settings and the seek bar above one row of actions', async () => {
+    const { container } = render(MediaPlayer, { kind: 'video', src: 'episode.mp4', label: 'Episode',
+      title: 'A long episode title', autoHideControls: false, duration: 1420 })
+    const controls = container.querySelector('.tint-video-controls')!
+    expect(controls).not.toHaveTextContent('A long episode title')
+    expect(controls.querySelector('.timeline [role=slider]')).toHaveAccessibleName('Seek Episode')
+    expect(controls.querySelector('.row')).toHaveTextContent('0:00 / 23:40')
+    await fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
+    expect(screen.getByRole('dialog')).toHaveTextContent('A long episode title')
+  })
+})

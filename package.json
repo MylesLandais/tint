@@ -35,6 +35,7 @@
     "./shell": "./src/svelte/components/shell/index.ts",
     "./media-player": "./src/svelte/components/media/index.ts",
     "./release-chart": "./src/svelte/components/release-chart/index.ts",
+    "./video-controls": "./src/svelte/components/media/index.ts",
     "./video-player": "./src/svelte/components/media/index.ts",
     "./media": "./src/svelte/components/media/index.ts",
     "./code": "./src/svelte/components/code/index.ts",
