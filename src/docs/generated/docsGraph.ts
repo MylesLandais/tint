@@ -34,7 +34,7 @@ export const docsGraphNodes: readonly DocsGraphNode[] = [
   { id: "chat", imports: ["badge", "button", "code", "icon", "identity", "media", "media-assets"], position: {"x": 1020, "y": 0} },
   { id: "code", imports: ["button", "icon"], position: {"x": 680, "y": -450} },
   { id: "code-editor", imports: [], position: {"x": 0, "y": -975} },
-  { id: "collection", imports: ["feed", "graph", "media", "table"], position: {"x": 1360, "y": 0} },
+  { id: "collection", imports: ["button", "feed", "graph", "media", "table"], position: {"x": 1360, "y": 0} },
   { id: "context-menu", imports: ["menu"], position: {"x": 340, "y": -225} },
   { id: "dialog", imports: [], position: {"x": 0, "y": -825} },
   { id: "dice", imports: ["icon"], position: {"x": 340, "y": -75} },
