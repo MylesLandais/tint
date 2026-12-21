@@ -5,10 +5,12 @@
   import ViewModeToggle from '../feed/ViewModeToggle.svelte'
   import CollectionCell from './CollectionCell.svelte'
   import CollectionGallery from './CollectionGallery.svelte'
+  import Button from '../button/Button.svelte'
+  import type { ActionDescriptor } from '../../../core/interaction/actions'
   import type { TableColumn } from '../table/types'
   import type { GraphSelection } from '../../../core/graph/document'
   import {
-    entityKey, humanize, toGraphDocument,
+    entityKey, formatScalar, humanize, toGraphDocument,
     type CollectionDensity, type CollectionEntityRef, type CollectionField, type CollectionGraph,
     type CollectionRenderer, type CollectionRendererKind, type CollectionRow,
   } from '../../../core/collection'
@@ -23,6 +25,12 @@
     /** One selection shared by every renderer and the inspector. */
     selected?: CollectionEntityRef | null
     onSelect?: (entity: CollectionEntityRef) => void
+    /** Checked rows, separate from the one shown in the inspector. Table only. */
+    selection?: readonly CollectionEntityRef[]
+    onSelectionChange?: (selection: CollectionEntityRef[]) => void
+    /** What can be done with the checked rows. */
+    batchActions?: readonly ActionDescriptor[]
+    onBatchAction?: (actionId: string, selection: readonly CollectionEntityRef[]) => void
     density?: CollectionDensity
     /** Current sort, by field id. */
     sort?: { field: string; direction: 'asc' | 'desc' } | null
@@ -40,7 +48,7 @@
     class?: string
   }
   let {
-    fields, rows, renderers, mode, onModeChange, selected = null, onSelect, density = 'compact',
+    fields, rows, renderers, mode, onModeChange, selected = null, onSelect, selection = [], onSelectionChange, batchActions = [], onBatchAction, density = 'compact',
     sort = null, onSortChange, total = null, hasMore = false, loading = false, onLoadMore, graph = null,
     label, toolbar, inspector, empty, class: className,
   }: Props = $props()
@@ -49,6 +57,8 @@
   const active = $derived(renderers.find((r) => r.kind === mode) ?? renderers[0])
   const modes = $derived(renderers.map((r) => ({ value: r.kind as CollectionRendererKind, label: humanize(r.kind) })))
   const keyOf = (row: CollectionRow) => entityKey(row.entity)
+  const titleField = $derived(fields.find((field) => field.semantic_role === 'core.title'))
+  const rowName = (row: CollectionRow) => titleField ? formatScalar(titleField, row.values[titleField.id]) || row.entity.id : row.entity.id
   const rowByKey = $derived(new Map(rows.map((r) => [keyOf(r), r])))
 
   const tableColumns = $derived.by((): TableColumn<CollectionRow>[] => {
@@ -82,6 +92,14 @@
     const node = graph?.nodes.find((n) => n.entity.id === id)
     if (node) onSelect?.(node.entity)
   }
+  // A checked row can leave the loaded page; it stays checked.
+  function changeSelection(ids: readonly (string | number)[]) {
+    const known = new Map(selection.map((ref) => [entityKey(ref), ref]))
+    onSelectionChange?.(ids.flatMap((id) => {
+      const ref = rowByKey.get(String(id))?.entity ?? known.get(String(id))
+      return ref ? [ref] : []
+    }))
+  }
 </script>
 
 {#snippet valueCell(_row: CollectionRow, cell: unknown)}
@@ -105,6 +123,16 @@
     {#if toolbar}<div class="toolbar">{@render toolbar()}</div>{/if}
     {#if total !== null}<span class="count" aria-live="polite">{total.toLocaleString()} {total === 1 ? 'item' : 'items'}</span>{/if}
   </div>
+  {#if active?.kind === 'table' && selection.length}
+    <div class="selection" role="group" aria-label="Actions for selected items">
+      <span aria-live="polite">{selection.length} selected</span>
+      {#each batchActions as action (action.id)}
+        <Button size="sm" variant={action.emphasis === 'primary' ? 'primary' : 'secondary'} disabled={action.disabled} title={action.disabled ? action.disabledReason : undefined}
+          onclick={() => onBatchAction?.(action.id, selection)}>{action.label}</Button>
+      {/each}
+      <Button size="sm" variant="ghost" onclick={() => onSelectionChange?.([])}>Clear</Button>
+    </div>
+  {/if}
   <div class="body">
     <div class="results">
       {#if rows.length === 0 && !loading}
@@ -121,6 +149,9 @@
           activeRowId={selected ? entityKey(selected) : null}
           onActiveRowChange={(id) => { const row = rowByKey.get(String(id)); if (row) onSelect?.(row.entity) }}
           activateOnRowClick
+          selection={onSelectionChange ? selection.map(entityKey) : undefined}
+          onSelectionChange={onSelectionChange ? (change) => changeSelection(change.selection) : undefined}
+          selectionLabel={rowName}
         />
         {#if hasMore}
           <div class="more"><button type="button" disabled={loading} onclick={() => onLoadMore?.()}>{loading ? 'Loading…' : 'Load more'}</button></div>
@@ -148,6 +179,7 @@
   [data-has-inspector] .body { grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem); }
   .results { min-width: 0; }
   .inspector { min-width: 0; border-left: 1px solid var(--tint-border); }
+  .selection { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tint-space-2); padding: var(--tint-space-2); border: 1px solid var(--tint-border); border-radius: var(--tint-radius-md); background: var(--tint-accent-soft); font-size: var(--tint-font-size-sm); }
   .title-cell { display: inline-flex; min-width: 0; align-items: center; gap: var(--tint-space-2); font-weight: 500; }
   .more { display: flex; justify-content: center; padding: var(--tint-space-3); }
   .more button { min-height: 2rem; border: 1px solid var(--tint-border); border-radius: var(--tint-radius-sm); background: var(--tint-panel); padding: 0 var(--tint-space-4); color: var(--tint-ink); cursor: pointer; font: inherit; }

@@ -132,6 +132,32 @@ describe('CollectionView', () => {
     expect(option.textContent).toContain('Awakening')
   })
 
+  it('offers batch actions for checked rows and keeps rows that left the page checked', async () => {
+    const onSelectionChange = vi.fn()
+    const onBatchAction = vi.fn()
+    const props = { fields, rows, renderers, mode: 'table' as const, label: 'Catalog', onSelectionChange, onBatchAction, batchActions: [{ id: 'export', label: 'Export' }, { id: 'archive', label: 'Archive', disabled: true, disabledReason: 'Read only' }] }
+    const { rerender } = render(CollectionView, props)
+    expect(screen.queryByRole('button', { name: 'Export' })).toBeNull()
+    await fireEvent.click(screen.getByRole('checkbox', { name: 'Select Awakening' }))
+    expect(onSelectionChange).toHaveBeenLastCalledWith([rows[1].entity])
+
+    const offPage = { entity_type: 'Game', id: 'elsewhere' }
+    await rerender({ ...props, selection: [offPage] })
+    expect(screen.getByText('1 selected')).toBeTruthy()
+    await fireEvent.click(screen.getByRole('checkbox', { name: 'Select Radiant Dawn' }))
+    expect(onSelectionChange).toHaveBeenLastCalledWith([offPage, rows[0].entity])
+    expect((screen.getByRole('button', { name: 'Archive' }) as HTMLButtonElement).disabled).toBe(true)
+    await fireEvent.click(screen.getByRole('button', { name: 'Export' }))
+    expect(onBatchAction).toHaveBeenCalledWith('export', [offPage])
+    await fireEvent.click(screen.getByRole('button', { name: 'Clear' }))
+    expect(onSelectionChange).toHaveBeenLastCalledWith([])
+  })
+
+  it('has no checkboxes unless the host handles a selection', () => {
+    render(CollectionView, { fields, rows, renderers, mode: 'table', label: 'Catalog' })
+    expect(screen.queryAllByRole('checkbox')).toHaveLength(0)
+  })
+
   it('renders typed cells, leading media and the mode switch', async () => {
     const onModeChange = vi.fn()
     const { container } = render(CollectionView, { fields, rows, renderers, mode: 'table', onModeChange, label: 'Catalog', total: 3 })

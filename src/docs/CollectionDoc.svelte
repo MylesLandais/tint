@@ -29,6 +29,7 @@
   ]
   let mode = $state<CollectionRendererKind>('table')
   let selected = $state<CollectionEntityRef | null>(rows[0].entity)
+  let checked = $state<CollectionEntityRef[]>([])
   let draft = $state<ViewSettingsDraft>({ density: 'compact', renderers: initialRenderers, filters: [], sort: [] })
   const selectedRow = $derived(rows.find((r) => r.entity.id === selected?.id) ?? null)
 
@@ -36,6 +37,8 @@
     { prop: 'CollectionView fields / rows', type: 'CollectionField[] / CollectionRow[]', description: 'Typed field descriptors and rows keyed by a canonical entity reference. The host executes queries; rows arrive already filtered, sorted and paged.' },
     { prop: 'CollectionView renderers / mode', type: 'CollectionRenderer[] / table | gallery | graph', description: 'Configured presentations of one saved view, each with typed bindings, and the one shown.' },
     { prop: 'CollectionView selected / onSelect', type: 'CollectionEntityRef / callback', description: 'One selection shared by every renderer and the inspector; switching mode keeps it.' },
+    { prop: 'CollectionView selection / onSelectionChange', type: 'CollectionEntityRef[] / callback', description: 'Checked table rows, separate from the inspected one. Checkboxes appear only when the callback is given; a checked row stays checked when it leaves the loaded page.' },
+    { prop: 'CollectionView batchActions / onBatchAction', type: 'ActionDescriptor[] / callback', description: 'Actions offered for the checked rows. The host authorizes and executes them.' },
     { prop: 'CollectionView hasMore / onLoadMore / loading', type: 'boolean / callback / boolean', description: 'Host-driven paging. The gallery loads more near the end of the grid; the table offers a button.' },
     { prop: 'CollectionView graph', type: 'CollectionGraph', description: 'Bounded nodes and edges around the same entities, fetched by the host.' },
     { prop: 'CollectionView toolbar / inspector / empty', type: 'Snippet', description: 'Search and filters, the contextual pane, and the empty state.' },
@@ -75,7 +78,7 @@
     </dl>
   </section>
   <div class="demo">
-    <CollectionView {fields} {rows} renderers={draft.renderers} {mode} onModeChange={(m) => (mode = m)} {selected} onSelect={(e) => (selected = e)} density={draft.density} total={rows.length} label="Example collection">
+    <CollectionView {fields} {rows} renderers={draft.renderers} {mode} onModeChange={(m) => (mode = m)} {selected} onSelect={(e) => (selected = e)} selection={checked} onSelectionChange={(next) => (checked = next)} batchActions={[{ id: 'export', label: 'Export' }]} onBatchAction={() => (checked = [])} density={draft.density} total={rows.length} label="Example collection">
       {#snippet inspector()}
         <EntityInspector entity={selected} {fields} values={selectedRow?.values ?? null} provenance={{ projection: 'example.items', version: 1 }} />
       {/snippet}
