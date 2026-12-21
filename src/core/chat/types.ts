@@ -1,4 +1,5 @@
 import type { Identity, Presence } from '../identity/types'
+import type { ActionDescriptor } from '../interaction/actions'
 
 /** Opaque application identifier. Stability matters: it keys React reconciliation. */
 export type ChatId = string
@@ -210,6 +211,61 @@ export type ChatAudioPart = ChatPartBase & {
   waveform?: readonly number[]
 }
 
+/** A caption file on the video's timeline. */
+export type ChatTextTrack = { src: string; srcLang: string; label: string; default?: boolean }
+
+/** A selectable sound track. Without `src` it is the video's own sound. */
+export type ChatAudioTrack = { id: ChatId; label: string; src?: string }
+
+type ChatVideoBase = ChatPartBase & {
+  title: string
+  /** Seconds. */
+  duration?: number
+  captions?: readonly ChatTextTrack[]
+  audioTracks?: readonly ChatAudioTrack[]
+  /** Short facts under the player, such as size and processing strength. */
+  details?: string
+  /** Reported as a `custom` message action with this part's ID. */
+  actions?: readonly ActionDescriptor[]
+}
+
+export type ChatVideoPart = ChatVideoBase & {
+  type: 'video'
+  src: string
+  poster?: string
+}
+
+/** Two versions of one video on a shared timeline. */
+export type ChatMediaComparisonPart = ChatVideoBase & {
+  type: 'media-comparison'
+  /** `offset` is where, in seconds, this version matches the start of `after`. */
+  before: { src: string; label: string; offset?: number }
+  after: { src: string; label: string; poster?: string }
+}
+
+export type ChatAutomationStepStatus = 'queued' | 'waiting' | 'running' | 'succeeded' | 'failed' | 'cancelled'
+
+export type ChatAutomationStep = {
+  id: ChatId
+  label: string
+  status: ChatAutomationStepStatus
+  /** Where it ran, why it waits, or what went wrong. */
+  detail?: string
+  durationMs?: number
+  /** The step reused an earlier result instead of running. */
+  reused?: boolean
+}
+
+/** Work that continues outside the message. The host updates it from real state. */
+export type ChatAutomationRunPart = ChatPartBase & {
+  type: 'automation-run'
+  title: string
+  runStatus: ChatAutomationStepStatus
+  steps: readonly ChatAutomationStep[]
+  error?: string
+  actions?: readonly ActionDescriptor[]
+}
+
 export type ChatSourcesPart = ChatPartBase & {
   type: 'sources'
   sources: readonly ChatSourceData[]
@@ -292,6 +348,9 @@ export type ChatBuiltInMessagePart =
   | ChatImagesPart
   | ChatFilePart
   | ChatAudioPart
+  | ChatVideoPart
+  | ChatMediaComparisonPart
+  | ChatAutomationRunPart
   | ChatSourcesPart
   | ChatReasoningPart
   | ChatToolPart

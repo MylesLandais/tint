@@ -1,6 +1,6 @@
 <script lang="ts">
   import {
-    MediaPlayer, PlaybackQueue, SettingsPopout,
+    MediaComparisonPlayer, MediaPlayer, PlaybackQueue, SettingsPopout,
     type PlaybackQueueItem, type SettingsPopoutItem,
   } from '../svelte/components/media'
   import { Button } from '../svelte/components/button'
@@ -40,10 +40,14 @@
     { prop: 'shadow / size / class', type: 'boolean / MediaSize / string', description: 'Optional offset shadow, constrained player width, and host class. PlaybackQueue and SettingsPopout also accept a host class.' },
     { prop: 'artist / artwork / artworkAlt', type: 'string', description: 'Audio-only artist text and optional cover image with its alternative text.' },
     { prop: 'playing / playbackNonce / onEnded', type: 'boolean / number / () => void', description: 'Audio playback override, host restart signal, and end-of-track notification.' },
-    { prop: 'poster / playbackSpeeds / autoHideControls', type: 'string / readonly number[] / boolean', description: 'Video poster, available speed choices, and whether chrome hides when the pointer and focus leave the player.' },
+    { prop: 'poster / playbackSpeeds / autoHideControls', type: 'string / readonly number[] / boolean', description: 'Video poster, available speed choices, and whether controls hide during playback once the pointer and focus leave the player. A paused video always shows them.' },
+    { prop: 'audioTracks', type: 'MediaAudioTrack[]', description: 'Selectable sound for one video, listed in Settings. An entry without src is the video\'s own sound; others are separate files kept at the video\'s position and speed.' },
+    { prop: 'stage', type: 'Snippet<[HTMLVideoElement]>', description: 'Content drawn over the picture and under the controls. It takes no pointer events.' },
+    { prop: 'MediaComparisonPlayer.before / after', type: '{ src, label, offset? } / { src, label, poster? }', description: 'Two versions of one video. The after version owns the transport, sound, and captions; offset aligns an excerpt with a longer original.' },
+    { prop: 'MediaComparisonPlayer.view / onViewChange', type: 'before | after | compare / (view) => void', description: 'Which version is visible, or both split by a divider that has its own slider.' },
     { prop: 'PlaybackQueue.items / currentItemId / onSelect', type: 'PlaybackQueueItem[] / string / (item, index) => void', description: 'Controlled queue position and activation.' },
     { prop: 'PlaybackQueue.status / positionSeconds / emptyLabel', type: 'PlaybackQueueStatus / number / string', description: 'Transport state, elapsed seconds for the current item, and the message shown for an empty queue.' },
-    { prop: 'SettingsPopout.isOpen / value / onSelect', type: 'boolean / string / (id) => void', description: 'Controlled searchable setting choice.' },
+    { prop: 'SettingsPopout.isOpen / value / onSelect', type: 'boolean / string | readonly string[] / (id) => void', description: 'Controlled searchable setting choice. Pass several values when each group has its own selection.' },
     { prop: 'SettingsPopout.onOpenChange / onQueryChange', type: '(open) => void / (query) => void', description: 'Open-state intent and optional search-query updates; the host owns whether settings remain open.' },
     { prop: 'SettingsPopout.placeholder / emptySearchText / footer / trigger', type: 'string / string | Snippet / string | Snippet / Snippet', description: 'Search hint, no-match content, optional footer, and custom trigger using the provided popover trigger props.' },
   ]
@@ -57,7 +61,11 @@ let currentId = $state('track-1')
   onSelect={(item) => currentId = item.id} />
 
 <MediaPlayer kind="video" src="/video/clip.mp4" label="Clip"
-  tracks={[{ src: '/video/clip.en.vtt', kind: 'captions', srcLang: 'en', label: 'English captions', default: true }]} />`
+  tracks={[{ src: '/video/clip.en.vtt', kind: 'captions', srcLang: 'en', label: 'English captions', default: true }]} />
+
+<MediaComparisonPlayer label="Clip"
+  before={{ src: '/video/original.mp4', label: 'Original' }}
+  after={{ src: '/video/edited.mp4', label: 'Edited' }} />`
 </script>
 
 <DocPage title="Media" description="A unified audio and video player with native media transport, keyboard seek and volume controls, a controlled queue, and searchable settings." importPath="@nebula/tint/media-player" {usage} {api} accessibility="Play, pause, seek, volume, and settings are named controls with keyboard support. Supply caption or subtitle tracks for videos with audio; the live sample clip is silent. The queue marks its current item and keeps selection host-owned. Progress and time remain visible as text; reduced motion settings remove decorative transitions.">
@@ -70,6 +78,9 @@ let currentId = $state('track-1')
       <MediaPlayer kind="audio" src="/audio/avery.wav" label={playerTitle} title={playerTitle} artist="Tint demo" duration={2} {waveform} />
     {:else}
       <MediaPlayer kind="video" src="/videos/big-buck-bunny.mp4" label="Demo video" title="Big Buck Bunny" autoHideControls={false} />
+      <MediaComparisonPlayer label="Demo comparison" title="Same clip, two positions"
+        before={{ src: '/videos/big-buck-bunny.mp4', label: 'Two seconds later', offset: 2 }}
+        after={{ src: '/videos/big-buck-bunny.mp4', label: 'Clip' }} />
     {/if}
     <div class="below">
       <PlaybackQueue items={queue} currentItemId={currentId} status="paused" onSelect={(item) => currentId = item.id} />

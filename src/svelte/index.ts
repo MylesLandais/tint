@@ -75,7 +75,7 @@ export type {
 } from './components/board'
 export {
   Slider, MediaPlaceholder, MediaThumb, Waveform, MediaScrubber, VolumeControl,
-  PlaybackQueue, MediaPlayer, VideoPlayer, SettingsPopout,
+  PlaybackQueue, MediaPlayer, VideoPlayer, MediaComparisonPlayer, SettingsPopout,
 } from './components/media'
 export type {
   PlaybackQueueItem, PlaybackQueueStatus, MediaPlayerProps,

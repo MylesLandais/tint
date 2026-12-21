@@ -1,6 +1,6 @@
 import { stripBidi } from './sanitize'
 import type {
-  ChatAttachmentData, ChatCustomPart, ChatId, ChatMessageData, ChatMessageGroupPosition,
+  ChatAttachmentData, ChatAutomationStep, ChatCustomPart, ChatId, ChatMessageData, ChatMessageGroupPosition,
   ChatSubmitPayload, ChatTimestamp,
 } from './types'
 
@@ -44,6 +44,15 @@ export function chatStatusAnnouncement<TCustomPart extends ChatCustomPart>(messa
   if (message.status === 'error') return `${name}'s response failed`
   if (message.status === 'stopped') return `${name}'s response was stopped`
   return ''
+}
+
+/** One line for where a run stands: what is active now, then how much is done. */
+export function automationRunSummary(steps: readonly ChatAutomationStep[]): string {
+  if (!steps.length) return 'No steps reported yet'
+  const done = steps.filter((step) => step.status === 'succeeded').length
+  const count = `${done} of ${steps.length} steps done`
+  const active = steps.filter((step) => step.status === 'running').map((step) => stripBidi(step.label))
+  return active.length ? `${active.join(', ')} · ${count}` : count
 }
 
 export function chatTimestamp(timestamp: ChatTimestamp): { label: string; dateTime?: string } {

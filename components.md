@@ -11,7 +11,7 @@ How to add a component: [CONTRIBUTING.md](CONTRIBUTING.md). Design rules:
 
 | Import | Components | Docs page | Purpose |
 |---|---|---|---|
-| `@nebula/tint` | 103 re-exported | All pages | Root barrel: every public Svelte component. |
+| `@nebula/tint` | 105 re-exported | All pages | Root barrel: every public Svelte component. |
 
 ## Foundation
 
@@ -60,7 +60,7 @@ How to add a component: [CONTRIBUTING.md](CONTRIBUTING.md). Design rules:
 | `@nebula/tint/board` | `BoardCard`, `BoardDetail`, `BoardLayout`, `BoardLayoutToggle` | Board (`#/components/board`) | Controlled masonry and kanban board with a selected detail. |
 | `@nebula/tint/calendar` | `CalendarMonthView`, `CalendarToolbar` | Calendar (`#/components/calendar`) | Controlled month grid over plain TypeScript event models. |
 | `@nebula/tint/charts` | `BarChart`, `MetricCard`, `TimeSeriesChart` | Time Series and Bars (`#/components/charts`) | Responsive native SVG charts with exact-value data tables. |
-| `@nebula/tint/chat` | `ChatActionButton`, `ChatApproval`, `ChatArtifact`, `ChatAudio`, `ChatBuiltInPart`, `ChatCodeBlock`, `ChatComposer`, `ChatComposerAttachments`, `ChatComposerFooter`, `ChatComposerInput`, `ChatConversation`, `ChatDateDivider`, `ChatDocument`, `ChatEmptyState`, `ChatError`, `ChatFile`, `ChatImage`, `ChatImages`, `ChatMediaLightbox`, `ChatMessage`, `ChatMessageActions`, `ChatMessageAlternatives`, `ChatMessageContent`, `ChatMessageEditor`, `ChatMessageList`, `ChatMessagePartView`, `ChatPart`, `ChatPartContainer`, `ChatPreference`, `ChatReasoning`, `ChatScrollToBottom`, `ChatSources`, `ChatText`, `ChatTool`, `ChatTypingIndicator` | Chat (`#/components/chat`) | Controlled conversation, rich parts, approvals, and preferences. |
+| `@nebula/tint/chat` | `ChatActionButton`, `ChatApproval`, `ChatArtifact`, `ChatAudio`, `ChatAutomationRun`, `ChatBuiltInPart`, `ChatCodeBlock`, `ChatComposer`, `ChatComposerAttachments`, `ChatComposerFooter`, `ChatComposerInput`, `ChatConversation`, `ChatDateDivider`, `ChatDocument`, `ChatEmptyState`, `ChatError`, `ChatFile`, `ChatImage`, `ChatImages`, `ChatMediaLightbox`, `ChatMessage`, `ChatMessageActions`, `ChatMessageAlternatives`, `ChatMessageContent`, `ChatMessageEditor`, `ChatMessageList`, `ChatMessagePartView`, `ChatPart`, `ChatPartContainer`, `ChatPreference`, `ChatReasoning`, `ChatScrollToBottom`, `ChatSources`, `ChatText`, `ChatTool`, `ChatTypingIndicator`, `ChatVideo` | Chat (`#/components/chat`) | Controlled conversation, rich parts, approvals, and preferences. |
 | `@nebula/tint/client` | — | Application Client (`#/components/client`) | Plain TypeScript capabilities with Svelte context and reactive snapshots. |
 | `@nebula/tint/code` | `CodeTabs`, `HighlightedCode`, `JsonView` | Code (`#/components/code`) | Safe syntax highlighting and accessible code tabs. |
 | `@nebula/tint/code-editor` | `CodeEditor` | Code Editor (`#/components/code-editor`) | CodeMirror Lua editing over a host-owned Yjs session. |
@@ -71,21 +71,21 @@ How to add a component: [CONTRIBUTING.md](CONTRIBUTING.md). Design rules:
 | `@nebula/tint/feed` | `AutomationQueuePanel`, `EmbedStack`, `FeedEntryCard`, `FeedEntryRow`, `FeedLayout`, `HighlightLayer`, `NarrationTransport`, `ReaderPane`, `SelectionToolbar`, `SourceHealthBadge`, `SplitPane`, `ViewModeToggle` | Feed and Reader (`#/components/feed`) | Controlled entry layouts and article reading surface. |
 | `@nebula/tint/framebuffer` | `Framebuffer` | Framebuffer (`#/components/framebuffer`) | Account-bound game frames over a shared TypeScript stream. |
 | `@nebula/tint/graph` | `ForceGraphView`, `InteractiveGraphView`, `TimelineView`, `VectorDiagramView` | Graph and Timeline (`#/components/graph`) | Interactive graph, force network, and runtime timeline. |
-| `@nebula/tint/media` | `MediaPlaceholder`, `MediaPlayer`, `MediaScrubber`, `MediaThumb`, `PlaybackQueue`, `SettingsPopout`, `Slider`, `VideoPlayer`, `VolumeControl`, `Waveform` | Media (`#/components/media`) | Unified audio and video player with queue and settings. |
+| `@nebula/tint/media` | `MediaComparisonPlayer`, `MediaPlaceholder`, `MediaPlayer`, `MediaScrubber`, `MediaThumb`, `PlaybackQueue`, `SettingsPopout`, `Slider`, `VideoPlayer`, `VolumeControl`, `Waveform` | Media (`#/components/media`) | Unified audio and video player with queue and settings. |
 | `@nebula/tint/media-assets` | `GalleryGrid`, `MediaLightbox`, `UploadDropzone`, `UploadQueue` | Media Assets (`#/components/media-assets`) | Responsive gallery, lightbox, file intake, and upload queue. |
-| `@nebula/tint/media-player` | `MediaPlaceholder`, `MediaPlayer`, `MediaScrubber`, `MediaThumb`, `PlaybackQueue`, `SettingsPopout`, `Slider`, `VideoPlayer`, `VolumeControl`, `Waveform` | Media (`#/components/media`) | Shares the Media page. |
+| `@nebula/tint/media-player` | `MediaComparisonPlayer`, `MediaPlaceholder`, `MediaPlayer`, `MediaScrubber`, `MediaThumb`, `PlaybackQueue`, `SettingsPopout`, `Slider`, `VideoPlayer`, `VolumeControl`, `Waveform` | Media (`#/components/media`) | Shares the Media page. |
 | `@nebula/tint/media-workspace` | `CellPopover`, `CollectionWorkspace`, `DataFilterControls`, `DataMasonry`, `DataTable`, `DatasetEditor`, `DatasetGrid`, `EventReviewControls`, `InfiniteRows`, `MediaWorkspace`, `RecordPanel`, `RowMenu`, `TableColumnsMenu`, `TablePager`, `TableToolbar`, `ViewBar`, `WorkspaceGrid` | Workspace Layouts (`#/components/workspace`) | Shares the Workspace Layouts page. |
 | `@nebula/tint/policy` | `PolicyDryRun`, `PolicyEditor`, `PolicyTable` | Policy (`#/components/policy`) | Controlled rule editor, dry-run, table, and workflow graph. |
 | `@nebula/tint/release-chart` | `ReleaseChart` | Charts (`#/components/release-chart`) | Accessible SVG scatter and release score charts. |
 | `@nebula/tint/scatter-plot` | `ScatterPlot` | Charts (`#/components/release-chart`) | Shares the Charts page. |
 | `@nebula/tint/session` | `ParticipantList`, `RequestQueue`, `SessionHeader`, `StageView`, `SyncStatus` | Watch together (`#/components/watch-together`) | Shares the Watch together page. |
-| `@nebula/tint/settings-popout` | `MediaPlaceholder`, `MediaPlayer`, `MediaScrubber`, `MediaThumb`, `PlaybackQueue`, `SettingsPopout`, `Slider`, `VideoPlayer`, `VolumeControl`, `Waveform` | Media (`#/components/media`) | Shares the Media page. |
+| `@nebula/tint/settings-popout` | `MediaComparisonPlayer`, `MediaPlaceholder`, `MediaPlayer`, `MediaScrubber`, `MediaThumb`, `PlaybackQueue`, `SettingsPopout`, `Slider`, `VideoPlayer`, `VolumeControl`, `Waveform` | Media (`#/components/media`) | Shares the Media page. |
 | `@nebula/tint/table` | `CellPopover`, `CollectionWorkspace`, `DataFilterControls`, `DataMasonry`, `DataTable`, `DatasetEditor`, `DatasetGrid`, `EventReviewControls`, `InfiniteRows`, `MediaWorkspace`, `RecordPanel`, `RowMenu`, `TableColumnsMenu`, `TablePager`, `TableToolbar`, `ViewBar`, `WorkspaceGrid` | Dataset Editor (`#/components/table`) | Typed fields, saved views, record pages, and spreadsheet keyboard editing over large datasets. |
 | `@nebula/tint/telemetry` | `TraceMetrics`, `TraceServiceMap`, `TraceSpanDetail`, `TraceViewer`, `TraceWaterfall` | Telemetry (`#/components/telemetry`) | Trace waterfall, metrics, span detail, and service map. |
 | `@nebula/tint/terminal` | `TerminalConsole` | Terminal (`#/components/terminal`) | xterm over a host-owned session and connection state. |
 | `@nebula/tint/tile-map` | `TileMapViewport` | Tile Map (`#/components/tile-map`) | Keyboard-controlled map over a host-owned exploration client. |
 | `@nebula/tint/timeline` | `AutomationLane`, `BeatGridOverlay`, `TransitionRegion`, `WaveformCanvas` | Graph and Timeline (`#/components/graph`) | Shares the Graph and Timeline page. |
-| `@nebula/tint/video-player` | `MediaPlaceholder`, `MediaPlayer`, `MediaScrubber`, `MediaThumb`, `PlaybackQueue`, `SettingsPopout`, `Slider`, `VideoPlayer`, `VolumeControl`, `Waveform` | Media (`#/components/media`) | Shares the Media page. |
+| `@nebula/tint/video-player` | `MediaComparisonPlayer`, `MediaPlaceholder`, `MediaPlayer`, `MediaScrubber`, `MediaThumb`, `PlaybackQueue`, `SettingsPopout`, `Slider`, `VideoPlayer`, `VolumeControl`, `Waveform` | Media (`#/components/media`) | Shares the Media page. |
 | `@nebula/tint/workspace-grid` | `CellPopover`, `CollectionWorkspace`, `DataFilterControls`, `DataMasonry`, `DataTable`, `DatasetEditor`, `DatasetGrid`, `EventReviewControls`, `InfiniteRows`, `MediaWorkspace`, `RecordPanel`, `RowMenu`, `TableColumnsMenu`, `TablePager`, `TableToolbar`, `ViewBar`, `WorkspaceGrid` | Workspace Layouts (`#/components/workspace`) | Shares the Workspace Layouts page. |
 
 ## Feedback
@@ -135,4 +135,4 @@ How to add a component: [CONTRIBUTING.md](CONTRIBUTING.md). Design rules:
 - `#/components/form-fields`: Form Fields
 - `#/components/roleplay-forms`: Roleplay Forms
 
-Totals: 64 module subpaths, 15 stylesheets, 284 component exports across subpaths (a component exported from two subpaths counts twice).
+Totals: 64 module subpaths, 15 stylesheets, 290 component exports across subpaths (a component exported from two subpaths counts twice).

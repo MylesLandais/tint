@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte'
-  import { Maximize, Minimize, Pause, Play, Settings } from '@lucide/svelte'
+  import { Captions, CaptionsOff, Maximize, Minimize, Pause, Play, Settings } from '@lucide/svelte'
+  import { followMedia } from '../../../core/media/follow'
   import { formatTime, playbackProgress } from '../../../core/media/model'
   import { MediaTransport, type MediaTransportSnapshot } from '../../../core/media/transport'
   import Icon from '../icon/Icon.svelte'
@@ -11,7 +12,7 @@
 
   type Props = Omit<MediaPlayerVideoProps, 'kind' | 'label'> & { kind?: 'video'; label?: string }
   let {
-    kind: _kind, src, label = 'Video', title, poster, tracks = [], duration: durationHint,
+    kind: _kind, src, label = 'Video', title, poster, tracks = [], audioTracks = [], stage, duration: durationHint,
     playbackSpeeds = [0.5, 1, 1.5, 2], autoHideControls = true,
     size, shadow = false, class: className, onPlay, onPause,
     waveform: _waveform, onPrevious: _onPrevious, onNext: _onNext,
@@ -28,14 +29,24 @@
   let playbackSpeed = $state(1)
   let fullscreen = $state(false)
   let theater = $state(false)
+  let captions = $derived(tracks.filter((track) => track.kind === 'captions' || track.kind === 'subtitles'))
+  // svelte-ignore state_referenced_locally
+  let captionsOn = $state(captions.some((track) => track.default))
+  let audioTrackId = $state<string>()
+  let audioTrack = $derived(audioTracks.find((track) => track.id === audioTrackId) ?? audioTracks[0])
+  let separateAudio = $state<HTMLAudioElement>()
   let previousSource: { src: string; durationHint?: number } | undefined
 
   let playerTitle = $derived(title ?? label)
   let progress = $derived(playbackProgress(snapshot.currentTime, snapshot.duration))
-  let speedItems = $derived(playbackSpeeds.map((speed) => ({
-    id: `speed-${speed}`, label: `${speed}x`, group: 'Playback speed',
-    description: `Play at ${speed} times normal speed`,
-  })))
+  let settingItems = $derived([
+    ...(audioTracks.length > 1 ? audioTracks.map((track) => ({ id: `audio-${track.id}`, label: track.label, group: 'Audio' })) : []),
+    ...playbackSpeeds.map((speed) => ({
+      id: `speed-${speed}`, label: `${speed}x`, group: 'Playback speed',
+      description: `Play at ${speed} times normal speed`,
+    })),
+  ])
+  let settingValues = $derived([`speed-${playbackSpeed}`, ...(audioTrack ? [`audio-${audioTrack.id}`] : [])])
 
   $effect(() => { transport.setCallbacks({ onPlay, onPause }) })
   $effect(() => { showControls = !autoHideControls })
@@ -51,6 +62,35 @@
     video.playbackRate = speed
     playbackSpeed = speed
   }
+
+  function selectSetting(id: string) {
+    if (id.startsWith('audio-')) { audioTrackId = id.slice('audio-'.length); return }
+    const speed = Number(id.replace('speed-', ''))
+    if (Number.isFinite(speed)) setSpeed(speed)
+  }
+
+  // The video keeps the transport. A separate sound track follows it, and the
+  // video's own sound stays off while that track is selected.
+  $effect(() => {
+    if (!video || !audioTrack) return
+    video.muted = audioTrack.src ? true : snapshot.muted
+    if (!separateAudio) return
+    separateAudio.volume = snapshot.volume
+    separateAudio.muted = snapshot.muted
+  })
+  function followVideo(node: HTMLAudioElement) {
+    separateAudio = node
+    const release = followMedia(video, node)
+    return { destroy: () => { release(); if (separateAudio === node) separateAudio = undefined } }
+  }
+
+  $effect(() => {
+    if (!video || !captions.length) return
+    // One caption track at a time: the default one, or the first.
+    const chosen = Math.max(0, captions.findIndex((track) => track.default))
+    const available = Array.from(video.textTracks ?? []).filter((track) => track.kind === 'captions' || track.kind === 'subtitles')
+    available.forEach((track, index) => { track.mode = captionsOn && index === chosen ? 'showing' : 'disabled' })
+  })
 
   function revealControls() { if (autoHideControls) showControls = true }
   function maybeHideControls() { if (autoHideControls && !settingsOpen && !volumeOpen) showControls = false }
@@ -136,8 +176,13 @@
       <track src={track.src} kind={track.kind} srclang={track.srcLang} label={track.label} default={track.default} />
     {/each}
   </video>{/key}
+  {#if audioTrack?.src && video}
+    {#key `${src}:${audioTrack.src}`}<audio use:followVideo src={audioTrack.src} preload="auto" data-tint-audio-track={audioTrack.id}></audio>{/key}
+  {/if}
+  {#if stage && video}<div class="stage">{@render stage(video)}</div>{/if}
 
-  {#if showControls}
+  <!-- A paused video always shows how to start it. -->
+  {#if showControls || !snapshot.playing}
     <div class="chrome">
       <p class="title">{playerTitle}</p>
       {#if snapshot.failed}<p role="alert" class="error">This video could not be played.</p>{/if}
@@ -147,7 +192,10 @@
         <Slider value={progress} onChange={(value) => transport.seek(value)} aria-label={`Seek ${label}`} class="seek" />
         <span class="time">{formatTime(snapshot.duration)}</span>
         <VolumeControl volume={snapshot.volume} isMuted={snapshot.muted} onVolumeChange={(value) => transport.changeVolume(value)} onToggleMute={() => transport.toggleMute()} open={volumeOpen} onOpenChange={(open) => { if (open) settingsOpen = false; volumeOpen = open }} />
-        <SettingsPopout isOpen={settingsOpen} onOpenChange={(open) => { if (open) volumeOpen = false; settingsOpen = open }} items={speedItems} value={`speed-${playbackSpeed}`} onSelect={(id) => { const speed = Number(id.replace('speed-', '')); if (Number.isFinite(speed)) setSpeed(speed) }} label="Player settings">
+        {#if captions.length}
+          <button type="button" aria-label="Captions" aria-pressed={captionsOn} onclick={() => { captionsOn = !captionsOn }}><Icon icon={captionsOn ? Captions : CaptionsOff} size="sm" /></button>
+        {/if}
+        <SettingsPopout isOpen={settingsOpen} onOpenChange={(open) => { if (open) volumeOpen = false; settingsOpen = open }} items={settingItems} value={settingValues} onSelect={selectSetting} label="Player settings">
           {#snippet trigger(triggerProps)}
             <button
               id={triggerProps.id}
@@ -174,6 +222,7 @@
   .tint-video-player[data-shadow='offset'] { box-shadow: 6px 6px 0 var(--tint-shadow-color); }
   .tint-video-player:focus-visible { outline: 2px solid var(--tint-accent); outline-offset: 2px; }
   .video { display: block; width: 100%; border-radius: inherit; background: black; cursor: pointer; }
+  .stage { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
   .chrome { position: absolute; right: 17%; bottom: .75rem; left: 17%; z-index: 20; display: flex; flex-direction: column; gap: .5rem; padding: .625rem .75rem; border-radius: var(--tint-radius-lg); background: var(--tint-chrome); color: var(--tint-chrome-ink); }
   .title { margin: 0; overflow: hidden; font-size: var(--tint-font-size-xs); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
   .error { margin: 0; color: var(--tint-danger-ink); font-size: var(--tint-font-size-xs); }

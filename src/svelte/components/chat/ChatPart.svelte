@@ -11,8 +11,10 @@
   import HighlightedCode from '../code/HighlightedCode.svelte'
   import MediaPlayer from '../media/MediaPlayer.svelte'
   import ChatMediaLightbox from './ChatMediaLightbox.svelte'
+  import ChatAutomationRun from './ChatAutomationRun.svelte'
   import ChatDocument from './ChatDocument.svelte'
   import ChatMarkdown from './ChatMarkdown.svelte'
+  import ChatVideo from './ChatVideo.svelte'
   import type { ChatPartRenderer } from './types'
 
   type Part = ChatMessagePart<ChatCustomPart>
@@ -188,6 +190,10 @@
       onEnded={() => { if (message) onClearSpeak?.(message.id) }} />
     {#if part.transcript}<details class="mt-2 text-sm"><summary class="cursor-pointer text-xs font-medium">Transcript</summary><p class="mt-2 text-tint-muted">{part.transcript}</p></details>{/if}
   </section>
+{:else if part.type === 'video' || part.type === 'media-comparison'}
+  <ChatVideo {...rest} {part} class={[className, legacyClassName]} onAction={(actionId) => emit('custom', { actionId, partId: part.id })} />
+{:else if part.type === 'automation-run'}
+  <ChatAutomationRun {...rest} {part} class={[className, legacyClassName]} onAction={(actionId) => emit('custom', { actionId, partId: part.id })} />
 {:else if part.type === 'sources'}
   <section {...rest} data-chat-part="sources" data-status={part.status} class={['space-y-2', className, legacyClassName]}>
     <h4 class="text-xs font-semibold uppercase text-tint-muted">Sources</h4>

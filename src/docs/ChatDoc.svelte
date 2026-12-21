@@ -27,6 +27,16 @@
       { id: 'approval', type: 'approval', approval: { id: 'run-demo', title: 'Run the sample action?', description: 'This only updates local demo state.', status: 'pending', allowReason: true } },
       { id: 'voice', type: 'audio', src: '/audio/avery.wav', title: 'Cached sample clip', transcript: 'Welcome to the Tint chat demo.' },
     ] },
+    { id: 'media', actor: assistant, createdAt: '2026-08-02T15:00:20Z', status: 'complete', parts: [
+      { id: 'run', type: 'automation-run', title: 'Prepare sample clip', runStatus: 'failed', error: 'The sample encoder stopped.', steps: [
+        { id: 'read', label: 'Read source', status: 'succeeded', reused: true },
+        { id: 'edit', label: 'Edit picture', status: 'succeeded', detail: 'Sample worker', durationMs: 4200 },
+        { id: 'encode', label: 'Encode', status: 'failed', detail: 'Sample worker' },
+      ], actions: [{ id: 'retry', label: 'Retry', disabled: true, disabledReason: 'This sample has no worker' }] },
+      { id: 'clip', type: 'video', src: '/videos/big-buck-bunny.mp4', title: 'Sample clip', details: 'Silent sample' },
+      { id: 'pair', type: 'media-comparison', title: 'Sample comparison', details: 'The same clip at two positions',
+        before: { src: '/videos/big-buck-bunny.mp4', label: 'Two seconds later', offset: 2 }, after: { src: '/videos/big-buck-bunny.mp4', label: 'Clip' } },
+    ] },
   ]
   const preferenceOptions: ChatPreferenceOption[] = [
     { id: 'brief', label: 'Brief response', parts: [{ id: 'brief-text', type: 'text', text: 'A short answer with the main point.' }] },

@@ -1,3 +1,4 @@
+import type { Snippet } from 'svelte'
 import type { HTMLVideoAttributes } from 'svelte/elements'
 
 export type MediaSize = 'sm' | 'md' | 'lg'
@@ -20,6 +21,14 @@ export type MediaTextTrack = {
   srcLang: string
   label: string
   default?: boolean
+}
+
+/** One of several sound tracks for the same picture. */
+export type MediaAudioTrack = {
+  id: string
+  label: string
+  /** A separate file on the video's timeline. Omit for the video's own sound. */
+  src?: string
 }
 
 type MediaPlayerBaseProps = {
@@ -59,8 +68,23 @@ export type MediaPlayerVideoProps = MediaPlayerBaseProps & {
   kind: 'video'
   poster?: string
   tracks?: readonly MediaTextTrack[]
+  /** Selectable sound tracks. The first one plays until the viewer chooses. */
+  audioTracks?: readonly MediaAudioTrack[]
+  /** Drawn over the picture and under the controls. Receives the video element. */
+  stage?: Snippet<[HTMLVideoElement]>
   playbackSpeeds?: readonly number[]
   autoHideControls?: boolean
 } & Omit<HTMLVideoAttributes, 'src' | 'poster' | 'class' | 'controls' | 'onplay' | 'onpause'>
+
+export type ComparisonView = 'before' | 'after' | 'compare'
+
+export type MediaComparisonPlayerProps = Omit<MediaPlayerVideoProps, 'kind' | 'src' | 'poster' | 'stage'> & {
+  /** The version compared against. `offset` is where, in seconds, its timeline matches the start of `after`. */
+  before: { src: string; label: string; offset?: number }
+  /** The version that owns the transport, sound and captions. */
+  after: { src: string; label: string; poster?: string }
+  view?: ComparisonView
+  onViewChange?: (view: ComparisonView) => void
+}
 
 export type MediaPlayerProps = MediaPlayerAudioProps | MediaPlayerVideoProps

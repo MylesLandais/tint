@@ -10,7 +10,8 @@
     isOpen: boolean
     onOpenChange: (open: boolean) => void
     items: readonly SettingsItem[]
-    value?: string
+    /** The selected item, or one selected item per group. */
+    value?: string | readonly string[]
     onSelect?: (id: string) => void
     label?: string
     placeholder?: string
@@ -32,12 +33,13 @@
   let wasOpen = false
   let filtered = $derived(filterSettings(items, query))
   let groups = $derived(groupSettings(filtered))
+  let selected = $derived(new Set(typeof value === 'string' ? [value] : value))
   let flat = $derived(groups.flatMap((group) => group.items))
 
   $effect(() => {
     if (isOpen && !wasOpen) {
       query = ''
-      activeIndex = Math.max(0, flat.findIndex((item) => item.id === value))
+      activeIndex = Math.max(0, flat.findIndex((item) => selected.has(item.id)))
       wasOpen = true
     } else if (!isOpen) {
       wasOpen = false
@@ -107,14 +109,14 @@
               id={`${listId}-${item.id}`}
               type="button"
               role="option"
-              aria-selected={item.id === value}
+              aria-selected={selected.has(item.id)}
               data-active={index === activeIndex}
               onpointerenter={() => activeIndex = index}
               onclick={() => select(item.id)}
             >
               <span class="item-label">{item.label}</span>
               {#if item.shortcut}<kbd>{item.shortcut}</kbd>{/if}
-              {#if item.id === value}<Icon icon={Check} size="sm" />{/if}
+              {#if selected.has(item.id)}<Icon icon={Check} size="sm" />{/if}
             </button>
           {/each}
         </div>
