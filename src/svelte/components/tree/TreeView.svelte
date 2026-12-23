@@ -170,10 +170,12 @@
             }}
           />
         {/if}
-        <span class="tint-tree-label">{#if typeof node.label === 'string'}{node.label}{:else}{@render node.label()}{/if}</span>
+        {#if node.icon}<span class="tint-tree-icon" aria-hidden="true">{@render node.icon()}</span>{/if}
+        <span class="tint-tree-label" title={node.title}>{#if typeof node.label === 'string'}{node.label}{:else}{@render node.label()}{/if}</span>
         {#if node.trailing}
           <span class="tint-tree-trailing">{#if typeof node.trailing === 'string'}{node.trailing}{:else}{@render node.trailing()}{/if}</span>
         {/if}
+        {#if node.actions}<span class="tint-tree-actions">{@render node.actions()}</span>{/if}
       </div>
       {#if hasChildren && isExpanded}
         <ul role="group" class="tint-tree-group">
@@ -199,6 +201,10 @@
   .tint-tree-spacer { display: inline-block; flex: none; width: 1.25rem; }
   input[type='checkbox'] { width: 0.875rem; height: 0.875rem; accent-color: var(--tint-accent); }
   .tint-tree-label { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tint-tree-icon { display: inline-flex; flex: none; align-items: center; }
+  .tint-tree-actions { display: inline-flex; flex: none; opacity: 0; }
+  .tint-tree-row:is(:hover, :focus-within) .tint-tree-actions, [role='treeitem']:is(:focus-visible, [aria-selected='true']) > .tint-tree-row .tint-tree-actions { opacity: 1; }
+  @media (hover: none) { .tint-tree-actions { opacity: 1; } }
   .tint-tree-trailing { flex: none; color: var(--tint-muted); font-size: var(--tint-font-size-xs); }
   @media (prefers-reduced-motion: reduce) { :global(.tint-tree-toggle svg) { transition: none; } }
 </style>

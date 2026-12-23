@@ -188,6 +188,10 @@ compact while its hit area is larger.
   on it must still meet contrast against the worst-case background. The
   gateway's `e2e-svelte/contrast.spec.ts` shows how to sample backgrounds behind
   glass. "Tinted Glass" is a theme direction, not the default surface.
+- **Windows over a live canvas** (`WindowLayer`) are flat glass: `--tint-chrome`
+  with an 8px blur, one border, square corners and no shadow. Everything inside
+  is square too. Muted text is lifted so it keeps its contrast over any scene. A
+  window docked in a sidebar is part of a solid surface, so it isn't glass.
 - Shadows mark elevation that actually overlaps content: menus, popovers,
   dialogs, toasts. Static panels get no shadow.
 
@@ -195,6 +199,7 @@ compact while its hit area is larger.
 
 | Token | Current value | Use |
 |---|---|---|
+| `--tint-radius-none` | 0 | Windows over a live canvas, and everything inside them |
 | `--tint-radius-sm` | 0.25rem (4px) | Inputs, chips, small controls |
 | `--tint-radius-md` | 0.45rem (7.2px) | Buttons and panels (matches `.tint-button`) |
 | `--tint-radius-lg` | 0.75rem (12px) | Dialogs and large overlays |

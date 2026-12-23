@@ -23,6 +23,7 @@
   --tint-space-7: 3rem;
 
   /* Radius. md matches the existing .tint-button. */
+  --tint-radius-none: 0;
   --tint-radius-sm: 0.25rem;
   --tint-radius-md: 0.45rem;
   --tint-radius-lg: 0.75rem;

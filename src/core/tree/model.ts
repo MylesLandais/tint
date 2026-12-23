@@ -36,3 +36,19 @@ export function visibleTreeEntries(
   visit(nodes, null, 0)
   return entries
 }
+
+/** Nodes that match, with their ancestors. A matching parent keeps all its children.
+ * `expandedIds` opens only the parents whose match is further down. */
+export function filterTree<Node extends { id: string; children?: readonly Node[] }>(
+  nodes: readonly Node[],
+  matches: (node: Node) => boolean,
+): { nodes: Node[]; expandedIds: string[] } {
+  const expandedIds: string[] = []
+  const visit = (branches: readonly Node[]): Node[] => branches.flatMap((node) => {
+    const children = visit(node.children ?? [])
+    if (children.length) expandedIds.push(node.id)
+    if (matches(node)) return [node]
+    return children.length ? [{ ...node, children }] : []
+  })
+  return { nodes: visit(nodes), expandedIds }
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { toTreeSet, toggleTreeId, visibleTreeEntries } from './model'
+import { filterTree, toTreeSet, toggleTreeId, visibleTreeEntries } from './model'
 
 const nodes = [
   { id: 'album', children: [{ id: 'track-a' }, { id: 'track-b' }] },
@@ -26,5 +26,22 @@ describe('tree model', () => {
     expect(toggleTreeId(selected, 'track-a')).toEqual([])
     expect(toTreeSet(selected)).not.toBe(selected)
     expect([...selected]).toEqual(['track-a'])
+  })
+})
+
+describe('filterTree', () => {
+  type Entry = { id: string; children?: Entry[] }
+  const nodes: Entry[] = [
+    { id: 'quests', children: [{ id: 'current', children: [{ id: 'v1' }, { id: 'v2' }] }, { id: 'board' }] },
+    { id: 'battle', children: [{ id: 'flee' }] },
+  ]
+  it('keeps and opens the parents of a match', () => {
+    const { nodes: left, expandedIds } = filterTree(nodes, ({ id }) => id === 'v2')
+    expect(left).toEqual([{ id: 'quests', children: [{ id: 'current', children: [{ id: 'v2' }] }] }])
+    expect(expandedIds).toEqual(['current', 'quests'])
+  })
+  it('keeps the children of a matching parent without opening it', () => {
+    expect(filterTree(nodes, ({ id }) => id === 'battle')).toEqual({ nodes: [nodes[1]], expandedIds: [] })
+    expect(filterTree(nodes, () => false).nodes).toEqual([])
   })
 })

@@ -8,6 +8,11 @@ export type TreeNode = {
   labelText?: string
   children?: readonly TreeNode[]
   trailing?: string | Snippet
+  icon?: Snippet
+  /** Hint shown on hover, such as the full name. */
+  title?: string
+  /** Buttons for this row. Shown on hover, focus or selection. */
+  actions?: Snippet
 }
 
 export type TreeViewProps = Omit<HTMLAttributes<HTMLUListElement>, 'children'> & {

@@ -62,6 +62,7 @@
     "./dialog": "./src/svelte/components/dialog/index.ts",
     "./context-menu": "./src/svelte/components/context-menu/index.ts",
     "./tree": "./src/svelte/components/tree/index.ts",
+    "./window": "./src/svelte/components/window/index.ts",
     "./toast": "./src/svelte/components/toast/index.ts",
     "./socket": "./src/components/socket/index.ts",
     "./feed": "./src/svelte/components/feed/index.ts",

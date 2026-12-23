@@ -57,6 +57,7 @@ import Midnight128Doc from '../dj/Midnight128Doc.svelte'
 import ClientDoc from '../client/ClientDoc.svelte'
 import CollabDoc from '../CollabDoc.svelte'
 import DependencyGraphDoc from '../graph/DependencyGraphDoc.svelte'
+import WindowDoc from '../WindowDoc.svelte'
 import WorkspaceDoc from '../WorkspaceDoc.svelte'
 import type { SvelteDocRoute } from './types'
 
@@ -72,6 +73,7 @@ export const SVELTE_DOC_PAGES: ReadonlyArray<SvelteDocRoute & { component: Compo
   { path: 'components/status', label: 'Status', group: 'Feedback', description: 'Loading, empty, error, and connection states.', component: StatusDoc },
   { path: 'components/toast', label: 'Toast', group: 'Feedback', description: 'Transient notifications from a scoped provider.', component: ToastDoc },
   { path: 'components/tree', label: 'Tree', group: 'Interaction', description: 'Controlled hierarchical navigation and selection.', component: TreeDoc },
+  { path: 'components/window', label: 'Window', group: 'Interaction', description: 'Windows that float over a live canvas, snap to its edges, stack into tabs and attach to each other.', component: WindowDoc },
   { path: 'components/collection', label: 'Collection', group: 'Data', description: 'Table, gallery and graph presentations of one saved view with a shared entity inspector.', component: CollectionDoc },
   { path: 'components/table', label: 'Dataset Editor', group: 'Data', description: 'Typed fields, saved views, record pages, and spreadsheet keyboard editing over large datasets.', component: TableDoc },
   { path: 'components/code', label: 'Code', group: 'Data', description: 'Safe syntax highlighting and accessible code tabs.', component: CodeDoc },
