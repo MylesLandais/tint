@@ -24,7 +24,12 @@ export type WindowGroup = {
 /** Groups are in stacking order: the last one is in front. */
 export type WindowLayout = { version: 1; groups: WindowGroup[]; sizes: Record<WindowSide, number> }
 export type WindowTarget = { place: WindowPlace } | { stack: string }
-export type WindowBounds = { stage: WindowRect; areas?: Readonly<Record<string, WindowRect | null>> }
+export type WindowBounds = {
+  stage: WindowRect
+  areas?: Readonly<Record<string, WindowRect | null>>
+  /** Below this stage width every window becomes a tab in one group. */
+  compactBelow?: number
+}
 export type ResolvedGroup = WindowGroup & { bounds: WindowRect }
 export type ResolvedWindows = {
   groups: ResolvedGroup[]
@@ -35,7 +40,6 @@ export type ResolvedWindows = {
 
 export const WINDOW_TITLE = 36
 export const WINDOW_MIN: Readonly<{ width: number; height: number }> = { width: 260, height: 140 }
-/** Below this stage width every window becomes a tab in one group. */
 export const WINDOW_COMPACT = 620
 const EDGE = 28
 const SNAP = 10
@@ -123,6 +127,14 @@ export const detachWindow = (layout: WindowLayout, id: string): WindowLayout =>
 export const collapseWindow = (layout: WindowLayout, id: string, collapsed: boolean): WindowLayout =>
   patch(layout, id, (group) => ({ ...group, collapsed }))
 
+/** Only these windows, without changing the layout they belong to. */
+export function onlyWindows(layout: WindowLayout, visible: readonly string[]): WindowLayout {
+  return { ...layout, groups: layout.groups.flatMap((group) => {
+    const tabs = group.tabs.filter((tab) => visible.includes(tab))
+    return tabs.length ? [{ ...group, tabs, active: tabs.includes(group.active) ? group.active : tabs[0]! }] : []
+  }) }
+}
+
 /** Dock every floating window on the right, or float every side window. The bottom and areas stay. */
 export function arrangeWindows(layout: WindowLayout, mode: 'float' | 'dock'): WindowLayout {
   return tidy({ ...layout, groups: layout.groups.map((group) => {
@@ -161,9 +173,9 @@ function share(groups: WindowGroup[], space: WindowRect, across: boolean): Resol
 }
 
 /** Where every group is drawn. Order follows the layout, so later groups are in front. */
-export function resolveWindows(layout: WindowLayout, { stage, areas = {} }: WindowBounds): ResolvedWindows {
+export function resolveWindows(layout: WindowLayout, { stage, areas = {}, compactBelow = WINDOW_COMPACT }: WindowBounds): ResolvedWindows {
   const none = { left: 0, right: 0, bottom: 0 }
-  if (stage.width < WINDOW_COMPACT) {
+  if (stage.width < compactBelow) {
     const front = layout.groups.at(-1)
     if (!front) return { groups: [], inset: none, compact: true }
     const height = Math.round(stage.height * 0.55)
