@@ -11,7 +11,7 @@ How to add a component: [CONTRIBUTING.md](CONTRIBUTING.md). Design rules:
 
 | Import | Components | Docs page | Purpose |
 |---|---|---|---|
-| `@nebula/tint` | 105 re-exported | All pages | Root barrel: every public Svelte component. |
+| `@nebula/tint` | 107 re-exported | All pages | Root barrel: every public Svelte component. |
 
 ## Foundation
 
@@ -48,6 +48,7 @@ How to add a component: [CONTRIBUTING.md](CONTRIBUTING.md). Design rules:
 | `@nebula/tint/shell` | `AppShell`, `CommandMenu`, `CommandPalette`, `DetailSheet`, `EmptyState`, `ErrorBanner`, `FilterBar`, `LoadingState`, `MetadataPanel`, `NavRail`, `ResizeHandle`, `ResponsiveNavRail`, `StatusBar`, `TopNav`, `WorkspaceHeader`, `WorkspaceLayout`, `WorkspaceSplit`, `WorkspaceTabs` | Shell and Workspace (`#/components/shell`) | Workspace header, tabs, split panes, status, and commands. |
 | `@nebula/tint/tabs` | `Tabs` | Tabs (`#/components/tabs`) | Controlled selection among related views. |
 | `@nebula/tint/tree` | `TreeView` | Tree (`#/components/tree`) | Controlled hierarchical navigation and selection. |
+| `@nebula/tint/window` | `ViewMenu`, `WindowLayer` | Window (`#/components/window`) | Windows that float over a live canvas, snap to its edges, stack into tabs and attach to each other. |
 
 ## Data
 
@@ -135,4 +136,4 @@ How to add a component: [CONTRIBUTING.md](CONTRIBUTING.md). Design rules:
 - `#/components/form-fields`: Form Fields
 - `#/components/roleplay-forms`: Roleplay Forms
 
-Totals: 64 module subpaths, 15 stylesheets, 290 component exports across subpaths (a component exported from two subpaths counts twice).
+Totals: 65 module subpaths, 15 stylesheets, 292 component exports across subpaths (a component exported from two subpaths counts twice).
