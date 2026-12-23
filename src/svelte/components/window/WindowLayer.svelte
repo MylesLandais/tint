@@ -231,7 +231,7 @@
               <div class="tabs" role="tablist" aria-label={`${item.title} window tabs`}>
                 {#each group.tabs as tab (tab)}
                   <span class="tab" class:active={tab === group.active} role="presentation">
-                    <button type="button" role="tab" id={`${uid}-${tab}-tab`} data-tab={tab} aria-selected={tab === group.active} aria-controls={`${uid}-${tab}`}
+                    <button type="button" role="tab" id={`${uid}-${tab}-tab`} data-tab={tab} aria-selected={tab === group.active} aria-controls={items.find((item) => item.id === tab)?.external ? undefined : `${uid}-${tab}`}
                       tabindex={tab === group.active ? 0 : -1} onclick={(event) => { if (event.detail === 0) change(openWindow(layout, tab)) }} onkeydown={(event) => void tabKeys(event, group, tab)}>{title(tab)}</button>
                     {#if closable(tab)}<button type="button" class="close-tab" tabindex="-1" aria-label={`Close ${title(tab)}`} title={`Close ${title(tab)}`} onclick={() => change(closeWindow(layout, tab))}><Icon icon={X} size="xs" /></button>{/if}
                   </span>
