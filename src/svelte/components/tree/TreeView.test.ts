@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/svelte'
 import { createRawSnippet, tick } from 'svelte'
 import { describe, expect, it, vi } from 'vitest'
 import TreeView from './TreeView.svelte'
+import type { TreeNode } from './types'
 
 const nodes = [
   {
@@ -30,7 +31,7 @@ describe('TreeView', () => {
   it('gives each row its own actions, without selecting it', async () => {
     const onSelectedChange = vi.fn()
     render(TreeView, { nodes, expandedIds: ['album'], onExpandedChange: vi.fn(), selectionMode: 'single', onSelectedChange,
-      actions: createRawSnippet((node) => ({ render: () => `<button>Play ${(node() as { label: string }).label}</button>` })) })
+      actions: createRawSnippet<[TreeNode]>((node) => ({ render: () => `<button>Play ${node().label}</button>` })) })
     await fireEvent.click(screen.getByRole('button', { name: 'Play Track B' }))
     expect(screen.getAllByRole('button', { name: /^Play / })).toHaveLength(4)
     expect(onSelectedChange).not.toHaveBeenCalled()
