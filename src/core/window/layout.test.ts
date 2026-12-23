@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  WINDOW_TITLE, arrangeWindows, attachWindow, closeWindow, collapseWindow, detachWindow, dragWindow, emptyWindowLayout, openWindow,
+  WINDOW_TITLE, arrangeWindows, attachWindow, closeWindow, collapseWindow, detachWindow, dragWindow, emptyWindowLayout, onlyWindows, openWindow,
   placeWindow, pullTab, readWindowLayout, resizeWindow, resolveWindows, windowGroup, windowTarget, type WindowLayout, type WindowRect,
 } from './layout'
 
@@ -125,6 +125,13 @@ describe('window layout', () => {
     expect(compact).toBe(true)
     expect(groups).toHaveLength(1)
     expect(groups[0]).toMatchObject({ tabs: ['a', 'b'], active: 'a', bounds: { x: 0, y: 360, width: 390, height: 440 } })
+    expect(resolveWindows(layout, { stage, compactBelow: 1100 }).compact).toBe(true)
+  })
+
+  it('shows only some windows', () => {
+    const stacked = placeWindow(openWindow(two(), 'console', { place: 'bottom' }), 'a', { stack: 'b' })
+    expect(onlyWindows(stacked, ['console', 'b']).groups.map(({ tabs, active }) => [tabs, active])).toEqual([[['console'], 'console'], [['b'], 'b']])
+    expect(onlyWindows(stacked, []).groups).toEqual([])
   })
 
   it('restores a saved layout and drops windows that are gone', () => {

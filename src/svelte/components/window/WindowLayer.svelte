@@ -6,7 +6,7 @@
   import X from '@lucide/svelte/icons/x'
   import { tick, untrack, type Snippet } from 'svelte'
   import {
-    WINDOW_TITLE, attachWindow, closeWindow, collapseWindow, detachWindow, dragWindow, openWindow, placeWindow, pullTab, raiseWindow,
+    WINDOW_TITLE, attachWindow, closeWindow, collapseWindow, detachWindow, dragWindow, openWindow, placeWindow, pullTab, raiseWindow, onlyWindows,
     resizeWindow, resolveWindows, windowTarget, type ResolvedGroup, type WindowEdge, type WindowLayout, type WindowPlace, type WindowRect, type WindowTarget,
   } from '../../../core/window'
   import Icon from '../icon/Icon.svelte'
@@ -21,8 +21,10 @@
     /** Draws one window's content by id. */
     content: Snippet<[string]>
     areas?: readonly WindowArea[]
-    /** Hide every window without closing any. */
-    hidden?: boolean
+    /** Show only these windows. The others stay open and keep their content. */
+    visible?: readonly string[]
+    /** Below this stage width every window becomes a tab in one group at the bottom. */
+    compactBelow?: number
     /** Lowest z-index used. Each window takes two. */
     zIndex?: number
     /** Where the content of each open window is drawn. */
@@ -31,7 +33,7 @@
     onInset?: (inset: { left: number; right: number; bottom: number }) => void
     class?: string
   }
-  let { items, layout, onLayoutChange, content, areas = [], hidden = false, zIndex = 10, onFrames, onInset, class: className }: Props = $props()
+  let { items, layout, onLayoutChange, content, areas = [], visible, compactBelow, zIndex = 10, onFrames, onInset, class: className }: Props = $props()
 
   const uid = $props.id()
   let root = $state<HTMLDivElement>()
@@ -43,8 +45,11 @@
   let menu = $state<string | null>(null)
 
   const shown = $derived(draft ?? layout)
-  const bounds = $derived({ stage, areas: spots })
-  const view = $derived(resolveWindows(shown, bounds))
+  const bounds = $derived({ stage, areas: spots, compactBelow })
+  const every = $derived(resolveWindows(shown, bounds))
+  const view = $derived(visible ? resolveWindows(onlyWindows(shown, visible), bounds) : every)
+  /** Rearranging needs every window in view. */
+  const fixed = $derived(view.compact || visible !== undefined)
   const measured = $derived(stage.width > 0)
   const title = (id: string) => items.find((item) => item.id === id)?.title ?? id
   const closable = (id: string) => items.find((item) => item.id === id)?.closable !== false
@@ -73,15 +78,17 @@
     return { x: box.x, y: box.y + WINDOW_TITLE, width: box.width, height: Math.max(0, box.height - WINDOW_TITLE) }
   }
   /** Position of each open window's group in the stack. */
-  const drawn = $derived(new Map(view.groups.flatMap((group, index) => group.tabs.map((tab) => [tab, { group, index }] as const))))
+  const seats = (groups: readonly ResolvedGroup[], hidden: boolean) =>
+    groups.flatMap((group, index) => group.tabs.map((tab) => [tab, { group, index, hidden }] as const))
+  const drawn = $derived(new Map([...seats(every.groups, true), ...seats(view.groups, false)]))
   $effect(() => {
     onFrames?.(items.map(({ id }) => {
       const place = drawn.get(id)
-      const visible = measured && !hidden && place && place.group.active === id && !place.group.collapsed
-      return { id, rect: visible ? contentRect(place.group) : null, zIndex: zIndex + (place?.index ?? 0) * 2 + 1 }
+      const seen = measured && place && !place.hidden && place.group.active === id && !place.group.collapsed
+      return { id, rect: seen ? contentRect(place.group) : null, zIndex: zIndex + (place?.index ?? 0) * 2 + 1 }
     }))
   })
-  $effect(() => { onInset?.(hidden || !measured ? { left: 0, right: 0, bottom: 0 } : view.inset) })
+  $effect(() => { onInset?.(!measured ? { left: 0, right: 0, bottom: 0 } : view.inset) })
 
   const box = ({ x, y, width, height }: WindowRect) => `left:${x}px;top:${y}px;width:${width}px;height:${height}px`
   const change = (next: WindowLayout) => { if (next !== layout) onLayoutChange(next) }
@@ -106,7 +113,7 @@
   /** Start moving: take a pulled tab or a docked window out under the pointer. */
   function lift(event: PointerEvent, state: Drag) {
     const group = view.groups.find(({ id }) => id === state.id)
-    if (!group || view.compact) return cancel()
+    if (!group || fixed) return cancel()
     let { base } = state
     if (state.tab && group.tabs.length > 1) {
       const { width, height } = group.rect
@@ -176,7 +183,7 @@
   /** Arrows move a floating window. With Shift they resize any window. */
   function nudge(event: KeyboardEvent, group: ResolvedGroup) {
     const step = ({ ArrowLeft: [-16, 0], ArrowRight: [16, 0], ArrowUp: [0, -16], ArrowDown: [0, 16] } as Record<string, [number, number]>)[event.key]
-    if (!step || menu || view.compact) return
+    if (!step || menu || fixed) return
     event.preventDefault()
     const [dx, dy] = step
     if (!event.shiftKey) { change(attachWindow(dragWindow(layout, group.id, dx, dy, bounds, false), group.id, bounds)); return }
@@ -210,16 +217,16 @@
   {#each items as item (item.id)}
     {@const place = drawn.get(item.id)}
     {#if place && measured}
-      {@const { group, index } = place}
+      {@const { group, index, hidden } = place}
       {@const front = group.active === item.id}
       {@const several = group.tabs.length > 1}
-      {#if front}
+      {#if front && !hidden}
         <!-- The frame sits before the active window's content, so focus follows what is seen. -->
         <!-- svelte-ignore a11y_no_static_element_interactions -->
-        <div class="frame" class:hidden role="group" aria-label={`${item.title} window`} data-window={item.id} data-place={group.place}
-          style={`${box(group.bounds)};z-index:${zIndex + index * 2}`} inert={hidden} onfocusin={() => raise(group.id)}>
+        <div class="frame" role="group" aria-label={`${item.title} window`} data-window={item.id} data-place={group.place}
+          style={`${box(group.bounds)};z-index:${zIndex + index * 2}`} onfocusin={() => raise(group.id)}>
           <!-- svelte-ignore a11y_no_static_element_interactions -->
-          <div class="title" class:movable={!view.compact} onpointerdown={(event) => press(event, group)}>
+          <div class="title" class:movable={!fixed} onpointerdown={(event) => press(event, group)}>
             {#if several}
               <div class="tabs" role="tablist" aria-label={`${item.title} window tabs`}>
                 {#each group.tabs as tab (tab)}
@@ -235,7 +242,7 @@
               {#if group.link !== undefined}
                 <button type="button" aria-label={`Detach ${item.title}`} title="Attached. Click to detach" onclick={() => change(detachWindow(layout, group.id))}><Icon icon={Link2} size="sm" /></button>
               {/if}
-              {#if !view.compact}
+              {#if !fixed}
                 <Menu open={menu === group.id} onOpenChange={(open) => { menu = open ? group.id : null }} label={`Move ${item.title}`} items={destinations(group)}>
                   {#snippet trigger(props)}
                     <button type="button" {...props} aria-label={`Move ${item.title}`} title="Move. Arrow keys move, Shift and arrows resize" onkeydown={(event) => nudge(event, group)}><Icon icon={Move} size="sm" /></button>
@@ -248,12 +255,12 @@
             </span>
           </div>
         </div>
-        {#if !hidden}{#each edges(group) as edge (edge)}
+        {#each edges(group) as edge (edge)}
           <!-- Keyboard resizing is on the Move button. -->
           <div class="edge" data-edge={edge} aria-hidden="true" style={`${box(group.bounds)};z-index:${zIndex + index * 2 + 1}`}>
             <i role="presentation" onpointerdown={(event) => begin(event, group, edge)}></i>
           </div>
-        {/each}{/if}
+        {/each}
       {/if}
       {#if !item.external}
         <!-- Hidden, not removed or resized to nothing, so drafts and scroll positions stay. -->

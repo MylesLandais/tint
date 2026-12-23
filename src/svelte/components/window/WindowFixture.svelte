@@ -3,8 +3,8 @@
   import type { WindowFrame } from './types'
   import WindowLayer from './WindowLayer.svelte'
 
-  let { initial, onChange, hidden = false, onFrames }: {
-    initial?: WindowLayout; onChange?: (layout: WindowLayout) => void; hidden?: boolean; onFrames?: (frames: WindowFrame[]) => void
+  let { initial, onChange, visible, onFrames }: {
+    initial?: WindowLayout; onChange?: (layout: WindowLayout) => void; visible?: readonly string[]; onFrames?: (frames: WindowFrame[]) => void
   } = $props()
   const start = () => openWindow(openWindow(emptyWindowLayout(), 'chat', { rect: { x: 40, y: 40, width: 300, height: 240 } }), 'state', { rect: { x: 500, y: 40, width: 300, height: 240 } })
   // svelte-ignore state_referenced_locally
@@ -14,7 +14,7 @@
 
 <div data-stage style="position: relative; height: 600px">
   <WindowLayer items={[{ id: 'chat', title: 'Conversation' }, { id: 'state', title: 'State', closable: false }, { id: 'game', title: 'Game', external: true }]}
-    {layout} {hidden} {onFrames} areas={[{ id: 'nav', label: 'Navigation', element: area }]} onLayoutChange={(next) => { layout = next; onChange?.(next) }}>
+    {layout} {visible} {onFrames} areas={[{ id: 'nav', label: 'Navigation', element: area }]} onLayoutChange={(next) => { layout = next; onChange?.(next) }}>
     {#snippet content(id)}<label>{id} draft<input /></label>{/snippet}
   </WindowLayer>
 </div>
