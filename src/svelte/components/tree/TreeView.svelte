@@ -7,7 +7,7 @@
   import type { TreeNode, TreeViewProps } from './types'
 
   let {
-    nodes, expandedIds, onExpandedChange, selectedIds, onSelectedChange, selectionMode = 'multiple',
+    nodes, expandedIds, onExpandedChange, selectedIds, onSelectedChange, selectionMode = 'multiple', icon, actions,
     class: className, 'aria-label': ariaLabel, 'aria-labelledby': ariaLabelledby, ...rest
   }: TreeViewProps = $props()
   let root = $state<HTMLUListElement>()
@@ -170,12 +170,12 @@
             }}
           />
         {/if}
-        {#if node.icon}<span class="tint-tree-icon" aria-hidden="true">{@render node.icon()}</span>{/if}
+        {#if icon}<span class="tint-tree-icon" aria-hidden="true">{@render icon(node)}</span>{/if}
         <span class="tint-tree-label" title={node.title}>{#if typeof node.label === 'string'}{node.label}{:else}{@render node.label()}{/if}</span>
         {#if node.trailing}
           <span class="tint-tree-trailing">{#if typeof node.trailing === 'string'}{node.trailing}{:else}{@render node.trailing()}{/if}</span>
         {/if}
-        {#if node.actions}<span class="tint-tree-actions">{@render node.actions()}</span>{/if}
+        {#if actions}<span class="tint-tree-actions">{@render actions(node)}</span>{/if}
       </div>
       {#if hasChildren && isExpanded}
         <ul role="group" class="tint-tree-group">
@@ -191,7 +191,7 @@
   .tint-tree, .tint-tree-group { margin: 0; list-style: none; padding: 0; }
   .tint-tree-row { display: flex; min-height: 2rem; align-items: center; gap: var(--tint-space-1); border-radius: var(--tint-radius-sm); padding-right: var(--tint-space-1); color: var(--tint-ink); font-size: var(--tint-font-size-sm); }
   [role='treeitem'][aria-selected='true'] > .tint-tree-row { background: var(--tint-accent-soft); color: var(--tint-accent); }
-  [role='treeitem']:is(:focus-visible, :hover) > .tint-tree-row { background: var(--tint-accent-soft); }
+  .tint-tree-row:hover, [role='treeitem']:focus-visible > .tint-tree-row { background: var(--tint-accent-soft); }
   [role='treeitem']:focus-visible { outline: var(--tint-focus-width) solid var(--tint-focus); outline-offset: var(--tint-focus-offset); }
   .tint-tree-toggle { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 1.25rem; height: 1.25rem; border: 0; border-radius: var(--tint-radius-sm); padding: 0; background: transparent; color: var(--tint-muted); cursor: pointer; }
   .tint-tree-toggle:hover { color: var(--tint-ink); }

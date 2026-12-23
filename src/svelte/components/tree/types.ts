@@ -8,11 +8,8 @@ export type TreeNode = {
   labelText?: string
   children?: readonly TreeNode[]
   trailing?: string | Snippet
-  icon?: Snippet
   /** Hint shown on hover, such as the full name. */
   title?: string
-  /** Buttons for this row. Shown on hover, focus or selection. */
-  actions?: Snippet
 }
 
 export type TreeViewProps = Omit<HTMLAttributes<HTMLUListElement>, 'children'> & {
@@ -22,4 +19,8 @@ export type TreeViewProps = Omit<HTMLAttributes<HTMLUListElement>, 'children'> &
   selectionMode?: 'single' | 'multiple'
   selectedIds?: ReadonlySet<string> | readonly string[]
   onSelectedChange?: (selectedIds: string[]) => void
+  /** Drawn before each label. Decorative: the label must say the same. */
+  icon?: Snippet<[TreeNode]>
+  /** Buttons for a row. Shown on hover, focus or selection. */
+  actions?: Snippet<[TreeNode]>
 }

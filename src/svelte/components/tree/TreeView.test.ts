@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/svelte'
-import { tick } from 'svelte'
+import { createRawSnippet, tick } from 'svelte'
 import { describe, expect, it, vi } from 'vitest'
 import TreeView from './TreeView.svelte'
 
@@ -26,6 +26,14 @@ describe('TreeView', () => {
     await fireEvent.keyDown(screen.getByRole('treeitem', { name: 'Other' }), { key: 'Enter' })
     expect(onSelectedChange).toHaveBeenLastCalledWith(['other'])
     expect(screen.getByRole('treeitem', { name: 'Track A' })).toHaveAttribute('aria-selected', 'true')
+  })
+  it('gives each row its own actions, without selecting it', async () => {
+    const onSelectedChange = vi.fn()
+    render(TreeView, { nodes, expandedIds: ['album'], onExpandedChange: vi.fn(), selectionMode: 'single', onSelectedChange,
+      actions: createRawSnippet((node) => ({ render: () => `<button>Play ${(node() as { label: string }).label}</button>` })) })
+    await fireEvent.click(screen.getByRole('button', { name: 'Play Track B' }))
+    expect(screen.getAllByRole('button', { name: /^Play / })).toHaveLength(4)
+    expect(onSelectedChange).not.toHaveBeenCalled()
   })
   it('reports expansion and checkbox selection while the host owns both values', async () => {
     const onExpandedChange = vi.fn()

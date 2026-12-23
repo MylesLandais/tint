@@ -18,7 +18,9 @@
   const found = $derived(filterTree(nodes, ({ label }) => String(label).toLowerCase().includes(query.trim().toLowerCase())))
   const api: ApiRow[] = [
     { prop: 'selectionMode', type: "'single' | 'multiple'", description: 'Single mode emits only the activated ID and exposes a single-select tree; multiple remains the default.' },
-    { prop: 'nodes', type: 'TreeNode[]', description: 'Hierarchical nodes with stable IDs, labels, children, and optional trailing content, icon, hover title and row actions.' },
+    { prop: 'nodes', type: 'TreeNode[]', description: 'Hierarchical nodes with stable IDs, labels, children, and optional trailing content and hover title.' },
+    { prop: 'icon', type: 'Snippet<[TreeNode]>', description: 'Decorative icon before each label.' },
+    { prop: 'actions', type: 'Snippet<[TreeNode]>', description: 'Buttons for a row, shown on hover, focus or selection.' },
     { prop: 'expandedIds', type: 'readonly string[] | ReadonlySet<string>', description: 'Host-owned expanded branches.' },
     { prop: 'onExpandedChange', type: '(ids: string[]) => void', description: 'Expansion intent.' },
     { prop: 'selectedIds', type: 'readonly string[] | ReadonlySet<string>', description: 'Optional host-owned selection.' },
