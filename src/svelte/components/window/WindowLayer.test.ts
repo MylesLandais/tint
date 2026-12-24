@@ -23,7 +23,7 @@ const open = async (props: Record<string, unknown> = {}) => {
 const bar = (name: string) => screen.getByRole('group', { name: `${name} window` }).querySelector('.title')!
 const shield = () => document.querySelector('.shield')!
 async function drag(node: Element, from: [number, number], to: [number, number], release = true) {
-  const at = ([clientX, clientY]: [number, number]) => ({ pointerId: 1, button: 0, clientX, clientY })
+  const at = ([clientX, clientY]: [number, number]) => ({ pointerId: 1, button: 0, buttons: 1, clientX, clientY })
   await fireEvent.pointerDown(node, at(from))
   await fireEvent.pointerMove(shield(), at([(from[0] + to[0]) / 2, (from[1] + to[1]) / 2]))
   await fireEvent.pointerMove(shield(), at(to))
@@ -47,6 +47,17 @@ describe('WindowLayer', () => {
     expect(windowGroup(layout(), 'chat')!.tabs).toEqual(['chat'])
     expect(screen.getByLabelText('chat draft')).toBe(draft)
     expect(draft.value).toBe('half a sentence')
+  })
+  it('moves a window after an earlier release was lost', async () => {
+    const { layout, onChange } = await open()
+    await drag(bar('Conversation'), [260, 50], [205, 400], false)
+    await drag(bar('Conversation'), [260, 50], [205, 400])
+    expect(windowGroup(layout(), 'chat')!.place).toBe('left')
+    const changes = onChange.mock.calls.length
+    await drag(bar('Conversation'), [260, 50], [500, 400], false)
+    await fireEvent.pointerMove(shield(), { pointerId: 1, buttons: 0, clientX: 900, clientY: 400 })
+    expect(shield().classList.contains('pressed')).toBe(false)
+    expect(onChange).toHaveBeenCalledTimes(changes)
   })
   it('shows only some windows and keeps the content of the rest', async () => {
     const { rerender } = await open()

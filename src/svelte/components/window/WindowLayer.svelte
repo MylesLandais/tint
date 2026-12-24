@@ -97,7 +97,9 @@
   let drag: Drag | null = null
 
   function begin(event: PointerEvent, group: ResolvedGroup, kind: Drag['kind'], tab?: string) {
-    if (event.button !== 0 || drag) return
+    // The same pointer pressing again means its release was lost, such as to a frame.
+    if (event.button !== 0 || (drag && drag.pointer !== event.pointerId)) return
+    cancel()
     drag = { pointer: event.pointerId, x: event.clientX, y: event.clientY, base: raiseWindow(layout, group.id), id: group.id, kind, tab }
     // The window under the pointer may be redrawn, and a frame below would take the pointer.
     shield?.setPointerCapture?.(event.pointerId)
@@ -131,6 +133,7 @@
 
   function moved(event: PointerEvent) {
     if (!drag || event.pointerId !== drag.pointer) return
+    if (!event.buttons) return cancel()
     const dx = event.clientX - drag.x, dy = event.clientY - drag.y
     if (drag.kind === 'press') {
       if (Math.hypot(dx, dy) < 6) return
@@ -273,7 +276,7 @@
     {/if}
   {/each}
   {#if preview}<div class="preview" style={`${box(preview)};z-index:${zIndex + shown.groups.length * 2 + 1}`}></div>{/if}
-  <div bind:this={shield} class="shield" class:dragging={draft !== null} style={`z-index:${zIndex + shown.groups.length * 2 + 2}`} aria-hidden="true"
+  <div bind:this={shield} class="shield" class:pressed={drag !== null} class:dragging={draft !== null} style={`z-index:${zIndex + shown.groups.length * 2 + 2}`} aria-hidden="true"
     onpointermove={moved} onpointerup={released} onpointercancel={cancel} onlostpointercapture={cancel}></div>
 </div>
 
@@ -329,6 +332,8 @@
   .edge > i { touch-action: none; }
   .preview { border: 2px solid var(--tint-accent); background: color-mix(in srgb, var(--tint-accent) 18%, transparent); }
   .shield { position: fixed; inset: 0 auto auto 0; width: 0; height: 0; }
-  .shield.dragging { inset: 0; width: auto; height: auto; pointer-events: auto; cursor: grabbing; }
+  /* Up from the press: a frame below can take the pointer despite the capture. */
+  .shield.pressed { inset: 0; width: auto; height: auto; pointer-events: auto; }
+  .shield.dragging { cursor: grabbing; }
   @media (pointer: coarse) { .controls button { min-width: 40px; } }
 </style>
