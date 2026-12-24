@@ -55,6 +55,7 @@ describe('WindowLayer', () => {
     expect(windowGroup(layout(), 'chat')!.place).toBe('left')
     const changes = onChange.mock.calls.length
     await drag(bar('Conversation'), [260, 50], [500, 400], false)
+    expect(shield().classList.contains('pressed')).toBe(true)
     await fireEvent.pointerMove(shield(), { pointerId: 1, buttons: 0, clientX: 900, clientY: 400 })
     expect(shield().classList.contains('pressed')).toBe(false)
     expect(onChange).toHaveBeenCalledTimes(changes)

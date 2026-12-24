@@ -94,7 +94,7 @@
   const change = (next: WindowLayout) => { if (next !== layout) onLayoutChange(next) }
 
   type Drag = { pointer: number; x: number; y: number; base: WindowLayout; id: string; kind: WindowEdge | 'move' | 'press'; tab?: string }
-  let drag: Drag | null = null
+  let drag = $state.raw<Drag | null>(null)
 
   function begin(event: PointerEvent, group: ResolvedGroup, kind: Drag['kind'], tab?: string) {
     // The same pointer pressing again means its release was lost, such as to a frame.
