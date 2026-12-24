@@ -66,14 +66,14 @@
 
 <div class="lab">
   <header class="lab-header">
-    <a class="brand" href="/">
+    <a class="brand" href={import.meta.env.BASE_URL}>
       <span class="brand-mark" aria-hidden="true">t</span>
       <span>Tint <span class="brand-muted">/ Design Lab</span></span>
     </a>
     <nav aria-label="Design Lab navigation">
-      <a href="/#/">Documentation</a>
-      <a href="/svelte-docs.html#/">Svelte docs</a>
-      <a href="/design-lab.html" aria-current="page">Design Lab</a>
+      <a href="{import.meta.env.BASE_URL}#/">Documentation</a>
+      <a href="{import.meta.env.BASE_URL}#/">Svelte docs</a>
+      <a href="{import.meta.env.BASE_URL}design-lab.html" aria-current="page">Design Lab</a>
     </nav>
   </header>
 

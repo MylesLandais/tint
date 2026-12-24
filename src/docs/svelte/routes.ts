@@ -47,8 +47,10 @@ import ActivityDoc from '../ActivityDoc.svelte'
 import NotifyDoc from '../NotifyDoc.svelte'
 import TileMapDoc from '../TileMapDoc.svelte'
 import AnnotationDoc from '../AnnotationDoc.svelte'
+import CanvasEditorDoc from '../CanvasEditorDoc.svelte'
 import PolicyDoc from '../policy/PolicyDoc.svelte'
 import IdentityDoc from '../IdentityDoc.svelte'
+import CanvasDoc from '../CanvasDoc.svelte'
 import AvatarDoc from '../AvatarDoc.svelte'
 import GraphDoc from '../graph/GraphDoc.svelte'
 import ChatDoc from '../ChatDoc.svelte'
@@ -91,9 +93,11 @@ export const SVELTE_DOC_PAGES: ReadonlyArray<SvelteDocRoute & { component: Compo
   { path: 'components/notify', label: 'Notifications', group: 'Feedback', description: 'Controlled bell, notification rows, and delivery settings.', component: NotifyDoc },
   { path: 'components/tile-map', label: 'Tile Map', group: 'Data', description: 'Keyboard-controlled map over a host-owned exploration client.', component: TileMapDoc },
   { path: 'components/annotation', label: 'Annotation Canvas', group: 'Data', description: 'Controlled image regions and vector drawing gestures.', component: AnnotationDoc },
+  { path: 'components/canvas-editor', label: 'Canvas Editor', group: 'Data', description: 'One active tool over a canvas, with a settings panel beside its palette.', component: CanvasEditorDoc },
   { path: 'components/policy', label: 'Policy', group: 'Data', description: 'Controlled rule editor, dry-run, table, and workflow graph.', component: PolicyDoc },
   { path: 'components/avatar', label: 'Avatar Stage', group: 'Interaction', description: 'A VRM avatar with an idle loop, performances and crossfades.', component: AvatarDoc },
   { path: 'components/identity', label: 'Identity and Avatars', group: 'Foundation', description: 'Person initials, image fallback, and presence indicators.', component: IdentityDoc },
+  { path: 'components/canvas', label: 'Canvas & Maps', group: 'Data', description: 'Spatial canvases, graphs and tiled maps with attached controls.', component: CanvasDoc },
   { path: 'components/graph', label: 'Graph and Timeline', group: 'Data', description: 'Interactive graph, force network, and runtime timeline.', component: GraphDoc },
   { path: 'components/chat', label: 'Chat', group: 'Data', description: 'Controlled conversation, rich parts, approvals, and preferences.', component: ChatDoc },
   { path: 'components/dj', label: 'DJ and Audio Controls', group: 'Data', description: 'Waveforms, presets, audition intent, and analysis queue.', component: DJDoc },

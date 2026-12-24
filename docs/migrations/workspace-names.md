@@ -35,11 +35,6 @@ new route. This keeps existing callers working even when an older server rejects
 unknown namespaces before routing. No game input is
 sent by these helpers.
 
-Vite's docs preview accepts both namespaces. Set `NEBULA_WORKSPACE_URL` to select
-the runtime; the previous `ENDLESS_WORKBENCH_URL` remains a fallback for this
-release. The new value wins when both exist. HTTP/WS same-origin restrictions are
-unchanged; cross-origin WebSocket requests are rejected before proxying.
-
 `npm run check:names` scans maintained source/configuration, paths and docs.
 `migration/workspace-names.json` records exact compatibility/test files and the two
 immutable review snapshots. It is enforced by `npm run check`; new legacy names

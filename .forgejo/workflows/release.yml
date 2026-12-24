@@ -1,4 +1,5 @@
-# Cutting a release: bump `version` in package.json, commit, then push a matching
+# Cutting a release: set `version` in package.json to today's date as YYYY.MMDD.N
+# (N counts that day's releases from 0), commit, then push a matching
 # `v<version>` tag to Forgejo. This runs the same gate as CI before publishing, so
 # a tag can never ship something that does not lint, build and test.
 #

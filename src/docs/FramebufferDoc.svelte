@@ -1,37 +1,12 @@
 <script lang="ts">
-  import { onMount } from 'svelte'
-  import { discoverWorkspaceSessions, workspaceFrameUrl, type WorkspaceProtocol } from '../svelte/components/framebuffer'
+  import { createMockFrameSocket } from '../svelte/components/framebuffer'
   import { Framebuffer, WorkspaceLayout } from '../svelte'
   import DocPage from './svelte/DocPage.svelte'
   import type { ApiRow } from './svelte/types'
 
-  let sessions = $state<string[]>([])
-  let account = $state('')
-  let error = $state('')
+  const sessions = ['alpha', 'beta']
+  let account = $state(sessions[0])
   let streamStatus = $state('')
-  let protocol = $state<WorkspaceProtocol>('current')
-  const frameUrl = $derived(account ? workspaceFrameUrl(location.href, account, protocol) : '')
-
-  onMount(() => {
-    const controller = new AbortController()
-    let timer: ReturnType<typeof setTimeout> | undefined
-    async function refresh() {
-      try {
-        const discovered = await discoverWorkspaceSessions(controller.signal)
-        const ids = discovered.accounts
-        if (controller.signal.aborted) return
-        protocol = discovered.protocol
-        sessions = ids
-        account = ids.includes(account) ? account : ids[0] ?? ''
-        error = ''
-      } catch (cause) {
-        if (!controller.signal.aborted) error = cause instanceof Error ? cause.message : String(cause)
-      }
-      if (!controller.signal.aborted) timer = setTimeout(refresh, 5000)
-    }
-    void refresh()
-    return () => { controller.abort(); if (timer) clearTimeout(timer) }
-  })
 
   function onTabKey(event: KeyboardEvent, index: number) {
     let next = index
@@ -49,6 +24,7 @@
     { prop: 'url', type: 'string', description: 'WebSocket endpoint for account-bound frame envelopes.' },
     { prop: 'accountId', type: 'string', description: 'Expected account ID; mismatched frames are rejected.' },
     { prop: 'encoding / mode', type: "'rgba' | 'png' / FrameMode", description: 'Frame encoding and server request mode.' },
+    { prop: 'connect', type: '(url) => FrameSocket', description: 'Opens the frame source. Defaults to a WebSocket; pass createMockFrameSocket for demos and tests.' },
     { prop: 'onStatus / showStatus', type: '(status) => void / boolean', description: 'Stream state callback and optional visible status.' },
     { prop: 'canvasProps', type: 'HTMLCanvasAttributes', description: 'Canvas label and native attributes.' },
   ]
@@ -59,7 +35,7 @@
   canvasProps={{ 'aria-label': 'Game frame' }} />`
 </script>
 
-<DocPage title="Framebuffer" description="Account-bound game frames rendered by the shared TypeScript stream. This live preview discovers active workspace sessions when a local workspace runtime is available." importPath="@nebula/tint/framebuffer" {usage} {api} accessibility="Session tabs support arrow keys, Home, and End. The canvas has an accessible name and connection state is announced through a status region. Frame validation rejects the wrong account, mismatched session, and malformed pixel buffers.">
+<DocPage title="Framebuffer" description="Account-bound game frames rendered by the shared TypeScript stream. This preview runs on mock sessions in your browser, with no server." importPath="@nebula/tint/framebuffer" {usage} {api} accessibility="Session tabs support arrow keys, Home, and End. The canvas has an accessible name and connection state is announced through a status region. Frame validation rejects the wrong account, mismatched session, and malformed pixel buffers.">
   <p>The renderer keeps a hardware Core WebGPU adapter when available. When Core
     offers only software or is unavailable, it also requests the Compatibility
     feature level, which can expose hardware through GLES on Linux. WebGL2 remains
@@ -74,19 +50,14 @@
       </div>
     {/snippet}
     {#snippet primary()}
-      <div id="pokeforce-session-view" role="tabpanel" aria-label={account || 'Game session'} tabindex="0" class="frame-area">
-        {#if account}
-          {#key account}
-            <Framebuffer accountId={account} url={frameUrl} showStatus={false} onStatus={(status) => streamStatus = status} />
-          {/key}
-        {:else}
-          <p>Waiting for connected game clients…</p>
-        {/if}
+      <div id="pokeforce-session-view" role="tabpanel" aria-label={account} tabindex="0" class="frame-area">
+        {#key account}
+          <Framebuffer accountId={account} url={`mock:${account}`} connect={() => createMockFrameSocket(account)} showStatus={false} onStatus={(status) => streamStatus = status} />
+        {/key}
       </div>
     {/snippet}
   </WorkspaceLayout></div>
-  {#if account}<p role="status">{account} · {streamStatus}</p>{/if}
-  {#if error}<p role="alert">{error}</p>{/if}
+  <p role="status">{account} · {streamStatus}</p>
 </DocPage>
 
 <style>
@@ -96,6 +67,5 @@
   .session-tabs button[aria-selected="true"] { background: var(--tint-accent); color: var(--tint-on-accent); }
   .session-tabs button:focus-visible { outline: var(--tint-focus-width) solid var(--tint-focus); outline-offset: var(--tint-focus-offset); }
   .frame-area { display: grid; place-items: center; width: 100%; min-height: 16rem; aspect-ratio: 16 / 9; background: var(--tint-surface); }
-  .frame-area p { color: var(--tint-muted); }
-  p[role="status"], p[role="alert"] { margin: .65rem 0 0; color: var(--tint-muted); font-size: .85rem; }
+  p[role="status"] { margin: .65rem 0 0; color: var(--tint-muted); font-size: .85rem; }
 </style>

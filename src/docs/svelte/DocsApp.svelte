@@ -64,7 +64,7 @@
     <button bind:this={navToggle} class="nav-toggle" type="button" aria-label="Toggle documentation navigation" aria-expanded={navOpen} aria-controls="docs-navigation" onclick={() => navOpen = !navOpen}>☰</button>
     <a class="brand" href="#/"><span class="brand-mark" aria-hidden="true">t</span><span>tint <span class="muted">/ docs</span></span></a>
     <div class="header-actions">
-      <a href="/design-lab.html">Design Lab</a>
+      <a href="{import.meta.env.BASE_URL}design-lab.html">Design Lab</a>
       <div class="theme-control"><span>Theme</span><ThemePicker value={$themeNameStore} onChange={themeNameStore.set} themes={palettes} /></div>
       <div class="theme-control"><span>Scheme</span><ThemeToggle value={$colorSchemeStore.preference} onChange={colorSchemeStore.set} /></div>
     </div>
@@ -94,7 +94,7 @@
           <p class="eyebrow">Tint documentation</p>
           <h1 tabindex="-1">Tint components</h1>
           <p>Explore Tint's Svelte components. Every page includes a live preview, a usage example, the public API, and accessibility notes.</p>
-          <a class="lab-link" href="/design-lab.html">Open the Design Lab →</a>
+          <a class="lab-link" href="{import.meta.env.BASE_URL}design-lab.html">Open the Design Lab →</a>
           <div class="cards">
             {#each SVELTE_DOC_PAGES as item (item.path)}
               <a href={`#/${item.path}`}><strong>{item.label}</strong><span>{item.description}</span></a>

@@ -1,0 +1,127 @@
+{
+  "source_repository": "https://github.com/rolux/gtadb.org",
+  "source_revision": "c47b7afd83b5578cfd4a8ecda4cb38684eeab658",
+  "source_path": "map/data/6/landmarks.json",
+  "source_blob_sha": "595cfcdf88f12c260b6359ab7421dafd9b6dd3ad",
+  "declared_data_license": "CC-BY-4.0",
+  "attribution": "GTADB and contributors; selected records transformed into demo fixtures. Original raw arrays preserved.",
+  "license_url": "https://github.com/rolux/gtadb.org/blob/c47b7afd83b5578cfd4a8ecda4cb38684eeab658/LICENSE-DATA",
+  "independent_game_validation": false,
+  "records": {
+    "L1": [
+      "Vice Regal Hotel, Washington Beach, Vice Beach",
+      [
+        1409.40126306379,
+        2803.2135475894142
+      ],
+      [
+        1142,
+        720
+      ],
+      "The Ritz-Carlton Bal Harbour, 10295 Collins Ave, Bal Harbour, FL 33154, USA",
+      [
+        25.898996,
+        -80.1232991
+      ],
+      [
+        676,
+        560
+      ],
+      [
+        "hotel"
+      ],
+      "166624",
+      [
+        1796255729,
+        1794896207,
+        1754050530
+      ]
+    ],
+    "L2": [
+      "Aichi, Washington Beach, Vice Beach",
+      [
+        1491.644642010651,
+        2633.3023385608108
+      ],
+      [
+        322,
+        301
+      ],
+      "Akoya Condominium, 6365 Collins Ave, Miami Beach, FL 33141, USA",
+      [
+        25.8460686,
+        -80.11969669999999
+      ],
+      [
+        994,
+        667
+      ],
+      [
+        "residential"
+      ],
+      "b54738",
+      [
+        1795910414,
+        1764232837,
+        1753986829
+      ]
+    ],
+    "L15": [
+      "?, Washington Beach, Vice Beach",
+      [
+        1973.4422339268026,
+        1715.5651119095949
+      ],
+      [
+        1698,
+        1228
+      ],
+      "Faena House, 3315 Collins Ave, Miami Beach, FL 33140, USA",
+      [
+        25.8078284,
+        -80.1233677
+      ],
+      [
+        1764,
+        1982
+      ],
+      [
+        "construction"
+      ],
+      "2cba2b",
+      [
+        1796269780,
+        1792074952,
+        1758652354
+      ]
+    ],
+    "L52": [
+      "Diamond Sands Hotel, Shore Dr, Ocean Beach, Vice Beach",
+      [
+        1896.4217545099118,
+        277.93680572404116
+      ],
+      [],
+      "Beach Park Hotel, 600 Ocean Dr, Miami Beach, FL 33139, USA",
+      [
+        25.775693,
+        -80.131826
+      ],
+      [
+        1188,
+        734
+      ],
+      [
+        "hotel",
+        "unconfirmed"
+      ],
+      "6286ac",
+      [
+        1795907544,
+        0,
+        1754035930
+      ]
+    ]
+  }
+}
+

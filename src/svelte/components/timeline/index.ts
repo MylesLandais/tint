@@ -1,8 +1,10 @@
-export { default as WaveformCanvas } from './WaveformCanvas.svelte'
+export { default as TimelineWaveform } from './TimelineWaveform.svelte'
+/** @deprecated Renamed to `TimelineWaveform`: it draws a waveform, it is not a canvas surface. */
+export { default as WaveformCanvas } from './TimelineWaveform.svelte'
 export { default as BeatGridOverlay } from './BeatGridOverlay.svelte'
 export { default as TransitionRegion } from './TransitionRegion.svelte'
 export { default as AutomationLane } from './AutomationLane.svelte'
-export type { WaveformCanvasProps, BeatGridOverlayProps, TransitionRegionProps, AutomationLaneProps } from './types'
+export type { TimelineWaveformProps, WaveformCanvasProps, BeatGridOverlayProps, TransitionRegionProps, AutomationLaneProps } from './types'
 export type { TimelineViewport, TimelineViewportInput, TimelineBeatRange, AutomationPoint } from '../../../core/timeline/contracts'
 export { beatToPixel, createTimelineViewport, pixelToBeat, timelineVisibleRange, withTimelineScroll, withTimelineZoom } from '../../../core/timeline/viewport'
 export { resolveCanvasColor } from '../../../core/timeline/color'
