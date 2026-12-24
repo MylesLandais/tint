@@ -36,7 +36,7 @@ comfortable density in a dark theme with touch input.
 | Composition mode | operational, editorial, immersive | Choice of layout and components (below) |
 | Density | compact, default, comfortable | **Proposed** token set; not implemented ([decisions](#decisions-and-open-items)) |
 | Display scale | compact, default, large, larger | User setting: `data-display-scale` on the root, `--tint-display-scale` ([Display scale](#display-scale)) |
-| Theme | `tint` (default), `solarized`, `gruvbox`, `latte`, `frappe`, `macchiato`, `mocha`, `carbon`, `nebula-beta`; each `light`, `dark` or system | `[data-theme]` and `[data-scheme]`, see `src/styles/contract.css` |
+| Theme | `tint` (default), `solarized`, `gruvbox`, `latte`, `frappe`, `macchiato`, `mocha`, `carbon`, `nebula`; each `light`, `dark` or system | `[data-theme]` and `[data-scheme]`, see `src/styles/contract.css` |
 | Input modality | pointer, keyboard, touch, assistive technology | Media queries (`pointer: coarse`, `prefers-reduced-motion`) and required behaviour ([accessibility.md](accessibility.md)) |
 
 ### Composition modes

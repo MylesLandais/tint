@@ -41,14 +41,19 @@
     { prop: 'artist / artwork / artworkAlt', type: 'string', description: 'Audio-only artist text and optional cover image with its alternative text.' },
     { prop: 'playing / playbackNonce / onEnded', type: 'boolean / number / () => void', description: 'Audio playback override, host restart signal, and end-of-track notification.' },
     { prop: 'poster / playbackSpeeds / autoHideControls', type: 'string / readonly number[] / boolean', description: 'Video poster, available speed choices, and whether controls hide during playback once the pointer and focus leave the player. A paused video always shows them.' },
-    { prop: 'audioTracks', type: 'MediaAudioTrack[]', description: 'Selectable sound for one video, listed in Settings. An entry without src is the video\'s own sound; others are separate files kept at the video\'s position and speed.' },
+    { prop: 'audioTracks', type: 'MediaAudioTrack[] | AudioTrackMenuProps', description: 'Selectable sound for one video. Pass a list for the player to switch itself, or a menu when the host commits the change. In a list, an entry without src is the video\'s own sound; others are separate files kept at the video\'s position and speed.' },
     { prop: 'stage', type: 'Snippet<[HTMLVideoElement]>', description: 'Content drawn over the picture and under the controls. It takes no pointer events.' },
     { prop: 'MediaComparisonPlayer.before / after', type: '{ src, label, offset? } / { src, label, poster? }', description: 'Two versions of one video. The after version owns the transport, sound, and captions; offset aligns an excerpt with a longer original.' },
     { prop: 'MediaComparisonPlayer.view / onViewChange', type: 'before | after | compare / (view) => void', description: 'Which version is visible, or both split by a divider that has its own slider.' },
     { prop: 'PlaybackQueue.items / currentItemId / onSelect', type: 'PlaybackQueueItem[] / string / (item, index) => void', description: 'Controlled queue position and activation.' },
     { prop: 'PlaybackQueue.status / positionSeconds / emptyLabel', type: 'PlaybackQueueStatus / number / string', description: 'Transport state, elapsed seconds for the current item, and the message shown for an empty queue.' },
+    { prop: 'SettingsPopout.compact', type: 'boolean', description: 'Use a heading and close button instead of search for short lists.' },
     { prop: 'SettingsPopout.isOpen / value / onSelect', type: 'boolean / string | readonly string[] / (id) => void', description: 'Controlled searchable setting choice. Pass several values when each group has its own selection.' },
     { prop: 'SettingsPopout.onOpenChange / onQueryChange', type: '(open) => void / (query) => void', description: 'Open-state intent and optional search-query updates; the host owns whether settings remain open.' },
+    { prop: 'VideoControls', type: 'position, duration, title?, leading?, timeline?, primary, secondary, overlay?, compact?, chapters?, source?, onSeek?, onBrowseChange?, disabled?, shortcuts?', description: 'One transport row for native or shared video. Supply seconds, a seek snippet, volume in leading, play in primary, and track, settings and fullscreen controls in secondary. Use compact for a shorter desktop row. Use overlay=false beneath an iframe. Give icon buttons accessible names and the video-action class.' },
+    { prop: 'VideoPlayer.chapters', type: 'readonly MediaChapter[]', description: 'Pass start times in seconds and titles. Open the clock to browse with arrows or type a chapter name. Select to jump. Hover or drag to preview. Page Up jumps ahead one chapter and Page Down restarts or goes back. Arrow keys step up to five seconds.' },
+    { prop: 'Slider.timeline', type: '{ duration, chapters?, buffered?, source? }', description: 'Provide seconds, chapter labels, browser TimeRanges and a source key. Use onScrubbingChange for local previews and onCommit for one seek on release. Escape cancels.' },
+    { prop: 'VideoPlayer.audioTracks / AudioTrackMenu', type: 'AudioTrackMenuProps', description: 'Pass tracks with unique IDs and labels, the active value and onSelect. The host commits the change. Optional onOpenChange, loading, error, disabled, label and hint support on-demand lists and shared playback.' },
     { prop: 'SettingsPopout.placeholder / emptySearchText / footer / trigger', type: 'string / string | Snippet / string | Snippet / Snippet', description: 'Search hint, no-match content, optional footer, and custom trigger using the provided popover trigger props.' },
   ]
   const usage = `import { MediaPlayer, PlaybackQueue } from '@nebula/tint/media'
@@ -77,7 +82,8 @@ let currentId = $state('track-1')
     {#if kind === 'audio'}
       <MediaPlayer kind="audio" src="/audio/avery.wav" label={playerTitle} title={playerTitle} artist="Tint demo" duration={2} {waveform} />
     {:else}
-      <MediaPlayer kind="video" src="/videos/big-buck-bunny.mp4" label="Demo video" title="Big Buck Bunny" autoHideControls={false} />
+      <MediaPlayer kind="video" src="/videos/big-buck-bunny.mp4" label="Demo video" title="Big Buck Bunny" autoHideControls={false}
+        audioTracks={{ tracks: [], onSelect: () => {}, hint: 'This sample clip is silent.' }} />
       <MediaComparisonPlayer label="Demo comparison" title="Same clip, two positions"
         before={{ src: '/videos/big-buck-bunny.mp4', label: 'Two seconds later', offset: 2 }}
         after={{ src: '/videos/big-buck-bunny.mp4', label: 'Clip' }} />

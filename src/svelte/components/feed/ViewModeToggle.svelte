@@ -15,7 +15,7 @@
 <style>
   .view-mode-toggle { display: flex; flex-wrap: wrap; gap: var(--tint-space-1); }
   button { display: inline-flex; min-height: 2.25rem; align-items: center; justify-content: center; border: 1px solid transparent; border-radius: var(--tint-radius-sm); background: transparent; padding: 0 var(--tint-space-3); color: var(--tint-ink); cursor: pointer; font: inherit; font-size: var(--tint-font-size-sm); }
-  button:hover:not(:disabled) { background: var(--tint-surface); }
+  button:hover:not(:disabled):not([aria-pressed='true']) { background: var(--tint-surface); }
   button[aria-pressed='true'] { border-color: var(--tint-accent); background: var(--tint-accent); color: var(--tint-on-accent); }
   button:disabled { opacity: 0.5; cursor: not-allowed; }
   button:focus-visible { outline: var(--tint-focus-width) solid var(--tint-focus); outline-offset: var(--tint-focus-offset); }

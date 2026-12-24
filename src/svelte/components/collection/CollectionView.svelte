@@ -41,6 +41,10 @@
     onLoadMore?: () => void
     /** Neighborhood for the graph renderer, fetched by the host. */
     graph?: CollectionGraph | null
+    /** Run the table's `leading_action` on a row (activating its leading media). */
+    onLeadingAction?: (actionId: string, row: CollectionRow) => void
+    /** Disable leading actions while one is in flight. */
+    actionPending?: boolean
     label: string
     toolbar?: Snippet
     inspector?: Snippet
@@ -50,7 +54,7 @@
   let {
     fields, rows, renderers, mode, onModeChange, selected = null, onSelect, selection = [], onSelectionChange, batchActions = [], onBatchAction, density = 'compact',
     sort = null, onSortChange, total = null, hasMore = false, loading = false, onLoadMore, graph = null,
-    label, toolbar, inspector, empty, class: className,
+    onLeadingAction, actionPending = false, label, toolbar, inspector, empty, class: className,
   }: Props = $props()
 
   const byId = $derived(new Map(fields.map((f) => [f.id, f])))
@@ -82,6 +86,8 @@
     return cols
   })
   const leadingField = $derived(active?.kind === 'table' && active.leading_media ? byId.get(active.leading_media) : undefined)
+  const leadingAction = $derived(active?.kind === 'table' && onLeadingAction ? active.leading_action : undefined)
+  const actionLabel = (id: string) => humanize(id.slice(id.lastIndexOf('.') + 1))
   const tableSort = $derived(sort ? { column: sort.field, direction: sort.direction } : null)
 
   const graphRoots = $derived(new Set(rows.map((r) => r.entity.id)))
@@ -110,7 +116,16 @@
 {#snippet titleCell(row: CollectionRow, cell: unknown)}
   {@const c = cell as FieldCell}
   <span class="title-cell">
-    {#if leadingField}<CollectionCell field={leadingField} value={row.values[leadingField.id]} mediaWidth={density === 'compact' ? 28 : 40} />{/if}
+    {#if leadingField && leadingAction}
+      <button
+        type="button"
+        class="leading-action"
+        aria-label={`${actionLabel(leadingAction)}: ${String(c.value ?? row.entity.id)}`}
+        title={actionLabel(leadingAction)}
+        disabled={actionPending}
+        onclick={(event) => { event.stopPropagation(); onLeadingAction?.(leadingAction, row) }}
+      ><CollectionCell field={leadingField} value={row.values[leadingField.id]} mediaWidth={density === 'compact' ? 28 : 40} /></button>
+    {:else if leadingField}<CollectionCell field={leadingField} value={row.values[leadingField.id]} mediaWidth={density === 'compact' ? 28 : 40} />{/if}
     <CollectionCell field={c.field} value={c.value} />
   </span>
 {/snippet}
@@ -180,6 +195,10 @@
   .results { min-width: 0; }
   .inspector { min-width: 0; border-left: 1px solid var(--tint-border); }
   .selection { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tint-space-2); padding: var(--tint-space-2); border: 1px solid var(--tint-border); border-radius: var(--tint-radius-md); background: var(--tint-accent-soft); font-size: var(--tint-font-size-sm); }
+  .leading-action { display: inline-flex; border: 0; border-radius: var(--tint-radius-sm); background: none; padding: 0; cursor: pointer; }
+  .leading-action:hover { box-shadow: 0 0 0 1px var(--tint-accent); }
+  .leading-action:focus-visible { outline: var(--tint-focus-width) solid var(--tint-focus); outline-offset: 2px; }
+  .leading-action:disabled { cursor: progress; opacity: 0.6; }
   .title-cell { display: inline-flex; min-width: 0; align-items: center; gap: var(--tint-space-2); font-weight: 500; }
   .more { display: flex; justify-content: center; padding: var(--tint-space-3); }
   .more button { min-height: 2rem; border: 1px solid var(--tint-border); border-radius: var(--tint-radius-sm); background: var(--tint-panel); padding: 0 var(--tint-space-4); color: var(--tint-ink); cursor: pointer; font: inherit; }

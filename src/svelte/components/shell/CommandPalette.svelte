@@ -23,9 +23,13 @@
   const listId = $props.id()
   let input = $state<HTMLInputElement | null>(null)
   let dialog = $state<HTMLDivElement | null>(null)
-  let active = $state(0)
+  // Keep an explicit selection when asynchronous results arrive above it.
+  let activeId = $state<string>()
   let filtered = $derived(filterCommands(items, query))
-  let activeIndex = $derived(filtered[active] && !filtered[active].disabled ? active : nextCommandIndex(filtered, -1, 'Home'))
+  let activeIndex = $derived.by(() => {
+    const index = filtered.findIndex(item => item.id === activeId && !item.disabled)
+    return index >= 0 ? index : nextCommandIndex(filtered, -1, 'Home')
+  })
 
   function choose(item: CommandPaletteItem) {
     if (item.disabled) return
@@ -38,7 +42,7 @@
     if (event.key === 'Escape') { event.preventDefault(); onOpenChange(false); return }
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Home' || event.key === 'End') {
       event.preventDefault()
-      active = nextCommandIndex(filtered, activeIndex, event.key)
+      activeId = filtered[nextCommandIndex(filtered, activeIndex, event.key)]?.id
       return
     }
     if (event.key === 'Enter' && filtered[activeIndex]) {
@@ -58,7 +62,7 @@
   }
 
   $effect(() => {
-    if (!open) return
+    if (!open) { activeId = undefined; return }
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null
     queueMicrotask(() => input?.focus())
     return () => queueMicrotask(() => previous?.focus())
@@ -75,11 +79,11 @@
         <span aria-hidden="true" class="text-tint-muted">⌕</span>
         <input {...inputProps} bind:this={input} role="combobox" aria-label={inputProps?.['aria-label'] ?? label} aria-expanded="true" aria-controls={listId}
           aria-activedescendant={activeIndex >= 0 ? commandOptionId(listId, filtered[activeIndex]!.id) : undefined}
-          value={query} oninput={(event) => { active = 0; onQueryChange(event.currentTarget.value) }} onkeydown={keydown}
+          value={query} oninput={(event) => { activeId = undefined; onQueryChange(event.currentTarget.value) }} onkeydown={keydown}
           {placeholder} class={['tint-command-palette-input w-full bg-transparent text-sm placeholder:text-tint-muted', inputProps?.class]} />
       </div>
       <CommandMenu id={listId} items={filtered} query="" {label} {emptyText} grouped={false} icon={false}
-        activeId={filtered[activeIndex]?.id} onActiveChange={(id) => { active = filtered.findIndex((item) => item.id === id) }}
+        activeId={filtered[activeIndex]?.id} onActiveChange={(id) => { activeId = id }}
         onSelect={(id) => { const item = filtered.find((item) => item.id === id); if (item) choose(item) }}
         class="rounded-none border-0 shadow-none" />
     </div>

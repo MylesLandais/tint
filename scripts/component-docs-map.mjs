@@ -4,7 +4,7 @@
 /** Subpaths documented on another package's page (subpath -> route slug). */
 export const GROUPED_DOCS = {
   session: 'watch-together',
-  'media-player': 'media', 'video-player': 'media', 'settings-popout': 'media',
+  'media-player': 'media', 'video-player': 'media', 'video-controls': 'media', 'settings-popout': 'media',
   'workspace-grid': 'workspace', 'media-workspace': 'workspace',
   'scatter-plot': 'release-chart', 'audio-engine': 'dj',
   'audio-workspace': 'midnight-128', 'timeline': 'graph',

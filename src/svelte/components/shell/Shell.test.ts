@@ -80,6 +80,19 @@ describe('Svelte shell', () => {
     input.remove()
   })
 
+  it('keeps a keyboard selection by ID when results arrive above it', async () => {
+    const onSelect = vi.fn()
+    const props = { open: true, query: '', onQueryChange: vi.fn(), onOpenChange: vi.fn(), onSelect }
+    const items = [{ id: 'open', label: 'Open' }, { id: 'share', label: 'Share' }]
+    const view = render(CommandPalette, { ...props, items })
+    const input = screen.getByRole('combobox')
+    await fireEvent.keyDown(input, { key: 'ArrowDown' })
+    await view.rerender({ ...props, items: [{ id: 'new', label: 'New' }, ...items] })
+    expect(input).toHaveAttribute('aria-activedescendant', screen.getByRole('option', { name: 'Share' }).id)
+    await fireEvent.keyDown(input, { key: 'Enter' })
+    expect(onSelect).toHaveBeenCalledExactlyOnceWith('share')
+  })
+
   it('leaves composing and modified palette keys to the input', async () => {
     const onSelect = vi.fn()
     render(CommandPalette, { open: true, onOpenChange: vi.fn(), query: '', onQueryChange: vi.fn(), onSelect,

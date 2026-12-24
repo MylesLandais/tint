@@ -1,4 +1,5 @@
-/* Authored Nebula Beta palette; framework and typography stay host-owned. */
+/* Authored Nebula palette; framework and typography stay host-owned. */
+[data-theme='nebula'],
 [data-theme='nebula-beta'] {
   color-scheme: dark;
   --tint-bg: #101219;

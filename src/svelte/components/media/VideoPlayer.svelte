@@ -2,17 +2,19 @@
   import { onMount, tick } from 'svelte'
   import { Captions, CaptionsOff, Maximize, Minimize, Pause, Play, Settings } from '@lucide/svelte'
   import { followMedia } from '../../../core/media/follow'
-  import { formatTime, playbackProgress } from '../../../core/media/model'
+  import { playbackProgress } from '../../../core/media/model'
   import { MediaTransport, type MediaTransportSnapshot } from '../../../core/media/transport'
   import Icon from '../icon/Icon.svelte'
+  import VideoControls from './VideoControls.svelte'
   import Slider from './Slider.svelte'
+  import AudioTrackMenu from './AudioTrackMenu.svelte'
   import SettingsPopout from './SettingsPopout.svelte'
   import VolumeControl from './VolumeControl.svelte'
-  import type { MediaPlayerVideoProps } from './playerTypes'
+  import type { AudioTrackMenuProps, MediaAudioTrack, MediaPlayerVideoProps } from './playerTypes'
 
   type Props = Omit<MediaPlayerVideoProps, 'kind' | 'label'> & { kind?: 'video'; label?: string }
   let {
-    kind: _kind, src, label = 'Video', title, poster, tracks = [], audioTracks = [], stage, duration: durationHint,
+    kind: _kind, src, label = 'Video', title, poster, tracks = [], audioTracks, chapters, stage, duration: durationHint,
     playbackSpeeds = [0.5, 1, 1.5, 2], autoHideControls = true,
     size, shadow = false, class: className, onPlay, onPause,
     waveform: _waveform, onPrevious: _onPrevious, onNext: _onNext,
@@ -21,11 +23,20 @@
   const transport = new MediaTransport()
   let root = $state<HTMLDivElement>(null!)
   let video = $state<HTMLVideoElement>(null!)
+  let buffered = $state.raw<TimeRanges>()
   let mounted = $state(false)
   let snapshot: MediaTransportSnapshot = $state(transport.snapshot)
-  let showControls = $state(true)
+  const playing = $derived(snapshot.playing)
+  let idle = $state(false)
+  let keyboard = $state(false)
+  let scrubbing = $state(false)
+  let timer: ReturnType<typeof setTimeout> | undefined
+  let audioOpen = $state(false)
   let settingsOpen = $state(false)
+  let browsing = $state(false)
   let volumeOpen = $state(false)
+  const showControls = $derived(!autoHideControls || !snapshot.playing || snapshot.failed || !idle
+    || browsing || keyboard || scrubbing || audioOpen || settingsOpen || volumeOpen)
   let playbackSpeed = $state(1)
   let fullscreen = $state(false)
   let theater = $state(false)
@@ -33,23 +44,28 @@
   // svelte-ignore state_referenced_locally
   let captionsOn = $state(captions.some((track) => track.default))
   let audioTrackId = $state<string>()
-  let audioTrack = $derived(audioTracks.find((track) => track.id === audioTrackId) ?? audioTracks[0])
+  // A list is ours to switch. A menu belongs to the host, which changes the source itself.
+  const ownTracks = $derived<readonly MediaAudioTrack[]>(audioTracks && !('tracks' in audioTracks) ? audioTracks : [])
+  const audioTrack = $derived(ownTracks.find((track) => track.id === audioTrackId) ?? ownTracks[0])
+  const audioMenu = $derived<AudioTrackMenuProps | undefined>(audioTracks && 'tracks' in audioTracks ? audioTracks
+    : ownTracks.length > 1 ? { tracks: ownTracks, value: audioTrack?.id, onSelect: (id) => { audioTrackId = id } }
+    : undefined)
   let separateAudio = $state<HTMLAudioElement>()
   let previousSource: { src: string; durationHint?: number } | undefined
 
   let playerTitle = $derived(title ?? label)
   let progress = $derived(playbackProgress(snapshot.currentTime, snapshot.duration))
-  let settingItems = $derived([
-    ...(audioTracks.length > 1 ? audioTracks.map((track) => ({ id: `audio-${track.id}`, label: track.label, group: 'Audio' })) : []),
-    ...playbackSpeeds.map((speed) => ({
-      id: `speed-${speed}`, label: `${speed}x`, group: 'Playback speed',
-      description: `Play at ${speed} times normal speed`,
-    })),
-  ])
-  let settingValues = $derived([`speed-${playbackSpeed}`, ...(audioTrack ? [`audio-${audioTrack.id}`] : [])])
+  let speedItems = $derived(playbackSpeeds.map((speed) => ({
+    id: `speed-${speed}`, label: `${speed}x`, group: 'Playback speed',
+    description: `Play at ${speed} times normal speed`,
+  })))
 
   $effect(() => { transport.setCallbacks({ onPlay, onPause }) })
-  $effect(() => { showControls = !autoHideControls })
+  $effect(() => {
+    if (playing && autoHideControls) revealControls()
+    return () => clearTimeout(timer)
+  })
+  $effect(() => { if (!audioMenu) audioOpen = false })
   $effect(() => {
     if (!mounted) return
     if (previousSource?.src !== src || previousSource.durationHint !== durationHint) {
@@ -61,12 +77,6 @@
   function setSpeed(speed: number) {
     video.playbackRate = speed
     playbackSpeed = speed
-  }
-
-  function selectSetting(id: string) {
-    if (id.startsWith('audio-')) { audioTrackId = id.slice('audio-'.length); return }
-    const speed = Number(id.replace('speed-', ''))
-    if (Number.isFinite(speed)) setSpeed(speed)
   }
 
   // The video keeps the transport. A separate sound track follows it, and the
@@ -92,8 +102,11 @@
     available.forEach((track, index) => { track.mode = captionsOn && index === chosen ? 'showing' : 'disabled' })
   })
 
-  function revealControls() { if (autoHideControls) showControls = true }
-  function maybeHideControls() { if (autoHideControls && !settingsOpen && !volumeOpen) showControls = false }
+  function revealControls() {
+    idle = false
+    clearTimeout(timer)
+    timer = setTimeout(() => idle = true, 3000)
+  }
 
   async function toggleFullscreen() {
     if (fullscreen) {
@@ -114,7 +127,7 @@
     document.body.style.overflow = 'hidden'
     void tick().then(() => { if (theater) root.focus() })
     const onKeydown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !settingsOpen && !volumeOpen) { event.preventDefault(); theater = false; return }
+      if (event.key === 'Escape' && !browsing && !audioOpen && !settingsOpen && !volumeOpen) { event.preventDefault(); theater = false; return }
       if (event.key !== 'Tab') return
       const focusable = Array.from(root.querySelectorAll<HTMLElement>('button:not(:disabled), [tabindex="0"], input:not(:disabled)'))
       const first = focusable[0]
@@ -131,8 +144,17 @@
     video = node
     node.volume = snapshot.volume; node.muted = videoAttrs.muted ?? snapshot.muted
     node.playbackRate = playbackSpeed
+    const capture = () => { buffered = node.buffered }
+    capture()
+    node.addEventListener('progress', capture)
+    node.addEventListener('seeked', capture)
     const detach = transport.attach(node)
-    return { destroy: () => { detach(); if (video === node) video = null! } }
+    return { destroy: () => {
+      node.removeEventListener('progress', capture)
+      node.removeEventListener('seeked', capture)
+      detach()
+      if (video === node) video = null!
+    } }
   }
 
   onMount(() => {
@@ -158,10 +180,11 @@
   aria-label={theater ? playerTitle : `${playerTitle} player`}
   tabindex={theater ? -1 : 0}
   class={['tint-video-player', className].filter(Boolean).join(' ')}
-  onpointerenter={revealControls}
-  onpointerleave={maybeHideControls}
-  onfocusin={revealControls}
-  onfocusout={(event) => { if (!root.contains(event.relatedTarget as Node | null)) maybeHideControls() }}
+  onpointermove={revealControls}
+  onpointerdown={() => { keyboard = false; revealControls() }}
+  onkeydown={() => { keyboard = true; revealControls() }}
+  onfocusin={(event) => { keyboard = event.target instanceof HTMLElement && event.target.matches(':focus-visible'); revealControls() }}
+  onfocusout={(event) => { if (!root.contains(event.relatedTarget as Node | null)) keyboard = false }}
 >
   {#key src}<video
     use:registerVideo
@@ -181,36 +204,52 @@
   {/if}
   {#if stage && video}<div class="stage">{@render stage(video)}</div>{/if}
 
-  <!-- A paused video always shows how to start it. -->
-  {#if showControls || !snapshot.playing}
+  {#if showControls}
     <div class="chrome">
-      <p class="title">{playerTitle}</p>
       {#if snapshot.failed}<p role="alert" class="error">This video could not be played.</p>{/if}
-      <div class="controls">
-        <button type="button" data-video-transport="" aria-label={snapshot.playing ? `Pause ${label}` : `Play ${label}`} onclick={() => transport.toggle()} disabled={snapshot.failed}><Icon icon={snapshot.playing ? Pause : Play} size="sm" /></button>
-        <span class="time">{formatTime(snapshot.currentTime)}</span>
-        <Slider value={progress} onChange={(value) => transport.seek(value)} aria-label={`Seek ${label}`} class="seek" />
-        <span class="time">{formatTime(snapshot.duration)}</span>
-        <VolumeControl volume={snapshot.volume} isMuted={snapshot.muted} onVolumeChange={(value) => transport.changeVolume(value)} onToggleMute={() => transport.toggleMute()} open={volumeOpen} onOpenChange={(open) => { if (open) settingsOpen = false; volumeOpen = open }} />
-        {#if captions.length}
-          <button type="button" aria-label="Captions" aria-pressed={captionsOn} onclick={() => { captionsOn = !captionsOn }}><Icon icon={captionsOn ? Captions : CaptionsOff} size="sm" /></button>
-        {/if}
-        <SettingsPopout isOpen={settingsOpen} onOpenChange={(open) => { if (open) volumeOpen = false; settingsOpen = open }} items={settingItems} value={settingValues} onSelect={selectSetting} label="Player settings">
-          {#snippet trigger(triggerProps)}
-            <button
-              id={triggerProps.id}
-              type="button"
-              aria-label="Settings"
-              aria-haspopup={triggerProps['aria-haspopup']}
-              aria-expanded={triggerProps['aria-expanded']}
-              aria-controls={triggerProps['aria-controls']}
-              data-tint-trigger=""
-              onclick={triggerProps.onclick}
-            ><Icon icon={Settings} size="sm" /></button>
-          {/snippet}
-        </SettingsPopout>
-        <button type="button" aria-label={fullscreen || theater ? 'Exit fullscreen' : 'Enter fullscreen'} onclick={() => void toggleFullscreen()}><Icon icon={fullscreen || theater ? Minimize : Maximize} size="sm" /></button>
-      </div>
+      <VideoControls position={snapshot.currentTime} duration={snapshot.duration} title={playerTitle}
+        {chapters} source={src} disabled={snapshot.failed || scrubbing}
+        onBrowseChange={(open) => { browsing = open; if (open) volumeOpen = false }}
+        onSeek={(seconds) => transport.seekTo(seconds)}>
+        {#snippet timeline()}
+          <Slider onScrubbingChange={(active) => scrubbing = active} value={progress} timeline={{ duration: snapshot.duration, chapters, buffered, source: src }}
+            onChange={() => { /* Draft stays in the slider until release. */ }} onCommit={(value) => transport.seek(value)} aria-label={`Seek ${label}`} class="seek" />
+        {/snippet}
+        {#snippet primary()}
+          <button class="video-action" type="button" title={snapshot.playing ? 'Pause' : 'Play'} data-video-transport="" aria-label={snapshot.playing ? `Pause ${label}` : `Play ${label}`} onclick={() => transport.toggle()} disabled={snapshot.failed}><Icon icon={snapshot.playing ? Pause : Play} size="sm" /></button>
+        {/snippet}
+        {#snippet leading()}
+          <VolumeControl volume={snapshot.volume} isMuted={snapshot.muted} onVolumeChange={(value) => transport.changeVolume(value)} onToggleMute={() => transport.toggleMute()} open={volumeOpen} onOpenChange={(open) => { if (open) settingsOpen = false; volumeOpen = open }} />
+        {/snippet}
+        {#snippet secondary()}
+          {#if audioMenu}
+            <AudioTrackMenu {...audioMenu} onOpenChange={(open) => {
+              audioOpen = open
+              if (open) { settingsOpen = false; volumeOpen = false }
+              audioMenu?.onOpenChange?.(open)
+            }} />
+          {/if}
+          {#if captions.length}
+            <button class="video-action" type="button" title="Captions" aria-label="Captions" aria-pressed={captionsOn} onclick={() => { captionsOn = !captionsOn }}><Icon icon={captionsOn ? Captions : CaptionsOff} size="sm" /></button>
+          {/if}
+          <SettingsPopout compact isOpen={settingsOpen} onOpenChange={(open) => { if (open) volumeOpen = false; settingsOpen = open }} items={speedItems} value={`speed-${playbackSpeed}`} onSelect={(id) => { const speed = Number(id.replace('speed-', '')); if (Number.isFinite(speed)) setSpeed(speed) }} label="Player settings" footer={playerTitle}>
+            {#snippet trigger(triggerProps)}
+              <button
+                class="video-action" title="Settings"
+                id={triggerProps.id}
+                type="button"
+                aria-label="Settings"
+                aria-haspopup={triggerProps['aria-haspopup']}
+                aria-expanded={triggerProps['aria-expanded']}
+                aria-controls={triggerProps['aria-controls']}
+                data-tint-trigger=""
+                onclick={triggerProps.onclick}
+              ><Icon icon={Settings} size="sm" /></button>
+            {/snippet}
+          </SettingsPopout>
+          <button class="video-action" type="button" aria-label={fullscreen || theater ? 'Exit fullscreen' : 'Enter fullscreen'} onclick={() => void toggleFullscreen()}><Icon icon={fullscreen || theater ? Minimize : Maximize} size="sm" /></button>
+        {/snippet}
+      </VideoControls>
     </div>
   {/if}
 </div>
@@ -223,16 +262,6 @@
   .tint-video-player:focus-visible { outline: 2px solid var(--tint-accent); outline-offset: 2px; }
   .video { display: block; width: 100%; border-radius: inherit; background: black; cursor: pointer; }
   .stage { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
-  .chrome { position: absolute; right: 17%; bottom: .75rem; left: 17%; z-index: 20; display: flex; flex-direction: column; gap: .5rem; padding: .625rem .75rem; border-radius: var(--tint-radius-lg); background: var(--tint-chrome); color: var(--tint-chrome-ink); }
-  .title { margin: 0; overflow: hidden; font-size: var(--tint-font-size-xs); font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
-  .error { margin: 0; color: var(--tint-danger-ink); font-size: var(--tint-font-size-xs); }
-  .controls { display: flex; align-items: center; gap: .5rem; }
-  .controls button { display: inline-grid; width: 2rem; height: 2rem; flex: none; place-items: center; border: 0; border-radius: var(--tint-radius-sm); background: transparent; color: inherit; cursor: pointer; }
-  .controls button:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
-  .controls button:focus-visible { outline: 2px solid var(--tint-chrome-ink); outline-offset: 2px; }
-  .controls button:disabled { cursor: not-allowed; opacity: .4; }
-  .time { min-width: 2.25rem; flex: none; font-size: var(--tint-font-size-xs); font-variant-numeric: tabular-nums; }
-  .time:nth-of-type(2) { text-align: right; }
-  :global(.tint-video-player .seek) { min-width: 1rem; flex: 1; color: var(--tint-chrome-ink); }
-  @container (max-width: 40rem) { .chrome { right: .5rem; left: .5rem; } }
+  .chrome { pointer-events: none; position: absolute; inset: auto 0 0; border-radius: inherit; }
+  .error { margin: 0; padding: var(--tint-space-2); background: var(--tint-chrome); color: var(--tint-chrome-ink); font-size: var(--tint-font-size-xs); }
 </style>

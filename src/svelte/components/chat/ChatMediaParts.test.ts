@@ -20,7 +20,7 @@ describe('chat media parts', () => {
     const media = container.querySelector('video')!
     expect(container.querySelector('audio')).toBeNull()
     expect(media.muted).toBe(false)
-    await fireEvent.click(screen.getByRole('button', { name: /settings/i }))
+    await fireEvent.click(screen.getByRole('button', { name: 'Audio tracks · Original' }))
     await fireEvent.click(await screen.findByRole('option', { name: /Enhanced/ }))
     expect(container.querySelector('audio')).toHaveAttribute('src', '/enhanced.wav')
     expect(media.muted).toBe(true)

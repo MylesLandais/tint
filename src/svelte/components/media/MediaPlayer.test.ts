@@ -145,3 +145,81 @@ describe('Svelte MediaPlayer', () => {
     expect(container.querySelector('audio')).toBeInTheDocument()
   })
 })
+
+describe('Video audio tracks', () => {
+  const tracks = [
+    { id: 'ja', label: 'Original' },
+    { id: 'en', label: 'English dub' },
+  ]
+
+  it('keeps selection controlled and returns focus after a keyboard choice', async () => {
+    const onSelect = vi.fn(), onOpenChange = vi.fn()
+    render(MediaPlayer, { kind: 'video', src: 'clip.mp4', label: 'Film', autoHideControls: false,
+      audioTracks: { tracks, value: 'ja', onSelect, onOpenChange, hint: 'Changes audio for everyone.' } })
+    const button = screen.getByRole('button', { name: /Audio tracks · Original/ })
+    await fireEvent.click(button)
+    expect(screen.getByText('Changes audio for everyone.')).toBeVisible()
+    expect(screen.getByRole('option', { name: 'Original' })).toHaveAttribute('aria-selected', 'true')
+    const input = screen.getByRole('combobox')
+    await fireEvent.keyDown(input, { key: 'ArrowDown' })
+    await fireEvent.keyDown(input, { key: 'Enter' })
+    expect(onSelect).toHaveBeenCalledWith('en')
+    expect(onOpenChange.mock.calls).toEqual([[true], [false]])
+    await waitFor(() => expect(button).toHaveFocus())
+    expect(button).toHaveAccessibleName('Audio tracks · Original')
+  })
+
+  it('shows only real choices and keeps unavailable tracks out of the options', async () => {
+    const onSelect = vi.fn()
+    const props = { kind: 'video' as const, src: 'clip.mp4', label: 'Film', autoHideControls: false }
+    const { rerender } = render(MediaPlayer, { ...props, audioTracks: { tracks, loading: true, onSelect } })
+    await fireEvent.click(screen.getByRole('button', { name: 'Audio tracks' }))
+    expect(screen.getByText('Checking audio tracks…')).toBeInTheDocument()
+    expect(screen.queryByRole('option')).toBeNull()
+    await rerender({ ...props, audioTracks: { tracks, onSelect, error: 'Could not load audio.' } })
+    expect(screen.getByText('Could not load audio.')).toBeInTheDocument()
+    await fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Escape' })
+    await rerender({ ...props, audioTracks: { tracks, onSelect, disabled: true } })
+    expect(screen.getByRole('button', { name: 'Audio tracks' })).toBeDisabled()
+    expect(onSelect).not.toHaveBeenCalled()
+  })
+})
+
+describe('video controls', () => {
+  it('shows the title and centers playback beneath the timeline', async () => {
+    const { container } = render(MediaPlayer, { kind: 'video', src: 'episode.mp4', label: 'Episode',
+      title: 'A long episode title', autoHideControls: false, duration: 1420 })
+    const controls = container.querySelector('.tint-video-controls')!
+    expect(controls.querySelector('.leading')).toHaveTextContent('A long episode title')
+    expect(controls.querySelector('.center button')).toHaveAccessibleName('Play Episode')
+    expect(screen.queryByRole('button', { name: /^Chapters/ })).toBeNull()
+    expect(controls.querySelector('.timeline [role=slider]')).toHaveAccessibleName('Seek Episode')
+    expect(controls.querySelector('.row')).toHaveTextContent('0:00 / 23:40')
+    await fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
+    expect(screen.getByRole('dialog')).toHaveTextContent('A long episode title')
+  })
+
+  it('browses without seeking, commits a chapter once and stops at the last marker', async () => {
+    const { container } = render(MediaPlayer, { kind: 'video', src: 'episode.mp4', label: 'Episode', duration: 90,
+      chapters: [{ start: 0, title: 'Intro' }, { start: 20, title: 'Story' }, { start: 70, title: 'Credits' }] })
+    const video = container.querySelector('video')!
+    const browse = screen.getByRole('button', { name: /^Chapters/ })
+    await fireEvent.click(browse)
+    const intro = screen.getByRole('button', { name: /Intro/ })
+    await fireEvent.keyDown(intro, { key: 'ArrowRight' })
+    expect(screen.getByRole('button', { name: /Story/ })).toHaveFocus()
+    expect(video.currentTime).toBe(0)
+    await fireEvent.keyDown(document.activeElement!, { key: 'Escape' })
+    expect(browse).toHaveFocus()
+    await fireEvent.click(screen.getByRole('button', { name: 'Next chapter' }))
+    expect(video.currentTime).toBe(20)
+    await fireEvent.click(browse)
+    await fireEvent.click(screen.getByRole('button', { name: /Credits/ }))
+    expect(video.currentTime).toBe(70)
+    expect(screen.getByRole('button', { name: 'Next chapter' })).toHaveAttribute('aria-disabled', 'true')
+    await fireEvent.click(screen.getByRole('button', { name: 'Previous chapter' }))
+    expect(video.currentTime).toBe(20)
+    await fireEvent.click(screen.getByRole('button', { name: 'Settings' }))
+    expect(screen.getByRole('dialog')).not.toHaveTextContent('Credits')
+  })
+})

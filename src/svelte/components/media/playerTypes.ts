@@ -1,4 +1,5 @@
 import type { Snippet } from 'svelte'
+import type { MediaChapter } from '../../../core/media/model'
 import type { HTMLVideoAttributes } from 'svelte/elements'
 
 export type MediaSize = 'sm' | 'md' | 'lg'
@@ -64,12 +65,29 @@ export type MediaPlayerAudioProps = MediaPlayerBaseProps & {
   seekRequest?: { id: string | number; src: string; positionSeconds: number; play?: boolean }
 }
 
+/** The host resolves and commits track changes. IDs are opaque to Tint. */
+export type AudioTrackMenuProps = {
+  tracks: readonly { id: string; label: string; group?: string; description?: string }[]
+  value?: string
+  onSelect: (id: string) => void
+  onOpenChange?: (open: boolean) => void
+  label?: string
+  hint?: string
+  loading?: boolean
+  error?: string
+  disabled?: boolean
+}
+
 export type MediaPlayerVideoProps = MediaPlayerBaseProps & {
   kind: 'video'
   poster?: string
   tracks?: readonly MediaTextTrack[]
-  /** Selectable sound tracks. The first one plays until the viewer chooses. */
-  audioTracks?: readonly MediaAudioTrack[]
+  chapters?: readonly MediaChapter[]
+  /**
+   * Sound for the same picture. A list is switched by the player, starting with
+   * the first entry. A menu leaves the choice and the switch to the host.
+   */
+  audioTracks?: readonly MediaAudioTrack[] | AudioTrackMenuProps
   /** Drawn over the picture and under the controls. Receives the video element. */
   stage?: Snippet<[HTMLVideoElement]>
   playbackSpeeds?: readonly number[]

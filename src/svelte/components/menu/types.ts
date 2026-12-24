@@ -3,6 +3,9 @@ import type { Snippet } from 'svelte'
 export type MenuItem = {
   id: string
   label: string | Snippet
+  /** Supply a single glyph on every item for a compact picker. Keep label accessible. */
+  symbol?: string
+  selected?: boolean
   disabled?: boolean
   danger?: boolean
   onSelect?: () => void

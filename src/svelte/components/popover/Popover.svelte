@@ -115,7 +115,7 @@
 </div>
 
 {#if open}
-  <Portal>
+  <Portal target={typeof document !== 'undefined' && document.fullscreenElement instanceof HTMLElement && document.fullscreenElement.contains(anchor ?? null) ? document.fullscreenElement : null}>
     <CarbonPopover {open} closeOnOutsideClick={false} on:click:outside={onOutside}>
       <div
         bind:this={panel}
