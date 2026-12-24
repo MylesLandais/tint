@@ -10,11 +10,11 @@ Rows reflect source files and local migration gates; behavior parity and consume
 - Imports from react-dom: **0**
 - React-specific direct dependency entries: **0**
 - React findings: **0**
-- Svelte files (excluding the retired smoke fixture): **353**
-- Packages with extracted core modules: **44**
+- Svelte files (excluding the retired smoke fixture): **357**
+- Packages with extracted core modules: **45**
 - Carbon imports outside approved Tint implementation paths: **0**
 - Public component packages still React-backed: **0**
-- Public UI packages with local gates met: **51/53 (96%)**
+- Public UI packages with local gates met: **51/54 (94%)**
 
 | Package | Core extracted | Svelte component | Tests | Docs | A11y | React removed | Status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -87,4 +87,5 @@ Rows reflect source files and local migration gates; behavior parity and consume
 | toast | Yes | Yes | Yes | Yes | Reviewed | Yes | Local gates met |
 | tree | Yes | Yes | Yes | Yes | Reviewed | Yes | Local gates met |
 | video-player | — | — | — | — | — | Yes | Svelte alias → media |
+| window | Yes | Yes | Yes | Yes | Pending | Yes | Needs gates |
 | workspace-grid | — | — | — | — | — | Yes | Svelte alias → table |
