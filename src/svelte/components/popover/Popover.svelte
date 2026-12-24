@@ -27,6 +27,13 @@
   let panel = $state<HTMLElement>()
   let position = $state({ top: 0, left: 0 })
 
+  // The panel is drawn outside the page, so it takes the theme from its trigger.
+  const themed = $derived.by(() => {
+    if (!open) return {}
+    const near = (name: string) => anchor?.closest(`[${name}]`)?.getAttribute(name) ?? undefined
+    return { 'data-theme': near('data-theme'), 'data-scheme': near('data-scheme') }
+  })
+
   function triggerNode() {
     return anchor?.querySelector<HTMLElement>('[data-tint-trigger]') ?? anchor
   }
@@ -112,6 +119,7 @@
     <CarbonPopover {open} closeOnOutsideClick={false} on:click:outside={onOutside}>
       <div
         bind:this={panel}
+        {...themed}
         id={`${id}-popover`}
         role="dialog"
         tabindex="-1"

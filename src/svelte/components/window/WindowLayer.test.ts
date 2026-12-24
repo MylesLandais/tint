@@ -125,13 +125,17 @@ describe('WindowLayer', () => {
 describe('ViewMenu', () => {
   it('changes the layout and which windows are open from one button', async () => {
     const onChange = vi.fn(), onWindowChange = vi.fn()
-    render(ViewMenu, { value: 'float', onChange, windows: [{ id: 'state', label: 'State', open: false }], onWindowChange })
+    const page = document.body.appendChild(Object.assign(document.createElement('div'), { id: 'themed' }))
+    page.dataset.theme = 'nebula-beta'
+    render(ViewMenu, { target: page, props: { value: 'float', onChange, windows: [{ id: 'state', label: 'State', open: false }], onWindowChange } })
     await fireEvent.click(screen.getByRole('button', { name: 'View' }))
     await fireEvent.click(screen.getByRole('checkbox', { name: 'State' }))
     expect(onWindowChange).toHaveBeenCalledWith('state', true)
     expect(screen.getByRole('button', { name: 'Float' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('dialog')).toHaveAttribute('data-theme', 'nebula-beta')
     await fireEvent.click(screen.getByRole('button', { name: 'Tile' }))
     expect(onChange).toHaveBeenCalledWith('tile')
     expect(screen.queryByRole('dialog')).toBeNull()
+    page.remove()
   })
 })
