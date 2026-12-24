@@ -41,6 +41,7 @@
 </Popover>
 
 <style>
+  :global(.tint-popover-panel.tint-view-menu) { border-radius: var(--tint-radius-none); box-shadow: none; }
   .layouts { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--tint-space-1); }
   .layouts button { display: grid; justify-items: center; gap: var(--tint-space-1); min-width: 4rem; border: 1px solid transparent; padding: var(--tint-space-2) var(--tint-space-1); background: none; color: var(--tint-ink); font: inherit; font-size: var(--tint-font-size-xs); cursor: pointer; }
   .layouts button:hover { background: var(--tint-accent-soft); }
