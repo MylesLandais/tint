@@ -9,9 +9,9 @@ const mocks = vi.hoisted(() => {
     views.push(view)
     return view
   })
-  return { views, mount, sync: vi.fn() }
+  return { views, mount, sync: vi.fn(), extend: vi.fn(), review: vi.fn() }
 })
-vi.mock('../../../core/code-editor', () => ({ mountCodeEditor: mocks.mount, setCodeEditorValue: mocks.sync }))
+vi.mock('../../../core/code-editor', () => ({ mountCodeEditor: mocks.mount, setCodeEditorValue: mocks.sync, setCodeEditorExtensions: mocks.extend, reviewCodeEditor: mocks.review }))
 
 import CodeEditor from './CodeEditor.svelte'
 
@@ -30,6 +30,18 @@ describe('Svelte CodeEditor lifecycle', () => {
     expect(first).not.toHaveBeenCalled()
     unmount()
     expect(onView).toHaveBeenLastCalledWith(null)
+  })
+  it('changes language support and review without rebuilding the editor', async () => {
+    const onValueChange = vi.fn(), extension: never[] = []
+    const { rerender, unmount } = render(CodeEditor, { value: 'text', onValueChange, review: null })
+    const count = mocks.mount.mock.calls.length, view = mocks.views.at(-1)
+    await rerender({ value: 'text', onValueChange, extensions: extension, review: { original: 'before' } })
+    expect(mocks.extend).toHaveBeenLastCalledWith(view, extension)
+    expect(mocks.review).toHaveBeenLastCalledWith(view, { original: 'before' })
+    await rerender({ value: 'text', onValueChange, extensions: extension, review: null })
+    expect(mocks.review).toHaveBeenLastCalledWith(view, null)
+    expect(mocks.mount.mock.calls.length).toBe(count)
+    unmount()
   })
   it('rebuilds on session or editor option changes and reports view teardown', async () => {
     mocks.views.length = 0

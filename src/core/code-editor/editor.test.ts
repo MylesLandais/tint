@@ -1,7 +1,9 @@
 import { undo, undoDepth } from '@codemirror/commands'
 import { describe, expect, it, vi } from 'vitest'
 import { createCollabSession } from '../collab/createCollabSession'
-import { createCodeEditorState, mountCodeEditor, revealCodeEditorLine, setCodeEditorValue } from './editor'
+import { createCodeEditorState, editCodeEditor, mountCodeEditor, revealCodeEditorLine, reviewCodeEditor, setCodeEditorExtensions, setCodeEditorValue } from './editor'
+import { mergeText } from './merge'
+import { EditorState } from '@codemirror/state'
 
 function createSession() {
   const session = createCollabSession({ room: 'code-editor-test', awareness: false, network: { kind: 'none' } })
@@ -65,5 +67,59 @@ describe('controlled source buffers', () => {
     expect(view.state.readOnly).toBe(true)
     expect(onValueChange).not.toHaveBeenCalled()
     view.destroy(); host.remove()
+  })
+})
+
+describe('editing on behalf of an agent', () => {
+  it('changes only what differs, reports it, keeps the cursor and undoes in one step', () => {
+    const host = document.createElement('div'), onValueChange = vi.fn()
+    const view = mountCodeEditor(host, { value: 'one\ntwo\nthree', onValueChange })
+    view.dispatch({ selection: { anchor: 13 } })
+    editCodeEditor(view, 'zero\none\nTWO\nthree')
+    expect(onValueChange).toHaveBeenLastCalledWith('zero\none\nTWO\nthree')
+    expect(view.state.doc.lineAt(view.state.selection.main.head).text).toBe('three')
+    expect(undo(view)).toBe(true)
+    expect(view.state.doc.toString()).toBe('one\ntwo\nthree')
+    view.destroy()
+  })
+  it('marks changes against an earlier text and can take one back', () => {
+    const host = document.createElement('div'), onValueChange = vi.fn()
+    document.body.append(host)
+    const view = mountCodeEditor(host, { value: 'one\nTWO\nthree', onValueChange })
+    reviewCodeEditor(view, { original: 'one\ntwo\nthree' })
+    const buttons = [...host.querySelectorAll('.cm-deletedChunk button')] as HTMLButtonElement[]
+    expect(buttons.map(button => button.textContent)).toEqual(['Keep', 'Undo'])
+    buttons[1]!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }))
+    expect(view.state.doc.toString()).toBe('one\ntwo\nthree')
+    expect(onValueChange).toHaveBeenLastCalledWith('one\ntwo\nthree')
+    reviewCodeEditor(view, null)
+    expect(host.querySelector('.cm-deletedChunk')).toBeNull()
+    view.destroy(); host.remove()
+  })
+  it('swaps host extensions without losing undo', () => {
+    const host = document.createElement('div')
+    const view = mountCodeEditor(host, { value: 'a', onValueChange: vi.fn() })
+    view.dispatch({ changes: { from: 1, insert: 'b' } })
+    setCodeEditorExtensions(view, EditorState.tabSize.of(7))
+    expect([view.state.tabSize, undoDepth(view.state)]).toEqual([7, 1])
+    view.destroy()
+  })
+})
+
+describe('mergeText', () => {
+  const base = 'a\nb\nc\nd\ne'
+  it.each([
+    ['separate lines', 'A\nb\nc\nd\ne', 'a\nb\nc\nd\nE', 'A\nb\nc\nd\nE'],
+    ['an insertion above an edit', 'new\na\nb\nc\nd\ne', 'a\nb\nc\nD\ne', 'new\na\nb\nc\nD\ne'],
+    ['the same edit twice', 'a\nB\nc\nd\ne', 'a\nB\nc\nd\ne', 'a\nB\nc\nd\ne'],
+    ['one side only', base, 'a\nb', 'a\nb'],
+  ])('combines %s', (_, mine, theirs, text) => {
+    expect(mergeText(base, mine, theirs)).toEqual({ text, conflict: false })
+  })
+  it.each([
+    ['one line edited twice', 'a\nb1\nc\nd\ne', 'a\nb2\nc\nd\ne'],
+    ['a line edited and deleted', 'a\nB\nc\nd\ne', 'a\nc\nd\ne'],
+  ])('reports %s instead of choosing', (_, mine, theirs) => {
+    expect(mergeText(base, mine, theirs)).toEqual({ text: null, conflict: true })
   })
 })
