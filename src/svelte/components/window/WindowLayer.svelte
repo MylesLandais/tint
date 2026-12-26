@@ -1,14 +1,15 @@
 <script lang="ts">
+  import ChevronDown from '@lucide/svelte/icons/chevron-down'
+  import ChevronUp from '@lucide/svelte/icons/chevron-up'
   import Link2 from '@lucide/svelte/icons/link-2'
   import Maximize2 from '@lucide/svelte/icons/maximize-2'
   import Minimize2 from '@lucide/svelte/icons/minimize-2'
-  import Minus from '@lucide/svelte/icons/minus'
   import Move from '@lucide/svelte/icons/move'
   import X from '@lucide/svelte/icons/x'
   import { tick, untrack, type Snippet } from 'svelte'
   import {
-    WINDOW_TITLE, attachWindow, closeWindow, collapseWindow, detachWindow, dragWindow, maximizeWindow, openWindow, placeWindow, pullTab, raiseWindow, onlyWindows,
-    resizeSplit, resizeWindow, resolveWindows, setGroupTabs, windowTarget,
+    PRIMARY_LEAF, WINDOW_TITLE, attachWindow, closeWindow, collapseWindow, detachWindow, dragWindow, maximizeWindow, moveTab, openWindow, placeWindow, pullTab, raiseWindow, onlyWindows,
+    reorderTab, resizeSplit, resizeWindow, resolveWindows, setGroupTabs, windowTarget,
     type ResolvedGroup, type ResolvedSplitHandle, type WindowEdge, type WindowLayout, type WindowPlace, type WindowRect, type WindowSplitDirection, type WindowTarget,
   } from '../../../core/window'
   import Icon from '../icon/Icon.svelte'
@@ -33,11 +34,13 @@
     onFrames?: (frames: WindowFrame[]) => void
     /** Space legacy side docks take from the stage: shrink what is underneath, or let it show through. */
     onInset?: (inset: { left: number; right: number; bottom: number }) => void
-    /** Resolved rectangle of the host stage (the `stage` leaf in a split tree, or inset stage). */
+    /** Resolved rectangle of the host primary area (the `primary` leaf in a split tree, or inset stage). */
+    onPrimary?: (rect: WindowRect) => void
+    /** Alias for `onPrimary` retained for existing callers. */
     onStage?: (rect: WindowRect) => void
     class?: string
   }
-  let { items, layout, onLayoutChange, content, areas = [], visible, compactBelow, zIndex = 10, onFrames, onInset, onStage, class: className }: Props = $props()
+  let { items, layout, onLayoutChange, content, areas = [], visible, compactBelow, zIndex = 10, onFrames, onInset, onPrimary, onStage, class: className }: Props = $props()
 
   const uid = $props.id()
   let root = $state<HTMLDivElement>()
@@ -111,7 +114,11 @@
     }))
   })
   $effect(() => { onInset?.(!measured ? { left: 0, right: 0, bottom: 0 } : view.inset) })
-  $effect(() => { if (measured) onStage?.(view.stage) })
+  $effect(() => {
+    if (!measured) return
+    onPrimary?.(view.primary)
+    onStage?.(view.stage)
+  })
 
   const box = ({ x, y, width, height }: WindowRect) => `left:${x}px;top:${y}px;width:${width}px;height:${height}px`
   const change = (next: WindowLayout) => { if (next !== layout) onLayoutChange(next) }
@@ -213,22 +220,29 @@
   ]
   function destinations(group: ResolvedGroup) {
     const inSplit = group.place === 'split' || Boolean(layout.tree)
+    const several = group.tabs.length > 1
+    const others = layout.groups.filter(({ id }) => id !== group.id)
     const tabIconItems = inSplit
       ? [
           { id: 'tabs:icon', label: 'Icon tabs', disabled: group.tabPresentation === 'icon', onSelect: () => change(setGroupTabs(layout, group.id, { tabPresentation: 'icon' })) },
           { id: 'tabs:both', label: 'Icon and label tabs', disabled: (group.tabPresentation ?? 'both') === 'both', onSelect: () => change(setGroupTabs(layout, group.id, { tabPresentation: 'both' })) },
           { id: 'tabs:label', label: 'Label tabs', disabled: group.tabPresentation === 'label', onSelect: () => change(setGroupTabs(layout, group.id, { tabPresentation: 'label' })) },
-          { id: 'split:left', label: 'Split left of stage', onSelect: () => change(placeWindow(layout, group.id, { split: 'stage', edge: 'left' })) },
-          { id: 'split:right', label: 'Split right of stage', onSelect: () => change(placeWindow(layout, group.id, { split: 'stage', edge: 'right' })) },
-          { id: 'split:bottom', label: 'Split below stage', onSelect: () => change(placeWindow(layout, group.id, { split: 'stage', edge: 'bottom' })) },
+          { id: 'split:left', label: 'Split left', onSelect: () => change(placeWindow(layout, group.id, { split: PRIMARY_LEAF, edge: 'left' })) },
+          { id: 'split:right', label: 'Split right', onSelect: () => change(placeWindow(layout, group.id, { split: PRIMARY_LEAF, edge: 'right' })) },
+          { id: 'split:bottom', label: 'Split bottom', onSelect: () => change(placeWindow(layout, group.id, { split: PRIMARY_LEAF, edge: 'bottom' })) },
         ]
+      : []
+    const moveSingleTabItems = several
+      ? others.map(({ id, active }) =>
+          ({ id: `move-tab:${id}`, label: `Move ${title(group.active)} to ${title(active)}`, onSelect: () => change(moveTab(layout, group.active, { stack: id })) }))
       : []
     return [
       ...[...places, ...areas.filter(({ id }) => spots[id]).map(({ id, label }) => ({ place: `area:${id}` as const, label }))]
         .map(({ place, label }) => ({ id: place, label, disabled: group.place === place, onSelect: () => change(placeWindow(layout, group.id, { place })) })),
-      ...layout.groups.filter(({ id }) => id !== group.id).map(({ id, active }) =>
+      ...others.map(({ id, active }) =>
         ({ id: `stack:${id}`, label: `Tab with ${title(active)}`, onSelect: () => change(placeWindow(layout, group.id, { stack: id })) })),
-      ...(group.tabs.length > 1 ? [{ id: 'pull', label: `Separate ${title(group.active)}`, onSelect: () => change(pullTab(layout, group.active, { ...group.rect, x: Math.max(0, group.rect.x) + 24, y: Math.max(0, group.rect.y) + 24 })) }] : []),
+      ...moveSingleTabItems,
+      ...(several ? [{ id: 'pull', label: `Separate ${title(group.active)}`, onSelect: () => change(pullTab(layout, group.active, { ...group.rect, x: Math.max(0, group.rect.x) + 24, y: Math.max(0, group.rect.y) + 24 })) }] : []),
       ...tabIconItems,
     ]
   }
@@ -262,6 +276,12 @@
     if (event.key === 'Delete' && closable(tab)) { event.preventDefault(); change(closeWindow(layout, tab)); return }
     if (next < 0) return
     event.preventDefault()
+    if (event.altKey && (event.key === prevKey || event.key === nextKey)) {
+      change(reorderTab(layout, group.id, index, next))
+      await tick()
+      root?.querySelector<HTMLElement>(`[role="tab"][data-tab="${CSS.escape(tab)}"]`)?.focus()
+      return
+    }
     const id = group.tabs[next]!
     change(openWindow(layout, id))
     await tick()
@@ -290,15 +310,22 @@
       {@const tabPlacement = group.tabPlacement ?? 'top'}
       {@const verticalTabs = tabPlacement === 'left' || tabPlacement === 'right'}
       {@const isMaximized = view.maximized === group.id}
+      {@const collapsedRail = Boolean(group.collapsed && group.place === 'split' && group.bounds.width <= WINDOW_TITLE + 4)}
       {#if front && !hidden}
         <!-- The frame sits before the active window's content, so focus follows what is seen. -->
         <!-- svelte-ignore a11y_no_static_element_interactions -->
         <div class="frame" role="group" aria-label={`${item.title} window`} data-window={item.id} data-place={group.place}
           data-tab-placement={tabPlacement} data-tab-presentation={group.tabPresentation ?? 'both'}
+          data-collapsed={group.collapsed ? 'true' : undefined} data-collapsed-rail={collapsedRail ? 'true' : undefined}
           style={`${box(group.bounds)};z-index:${zIndex + index * 2}`} onfocusin={() => raise(group.id)}>
           <!-- svelte-ignore a11y_no_static_element_interactions -->
           <div class="title" class:movable={!fixed} onpointerdown={(event) => press(event, group)}>
-            {#if several}
+            {#if collapsedRail}
+              <button type="button" class="rail-expand" aria-label={`Expand ${item.title}`} aria-expanded="false" title={`Expand ${item.title}`}
+                onclick={() => change(collapseWindow(layout, group.id, false))}>
+                {#if iconOf(item.id)}<Icon icon={iconOf(item.id)!} size="sm" />{:else}<Icon icon={Maximize2} size="sm" />{/if}
+              </button>
+            {:else if several}
               <div class="tabs" role="tablist" aria-label={`${item.title} window tabs`} aria-orientation={verticalTabs ? 'vertical' : 'horizontal'}>
                 {#each group.tabs as tab (tab)}
                   {@const glyph = iconOf(tab)}
@@ -320,27 +347,29 @@
               {@const glyph = iconOf(item.id)}
               <strong class="single-title">{#if glyph && group.tabPresentation !== 'label'}<Icon icon={glyph} size="sm" />{/if}<span>{item.title}</span></strong>
             {/if}
-            <span class="controls">
-              {#if group.link !== undefined}
-                <button type="button" aria-label={`Detach ${item.title}`} title="Attached. Click to detach" onclick={() => change(detachWindow(layout, group.id))}><Icon icon={Link2} size="sm" /></button>
-              {/if}
-              {#if !fixed}
-                {#if group.place === 'split' || isMaximized}
-                  <button type="button" aria-label={`${isMaximized ? 'Restore' : 'Maximize'} ${item.title}`} title={isMaximized ? 'Restore' : 'Maximize'}
-                    onclick={() => change(maximizeWindow(layout, isMaximized ? null : group.id))}><Icon icon={isMaximized ? Minimize2 : Maximize2} size="sm" /></button>
+            {#if !collapsedRail}
+              <span class="controls">
+                {#if group.link !== undefined}
+                  <button type="button" aria-label={`Detach ${item.title}`} title="Attached. Click to detach" onclick={() => change(detachWindow(layout, group.id))}><Icon icon={Link2} size="sm" /></button>
                 {/if}
-                <Menu open={menu === group.id} onOpenChange={(open) => { menu = open ? group.id : null }} label={`Move ${item.title}`} items={destinations(group)}>
-                  {#snippet trigger(props)}
-                    <button type="button" {...props} aria-label={`Move ${item.title}`} title="Move. Arrow keys move, Shift and arrows resize" onkeydown={(event) => nudge(event, group)}><Icon icon={Move} size="sm" /></button>
-                  {/snippet}
-                </Menu>
-                {#if group.place !== 'split'}
-                  <button type="button" aria-label={`${group.collapsed ? 'Expand' : 'Collapse'} ${item.title}`} aria-expanded={!group.collapsed} title={group.collapsed ? 'Expand' : 'Collapse'}
-                    onclick={() => change(collapseWindow(layout, group.id, !group.collapsed))}><Icon icon={group.collapsed ? Maximize2 : Minus} size="sm" /></button>
+                {#if !fixed}
+                  {#if group.place === 'split' || isMaximized}
+                    <button type="button" aria-label={`${isMaximized ? 'Restore' : 'Maximize'} ${item.title}`} title={isMaximized ? 'Restore' : 'Maximize'}
+                      onclick={() => change(maximizeWindow(layout, isMaximized ? null : group.id))}><Icon icon={isMaximized ? Minimize2 : Maximize2} size="sm" /></button>
+                  {/if}
+                  <Menu open={menu === group.id} onOpenChange={(open) => { menu = open ? group.id : null }} label={`Move ${item.title}`} items={destinations(group)}>
+                    {#snippet trigger(props)}
+                      <button type="button" {...props} aria-label={`Move ${item.title}`} title="Move. Arrow keys move, Shift and arrows resize" onkeydown={(event) => nudge(event, group)}><Icon icon={Move} size="sm" /></button>
+                    {/snippet}
+                  </Menu>
+                  {#if !isMaximized}
+                    <button type="button" aria-label={`${group.collapsed ? 'Expand' : 'Collapse'} ${item.title}`} aria-expanded={!group.collapsed} title={group.collapsed ? 'Expand' : 'Collapse'}
+                      onclick={() => change(collapseWindow(layout, group.id, !group.collapsed))}><Icon icon={group.collapsed ? ChevronUp : ChevronDown} size="sm" /></button>
+                  {/if}
                 {/if}
-              {/if}
-              {#if !several && closable(item.id)}<button type="button" aria-label={`Close ${item.title}`} title="Close" onclick={() => change(closeWindow(layout, item.id))}><Icon icon={X} size="sm" /></button>{/if}
-            </span>
+                {#if !several && closable(item.id)}<button type="button" aria-label={`Close ${item.title}`} title="Close" onclick={() => change(closeWindow(layout, item.id))}><Icon icon={X} size="sm" /></button>{/if}
+              </span>
+            {/if}
           </div>
         </div>
         {#each edges(group) as edge (edge)}
@@ -355,7 +384,7 @@
         <!-- svelte-ignore a11y_no_static_element_interactions, a11y_no_noninteractive_element_interactions -->
         <div class="content" data-place={group.place} id={`${uid}-${item.id}`} role={several ? 'tabpanel' : undefined} aria-labelledby={several ? `${uid}-${item.id}-tab` : undefined}
           class:hidden={hidden || !front || group.collapsed} inert={hidden || !front || group.collapsed}
-          style={`${box(contentRect(group.collapsed ? { ...group, bounds: { ...group.bounds, height: group.rect.height } } : group))};z-index:${zIndex + index * 2 + 1}`}
+          style={`${box(contentRect(group.collapsed ? { ...group, bounds: { ...group.bounds, width: Math.max(group.bounds.width, group.rect.width), height: Math.max(group.bounds.height, group.rect.height) } } : group))};z-index:${zIndex + index * 2 + 1}`}
           onpointerdowncapture={() => raise(group.id)} onfocusin={() => raise(group.id)}>{@render content(item.id)}</div>
       {/if}
     {/if}
@@ -422,6 +451,8 @@
   .frame[data-tab-placement='right'][data-tab-presentation='icon'] > .title { width: 36px; }
   .frame[data-tab-placement='left'] > .title { border-inline-end: 1px solid var(--tint-border); }
   .frame[data-tab-placement='right'] > .title { border-inline-start: 1px solid var(--tint-border); }
+  .frame[data-collapsed-rail='true'] > .title { flex-direction: column; height: 100%; width: 100%; border-bottom: 0; align-items: center; padding-block: var(--tint-space-1); }
+  .rail-expand { width: 28px; height: 28px; }
 
   .movable { cursor: grab; touch-action: none; }
   .single-title { display: flex; min-width: 0; flex: 1; align-items: center; gap: var(--tint-space-1); overflow: hidden; padding-inline: var(--tint-space-3); font-weight: 600; }
@@ -439,11 +470,12 @@
   .frame[data-tab-placement='right'] .tab.active { box-shadow: inset -2px 0 var(--tint-accent); }
 
   button { display: inline-flex; align-items: center; justify-content: center; gap: var(--tint-space-1); min-width: 28px; border: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
-  [role='tab'] { padding-inline: var(--tint-space-3) var(--tint-space-1); }
-  .tab > :last-child[role='tab'] { padding-inline-end: var(--tint-space-3); }
+  [role='tab'] { padding-inline: var(--tint-space-2) var(--tint-space-1); }
+  .tab > :last-child[role='tab'] { padding-inline-end: var(--tint-space-2); }
   .frame[data-tab-presentation='icon'] [role='tab'] { padding-inline: var(--tint-space-2); }
-  .close-tab { min-width: 24px; }
+  .close-tab { min-width: 22px; }
   .controls { display: flex; flex: none; align-items: stretch; margin-inline-start: auto; }
+  .frame[data-place='split'] .controls { border-inline-start: 1px solid var(--tint-border); background: var(--tint-panel); }
   .frame[data-tab-placement='left'] .controls, .frame[data-tab-placement='right'] .controls { flex-direction: column; margin-inline-start: 0; margin-top: auto; }
   .controls :global(.tint-menu-anchor) { display: flex; }
   .controls button:hover, .tab button:hover { background: var(--tint-accent-soft); }

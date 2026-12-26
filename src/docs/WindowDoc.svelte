@@ -2,9 +2,10 @@
   import FileCode from '@lucide/svelte/icons/file-code'
   import FolderTree from '@lucide/svelte/icons/folder-tree'
   import Terminal from '@lucide/svelte/icons/terminal'
-  import { PanelGroup, ViewMenu, WindowLayer, arrangeWindows, closeWindow, emptyWindowLayout, openWindow, windowGroup, type ViewMenuLayout, type WindowLayout, type WindowTabPlacement, type WindowTabPresentation } from '../svelte/components/window'
+  import { PRIMARY_LEAF, PanelGroup, ViewMenu, WindowLayer, arrangeWindows, closeWindow, emptyWindowLayout, openWindow, windowGroup, type ViewMenuLayout, type WindowLayout, type WindowTabPlacement, type WindowTabPresentation } from '../svelte/components/window'
   import DocPage from './svelte/DocPage.svelte'
   import type { ApiRow } from './svelte/types'
+  import WindowCompositionDemo from './window/WindowCompositionDemo.svelte'
 
   const items = [
     { id: 'notes', title: 'Notes', icon: FileCode },
@@ -21,9 +22,9 @@
     mode = next
     if (next === 'float' || next === 'dock') layout = arrangeWindows(layout, next)
     else if (next === 'split') {
-      let split = openWindow(emptyWindowLayout(), 'state', { split: { target: 'stage', edge: 'left' }, tabPresentation: 'icon' })
-      split = openWindow(split, 'notes', { split: { target: 'stage', edge: 'right' } })
-      split = openWindow(split, 'log', { split: { target: 'stage', edge: 'bottom' } })
+      let split = openWindow(emptyWindowLayout(), 'state', { split: { target: PRIMARY_LEAF, edge: 'left' }, tabPresentation: 'icon' })
+      split = openWindow(split, 'notes', { split: { target: PRIMARY_LEAF, edge: 'right' } })
+      split = openWindow(split, 'log', { split: { target: PRIMARY_LEAF, edge: 'bottom' } })
       layout = split
     }
   }
@@ -39,7 +40,8 @@
     { prop: 'zIndex', type: 'number', description: 'Lowest z-index used. Each group of windows takes two.' },
     { prop: 'onFrames', type: '(frames: WindowFrame[]) => void', description: 'Where each window draws its content.' },
     { prop: 'onInset', type: '(inset) => void', description: 'Space that legacy side docks take from the stage.' },
-    { prop: 'onStage', type: '(rect: WindowRect) => void', description: 'Resolved rectangle of the host stage leaf inside a split-tree workspace.' },
+    { prop: 'onPrimary', type: '(rect: WindowRect) => void', description: 'Resolved rectangle of the host primary surface (`primary` leaf in a split tree, or inset stage).' },
+    { prop: 'onStage', type: '(rect: WindowRect) => void', description: 'Compatibility alias for `onPrimary`.' },
     { prop: 'class', type: 'string', description: 'Additional class on the layer.' },
   ]
   const viewApi: ApiRow[] = [
@@ -74,6 +76,7 @@ let layout = $state.raw(openWindow(emptyWindowLayout(), 'notes'))
     </div>
   </div>
 </DocPage>
+<WindowCompositionDemo />
 <section class="view-api" aria-labelledby="panel-group-demo">
   <h2 id="panel-group-demo">PanelGroup</h2>
   <p>Standalone tabbed panel container with horizontal icon/label tabs by default and configurable placement.</p>
@@ -95,6 +98,14 @@ let layout = $state.raw(openWindow(emptyWindowLayout(), 'notes'))
   <h2 id="view-menu-api">ViewMenu</h2>
   <p>One button for the layout and the list of windows. Use it wherever a view has more than one layout.</p>
   <dl>{#each viewApi as row (row.prop)}<div><dt><code>{row.prop}</code> <code>{row.type}</code></dt><dd>{row.description}</dd></div>{/each}</dl>
+</section>
+<section class="view-api" aria-labelledby="agent-capability">
+  <h2 id="agent-capability">Agent capability &amp; operation coverage</h2>
+  <p><code>WindowLayer</code> and <code>PanelGroup</code> are controlled presentation surfaces over pure <code>core/window</code> state. Agents and host applications manipulate layouts through pure functions—never by reparenting DOM nodes:</p>
+  <ul>
+    <li><strong>Supported operations:</strong> <code>openWindow</code>, <code>closeWindow</code>, <code>placeWindow</code> (float, side dock, area, stack, split), <code>splitWindow</code>, <code>moveTab</code> (cross-group tab move + index insertion), <code>reorderTab</code> (intra-group reorder + Alt+Arrow), <code>pullTab</code>, <code>collapseWindow</code> (float, dock, and split panels), <code>maximizeWindow</code>, <code>resizeSplit</code>, <code>setGroupTabs</code> (placement &amp; icon/label/both presentation), <code>saveNamedLayout</code>, <code>loadNamedLayout</code>, <code>deleteNamedLayout</code>, <code>readWindowLayout</code>, <code>readNamedLayouts</code>.</li>
+    <li><strong>Remaining / host-owned concerns:</strong> Dragging an individual tab directly onto a specific index in another tab bar (cross-group tab move currently works via drag-to-titlebar, Move menu, and <code>moveTab</code>), multi-window OS popouts, and application-specific playback/sync policies (owned by the consumer via <code>onFrames</code>).</li>
+  </ul>
 </section>
 
 <style>

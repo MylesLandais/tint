@@ -120,19 +120,26 @@ describe('WindowLayer', () => {
     await rerender({ initial, onFrames, visible: [] })
     expect(onFrames.mock.lastCall![0].every(({ rect }: { rect: unknown }) => rect === null)).toBe(true)
   })
-  it('renders split-tree groups with opaque panels, resizes via separator, maximizes, and keeps views mounted', async () => {
-    let layout: WindowLayout = openWindow(openWindow({ version: 1, groups: [], sizes: { left: 300, right: 300, bottom: 200 } }, 'chat', { split: { target: 'stage', edge: 'left' } }), 'state', { split: { target: 'stage', edge: 'right' } })
+  it('renders split-tree groups with opaque panels, collapses, resizes via separator, maximizes, and keeps views mounted', async () => {
+    let layout: WindowLayout = openWindow(openWindow({ version: 1, groups: [], sizes: { left: 300, right: 300, bottom: 200 } }, 'chat', { split: { target: 'primary', edge: 'left' } }), 'state', { split: { target: 'primary', edge: 'right' } })
     const onChange = vi.fn((next: WindowLayout) => { layout = next })
     render(WindowFixture, { initial: layout, onChange })
     const frame = await screen.findByRole('group', { name: 'Conversation window' })
     expect(frame).toHaveAttribute('data-place', 'split')
     const draft = screen.getByLabelText('chat draft') as HTMLInputElement
-    draft.value = 'survives split resize and maximize'
+    draft.value = 'survives split resize, collapse, and maximize'
 
     const separators = screen.getAllByRole('separator', { name: 'Resize split' })
     expect(separators.length).toBeGreaterThanOrEqual(2)
     await fireEvent.keyDown(separators[0]!, { key: 'ArrowRight' })
     expect(onChange).toHaveBeenCalled()
+
+    await fireEvent.click(screen.getByRole('button', { name: 'Collapse Conversation' }))
+    expect(windowGroup(layout, 'chat')?.collapsed).toBe(true)
+    expect(screen.getByLabelText('chat draft')).toBe(draft)
+    await fireEvent.click(screen.getByRole('button', { name: 'Expand Conversation' }))
+    expect(windowGroup(layout, 'chat')?.collapsed).toBe(false)
+    expect(screen.getByLabelText('chat draft')).toBe(draft)
 
     await fireEvent.click(screen.getByRole('button', { name: 'Maximize Conversation' }))
     expect(layout.maximized).toBe('chat')
@@ -140,7 +147,7 @@ describe('WindowLayer', () => {
     await fireEvent.click(screen.getByRole('button', { name: 'Restore Conversation' }))
     expect(layout.maximized).toBeUndefined()
     expect(screen.getByLabelText('chat draft')).toBe(draft)
-    expect(draft.value).toBe('survives split resize and maximize')
+    expect(draft.value).toBe('survives split resize, collapse, and maximize')
   })
 })
 
