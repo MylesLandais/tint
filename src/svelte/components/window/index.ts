@@ -1,4 +1,5 @@
 export { default as WindowLayer } from './WindowLayer.svelte'
+export { default as PanelGroup } from './PanelGroup.svelte'
 export { default as ViewMenu } from './ViewMenu.svelte'
-export type { ViewMenuLayout, ViewMenuWindow, WindowArea, WindowFrame, WindowItem } from './types'
+export type { PanelGroupTab, ViewMenuLayout, ViewMenuWindow, WindowArea, WindowFrame, WindowItem } from './types'
 export * from '../../../core/window'

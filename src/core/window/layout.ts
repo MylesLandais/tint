@@ -1,11 +1,16 @@
-/** Rules for windows that float over a stage, dock to its edges, stack into tabs
- * or attach to each other. Pure functions: a view draws what `resolveWindows`
- * returns and never moves a window's content in the document. */
+/** Rules for windows that float over a stage, dock to its edges, arrange in a
+ * recursive split tree, stack into tabs or attach to each other. Pure
+ * functions: a view draws what `resolveWindows` returns and never moves a
+ * window's content in the document. */
+import {
+  insertTreeLeaf, pruneTree, readTree, resizeTreeSplit, resolveTree, treeLeaves,
+  type ResolvedSplitHandle, type WindowSplitEdge, type WindowTabPlacement, type WindowTabPresentation, type WindowTreeNode,
+} from './split'
 
 export type WindowRect = { x: number; y: number; width: number; height: number }
 export type WindowSide = 'left' | 'right' | 'bottom'
-/** `float`, a side of the stage, or the id of an area the host offers. */
-export type WindowPlace = 'float' | WindowSide | `area:${string}`
+/** `float`, `split` (inside `layout.tree`), a side of the stage, or a host area. */
+export type WindowPlace = 'float' | 'split' | WindowSide | `area:${string}`
 export type WindowEdge = 'left' | 'right' | 'top' | 'bottom' | 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'
 
 export type WindowGroup = {
@@ -20,10 +25,22 @@ export type WindowGroup = {
   weight?: number
   /** Floating groups with the same link are attached and move together. */
   link?: string
+  /** Where this group's tab bar sits. Defaults to horizontal `top`. */
+  tabPlacement?: WindowTabPlacement
+  /** How this group's tabs render when icons are provided. */
+  tabPresentation?: WindowTabPresentation
 }
 /** Groups are in stacking order: the last one is in front. */
-export type WindowLayout = { version: 1; groups: WindowGroup[]; sizes: Record<WindowSide, number> }
-export type WindowTarget = { place: WindowPlace } | { stack: string }
+export type WindowLayout = {
+  version: 1
+  groups: WindowGroup[]
+  sizes: Record<WindowSide, number>
+  /** Optional recursive split tree for docked groups and the reserved `stage` leaf. */
+  tree?: WindowTreeNode
+  /** Group id temporarily expanded to fill the stage. */
+  maximized?: string | null
+}
+export type WindowTarget = { place: WindowPlace } | { stack: string } | { split: string; edge: WindowSplitEdge }
 export type WindowBounds = {
   stage: WindowRect
   areas?: Readonly<Record<string, WindowRect | null>>
@@ -33,9 +50,14 @@ export type WindowBounds = {
 export type ResolvedGroup = WindowGroup & { bounds: WindowRect }
 export type ResolvedWindows = {
   groups: ResolvedGroup[]
-  /** Space the docks take from each side of the stage. */
+  /** Space the legacy side docks take from each side of the stage. */
   inset: Record<WindowSide, number>
+  /** Resolved rectangle for the host stage canvas (split `stage` leaf or inset stage). */
+  stage: WindowRect
+  /** Resizable divider handles for active split nodes. */
+  splits: ResolvedSplitHandle[]
   compact: boolean
+  maximized: string | null
 }
 
 export const WINDOW_TITLE = 36
@@ -56,15 +78,22 @@ const patch = (layout: WindowLayout, id: string, change: (group: WindowGroup) =>
 
 export const windowGroup = (layout: WindowLayout, tab: string) => layout.groups.find(({ tabs }) => tabs.includes(tab))
 
-/** A link needs two groups that still float. */
+/** A link needs two groups that still float; the split tree keeps only active `split` groups. */
 function tidy(layout: WindowLayout): WindowLayout {
   const linked = (group: WindowGroup) => group.link !== undefined && group.place === 'float'
     && layout.groups.some((other) => other.id !== group.id && other.link === group.link && other.place === 'float')
-  return { ...layout, groups: layout.groups.map((group) => {
+  const groups = layout.groups.map((group) => {
     if (group.link === undefined || linked(group)) return group
     const { link: _, ...rest } = group
     return rest
-  }) }
+  })
+  const splitGroupIds = new Set(groups.filter((g) => g.place === 'split').map((g) => g.id))
+  const nextTree = layout.tree ? pruneTree(layout.tree, splitGroupIds) : null
+  // Drop tree if it no longer holds any split groups (only bare stage left).
+  const keepTree = nextTree && [...treeLeaves(nextTree)].some((id) => id !== 'stage') ? nextTree : undefined
+  const maximized = layout.maximized && groups.some((g) => g.id === layout.maximized) ? layout.maximized : undefined
+  const { tree: _t, maximized: _m, ...rest } = layout
+  return { ...rest, groups, ...(keepTree ? { tree: keepTree } : {}), ...(maximized ? { maximized } : {}) }
 }
 
 export function raiseWindow(layout: WindowLayout, id: string): WindowLayout {
@@ -74,16 +103,32 @@ export function raiseWindow(layout: WindowLayout, id: string): WindowLayout {
 }
 
 /** Show a window, in front. One that is already open keeps its place. */
-export function openWindow(layout: WindowLayout, tab: string, at: { place?: WindowPlace; rect?: WindowRect; stack?: string } = {}): WindowLayout {
+export function openWindow(
+  layout: WindowLayout,
+  tab: string,
+  at: {
+    place?: WindowPlace
+    rect?: WindowRect
+    stack?: string
+    split?: { target: string; edge: WindowSplitEdge }
+    tabPlacement?: WindowTabPlacement
+    tabPresentation?: WindowTabPresentation
+  } = {},
+): WindowLayout {
   const open = windowGroup(layout, tab)
   if (open) return raiseWindow(patch(layout, open.id, (group) => ({ ...group, active: tab, collapsed: false })), open.id)
   const host = at.stack === undefined ? undefined : windowGroup(layout, at.stack)
   if (host) return raiseWindow(patch(layout, host.id, (group) => ({ ...group, tabs: [...group.tabs, tab], active: tab, collapsed: false })), host.id)
   const offset = 24 * (layout.groups.length % 6)
-  return { ...layout, groups: [...layout.groups, {
-    id: freeId(layout, tab), tabs: [tab], active: tab, place: at.place ?? 'float',
+  const id = freeId(layout, tab)
+  const group: WindowGroup = {
+    id, tabs: [tab], active: tab, place: at.split ? 'split' : (at.place ?? 'float'),
     rect: at.rect ?? { x: 24 + offset, y: 24 + offset, width: 420, height: 320 },
-  }] }
+    ...(at.tabPlacement ? { tabPlacement: at.tabPlacement } : {}),
+    ...(at.tabPresentation ? { tabPresentation: at.tabPresentation } : {}),
+  }
+  const next: WindowLayout = { ...layout, groups: [...layout.groups, group] }
+  return at.split ? splitWindow(next, id, at.split.target, at.split.edge) : next
 }
 
 function freeId(layout: WindowLayout, tab: string) {
@@ -112,6 +157,11 @@ export function pullTab(layout: WindowLayout, tab: string, rect: WindowRect): Wi
 export function placeWindow(layout: WindowLayout, id: string, target: WindowTarget): WindowLayout {
   const group = layout.groups.find((entry) => entry.id === id)
   if (!group) return layout
+  if ('split' in target) {
+    const moved = patch(layout, id, ({ weight: _, link: _l, collapsed: _c, ...entry }) => ({ ...entry, place: 'split' }))
+    const tree = insertTreeLeaf(moved.tree, id, target.split, target.edge)
+    return raiseWindow(tidy({ ...moved, tree }), id)
+  }
   if ('stack' in target) {
     const host = layout.groups.find((entry) => entry.id === target.stack)
     if (!host || host === group) return layout
@@ -119,6 +169,46 @@ export function placeWindow(layout: WindowLayout, id: string, target: WindowTarg
     return tidy({ ...layout, groups: [...layout.groups.filter((entry) => entry !== group && entry !== host), merged] })
   }
   return raiseWindow(tidy(patch(layout, id, ({ weight: _, ...entry }) => ({ ...entry, place: target.place, collapsed: target.place === 'float' ? entry.collapsed : false }))), id)
+}
+
+/** Insert or move a group into the split tree beside `target` (a group id or `'stage'`). */
+export const splitWindow = (layout: WindowLayout, id: string, target: string, edge: WindowSplitEdge): WindowLayout =>
+  placeWindow(layout, id, { split: target, edge })
+
+/** Update a group's tab bar placement and/or icon/label presentation. */
+export function setGroupTabs(
+  layout: WindowLayout,
+  id: string,
+  options: { tabPlacement?: WindowTabPlacement; tabPresentation?: WindowTabPresentation },
+): WindowLayout {
+  return patch(layout, id, (group) => ({
+    ...group,
+    ...(options.tabPlacement !== undefined ? { tabPlacement: options.tabPlacement } : {}),
+    ...(options.tabPresentation !== undefined ? { tabPresentation: options.tabPresentation } : {}),
+  }))
+}
+
+/** Temporarily expand one group to fill the stage, or pass null to restore. */
+export function maximizeWindow(layout: WindowLayout, id: string | null): WindowLayout {
+  if (!id || !layout.groups.some((g) => g.id === id)) {
+    const { maximized: _, ...rest } = layout
+    return rest
+  }
+  return raiseWindow({ ...layout, maximized: id }, id)
+}
+
+/** Resize a divider inside `layout.tree`. */
+export function resizeSplit(layout: WindowLayout, splitId: string, index: number, delta: number, bounds: WindowBounds): WindowLayout {
+  if (!layout.tree) return layout
+  const { inset } = resolveWindows({ ...layout, tree: undefined }, bounds)
+  const space: WindowRect = {
+    x: bounds.stage.x + inset.left,
+    y: bounds.stage.y,
+    width: Math.max(0, bounds.stage.width - inset.left - inset.right),
+    height: Math.max(0, bounds.stage.height - inset.bottom),
+  }
+  const tree = resizeTreeSplit(layout.tree, splitId, index, delta, space, WINDOW_MIN.width, WINDOW_MIN.height)
+  return tree === layout.tree ? layout : { ...layout, tree }
 }
 
 export const detachWindow = (layout: WindowLayout, id: string): WindowLayout =>
@@ -129,19 +219,21 @@ export const collapseWindow = (layout: WindowLayout, id: string, collapsed: bool
 
 /** Only these windows, without changing the layout they belong to. */
 export function onlyWindows(layout: WindowLayout, visible: readonly string[]): WindowLayout {
-  return { ...layout, groups: layout.groups.flatMap((group) => {
+  const groups = layout.groups.flatMap((group) => {
     const tabs = group.tabs.filter((tab) => visible.includes(tab))
     return tabs.length ? [{ ...group, tabs, active: tabs.includes(group.active) ? group.active : tabs[0]! }] : []
-  }) }
+  })
+  return tidy({ ...layout, groups })
 }
 
-/** Dock every floating window on the right, or float every side window. The bottom and areas stay. */
+/** Dock every floating window on the right, or float every side/split window. The bottom and areas stay. */
 export function arrangeWindows(layout: WindowLayout, mode: 'float' | 'dock'): WindowLayout {
-  return tidy({ ...layout, groups: layout.groups.map((group) => {
-    if (mode === 'dock' && group.place === 'float') return { ...group, place: 'right' as const, collapsed: false }
-    if (mode === 'float' && (group.place === 'left' || group.place === 'right')) return { ...group, place: 'float' as const }
+  const groups = layout.groups.map((group) => {
+    if (mode === 'dock' && (group.place === 'float' || group.place === 'split')) return { ...group, place: 'right' as const, collapsed: false }
+    if (mode === 'float' && (group.place === 'left' || group.place === 'right' || group.place === 'split')) return { ...group, place: 'float' as const }
     return group
-  }) })
+  })
+  return tidy({ ...layout, tree: undefined, maximized: undefined, groups })
 }
 
 /** A floating rectangle in viewport coordinates, kept inside the stage. */
@@ -177,16 +269,24 @@ export function resolveWindows(layout: WindowLayout, { stage, areas = {}, compac
   const none = { left: 0, right: 0, bottom: 0 }
   if (stage.width < compactBelow) {
     const front = layout.groups.at(-1)
-    if (!front) return { groups: [], inset: none, compact: true }
+    if (!front) return { groups: [], inset: none, stage, splits: [], compact: true, maximized: null }
     const height = Math.round(stage.height * 0.55)
     // Keep one order, whichever window is in front.
     const tabs = layout.groups.flatMap((group) => group.tabs).sort()
-    return { compact: true, inset: { ...none, bottom: height }, groups: [{
-      ...front, tabs, collapsed: false, bounds: { x: stage.x, y: stage.y + stage.height - height, width: stage.width, height },
-    }] }
+    return { compact: true, maximized: null, splits: [], inset: { ...none, bottom: height },
+      stage: { ...stage, height: Math.max(0, stage.height - height) },
+      groups: [{
+        ...front, tabs, collapsed: false, bounds: { x: stage.x, y: stage.y + stage.height - height, width: stage.width, height },
+      }] }
   }
-  // A window in an area that is not on screen floats, so it stays reachable.
-  const place = (group: WindowGroup) => group.place.startsWith('area:') && !areas[group.place.slice(5)] ? 'float' : group.place
+  const maximized = layout.maximized && layout.groups.some((g) => g.id === layout.maximized) ? layout.maximized : null
+  const treeSet = treeLeaves(layout.tree)
+  // A window in an area that is not on screen, or a split group missing from the tree, floats so it stays reachable.
+  const place = (group: WindowGroup): WindowPlace => {
+    if (group.place.startsWith('area:') && !areas[group.place.slice(5)]) return 'float'
+    if (group.place === 'split' && (!layout.tree || !treeSet.has(group.id))) return 'float'
+    return group.place
+  }
   const at = (where: WindowPlace) => layout.groups.filter((group) => place(group) === where)
   // Keep a dock's order by id: raising a docked window must not move it.
   const docked = (where: WindowPlace) => at(where).sort((a, b) => a.id < b.id ? -1 : 1)
@@ -204,16 +304,59 @@ export function resolveWindows(layout: WindowLayout, { stage, areas = {}, compac
   add(share(docked('right'), { ...stage, x: stage.x + stage.width - inset.right, width: inset.right }, false))
   add(share(low, { x: stage.x + inset.left, y: stage.y + stage.height - inset.bottom, width: stage.width - inset.left - inset.right, height: inset.bottom }, true))
   for (const [id, rect] of Object.entries(areas)) if (rect) add(share(docked(`area:${id}`), rect, false))
+  const innerStage: WindowRect = {
+    x: stage.x + inset.left,
+    y: stage.y,
+    width: Math.max(0, stage.width - inset.left - inset.right),
+    height: Math.max(0, stage.height - inset.bottom),
+  }
+  let resolvedStage = innerStage
+  let splits: ResolvedSplitHandle[] = []
+  if (layout.tree && !maximized) {
+    const resolved = resolveTree(layout.tree, innerStage, WINDOW_MIN.width, WINDOW_MIN.height)
+    for (const [id, rect] of resolved.rects) found.set(id, rect)
+    if (resolved.stage) resolvedStage = resolved.stage
+    splits = resolved.handles
+  }
   for (const group of at('float')) found.set(group.id, floating(group, stage))
-  return { compact: false, inset, groups: layout.groups.map((group) => ({ ...group, place: place(group), bounds: found.get(group.id)! })) }
+  if (maximized) {
+    for (const group of at('split')) found.set(group.id, floating(group, stage))
+    found.set(maximized, stage)
+  }
+  return {
+    compact: false, inset, stage: resolvedStage, splits, maximized,
+    groups: layout.groups.map((group) => ({ ...group, place: place(group), bounds: found.get(group.id) ?? floating(group, stage) })),
+  }
+}
+
+/** Edge split band inside a target rectangle (24% of each edge, capped at 72px). */
+function splitEdgeIn(rect: WindowRect, pointer: { x: number; y: number }): WindowSplitEdge | null {
+  if (!within(rect, pointer.x, pointer.y)) return null
+  const bandX = Math.min(72, rect.width * 0.24)
+  const bandY = Math.min(72, rect.height * 0.24)
+  if (pointer.x < rect.x + bandX) return 'left'
+  if (pointer.x >= rect.x + rect.width - bandX) return 'right'
+  if (pointer.y < rect.y + bandY) return 'top'
+  if (pointer.y >= rect.y + rect.height - bandY) return 'bottom'
+  return null
 }
 
 /** What dropping the dragged group here would do. Null leaves it floating. */
 export function windowTarget(layout: WindowLayout, id: string, pointer: { x: number; y: number }, bounds: WindowBounds): WindowTarget | null {
   for (const [area, rect] of Object.entries(bounds.areas ?? {})) if (rect && within(rect, pointer.x, pointer.y)) return { place: `area:${area}` }
-  const { groups } = resolveWindows(layout, bounds)
-  const under = [...groups].reverse().find((group) => group.id !== id && within(group.bounds, pointer.x, pointer.y))
-  if (under && pointer.y < under.bounds.y + WINDOW_TITLE) return { stack: under.id }
+  const resolved = resolveWindows(layout, bounds)
+  const under = [...resolved.groups].reverse().find((group) => group.id !== id && within(group.bounds, pointer.x, pointer.y))
+  if (under) {
+    if (pointer.y < under.bounds.y + WINDOW_TITLE) return { stack: under.id }
+    if (under.place === 'split') {
+      const edge = splitEdgeIn(under.bounds, pointer)
+      if (edge) return { split: under.id, edge }
+    }
+  }
+  if (layout.tree) {
+    const edge = splitEdgeIn(resolved.stage, pointer)
+    if (edge) return { split: 'stage', edge }
+  }
   const { x, y, width, height } = bounds.stage
   if (pointer.x < x + EDGE) return { place: 'left' }
   if (pointer.x >= x + width - EDGE) return { place: 'right' }
@@ -353,11 +496,13 @@ export function readWindowLayout(value: unknown, known: (tab: string) => boolean
   const sizes = value.sizes
   if (!SIDES.every((side) => number(sizes[side]))) return null
   const seen = new Set<string>(), ids = new Set<string>(), groups: WindowGroup[] = []
+  const placements = new Set(['top', 'bottom', 'left', 'right'])
+  const presentations = new Set(['icon', 'label', 'both'])
   for (const entry of value.groups as unknown[]) {
     if (!object(entry) || typeof entry.id !== 'string' || ids.has(entry.id) || !Array.isArray(entry.tabs) || !object(entry.rect)) return null
     const { x, y, width, height } = entry.rect
     if (![x, y, width, height].every(number) || typeof entry.place !== 'string') return null
-    if (entry.place !== 'float' && !isSide(entry.place as WindowPlace) && !entry.place.startsWith('area:')) return null
+    if (entry.place !== 'float' && entry.place !== 'split' && !isSide(entry.place as WindowPlace) && !entry.place.startsWith('area:')) return null
     ids.add(entry.id)
     const tabs = (entry.tabs as unknown[]).filter((tab): tab is string => typeof tab === 'string' && !seen.has(tab) && known(tab))
     for (const tab of tabs) seen.add(tab)
@@ -368,7 +513,16 @@ export function readWindowLayout(value: unknown, known: (tab: string) => boolean
       ...(entry.collapsed === true ? { collapsed: true } : {}),
       ...(number(entry.weight) && entry.weight > 0 ? { weight: entry.weight } : {}),
       ...(typeof entry.link === 'string' ? { link: entry.link } : {}),
+      ...(typeof entry.tabPlacement === 'string' && placements.has(entry.tabPlacement) ? { tabPlacement: entry.tabPlacement as WindowTabPlacement } : {}),
+      ...(typeof entry.tabPresentation === 'string' && presentations.has(entry.tabPresentation) ? { tabPresentation: entry.tabPresentation as WindowTabPresentation } : {}),
     })
   }
-  return tidy({ version: 1, groups, sizes: { left: sizes.left as number, right: sizes.right as number, bottom: sizes.bottom as number } })
+  const splitIds = new Set(groups.filter((g) => g.place === 'split').map((g) => g.id))
+  const tree = value.tree !== undefined ? readTree(value.tree, splitIds) ?? undefined : undefined
+  const maximized = typeof value.maximized === 'string' && groups.some((g) => g.id === value.maximized) ? value.maximized : undefined
+  return tidy({
+    version: 1, groups, sizes: { left: sizes.left as number, right: sizes.right as number, bottom: sizes.bottom as number },
+    ...(tree ? { tree } : {}),
+    ...(maximized ? { maximized } : {}),
+  })
 }

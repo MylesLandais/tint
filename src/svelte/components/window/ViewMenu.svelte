@@ -15,8 +15,14 @@
   }
   let { layouts = ['float', 'dock', 'focus', 'tile'], value, onChange, windows = [], onWindowChange, label = 'View', class: className }: Props = $props()
   let open = $state(false)
-  const names: Record<ViewMenuLayout, string> = { float: 'Float', dock: 'Dock', focus: 'Focus', tile: 'Tile' }
-  const shapes: Record<ViewMenuLayout, string> = { float: 'M5 5h12v6H5zM23 5h12v11H23z', dock: 'M27 1h12v24H27z', focus: '', tile: 'M19.5 1h1v24h-1zM1 12.5h38v1H1z' }
+  const names: Record<ViewMenuLayout, string> = { float: 'Float', dock: 'Dock', split: 'Split', focus: 'Focus', tile: 'Tile' }
+  const shapes: Record<ViewMenuLayout, string> = {
+    float: 'M5 5h12v6H5zM23 5h12v11H23z',
+    dock: 'M27 1h12v24H27z',
+    split: 'M1 1h9v24H1zM11 1h17v16H11zM11 18h17v7H11zM29 1h10v24H29z',
+    focus: '',
+    tile: 'M19.5 1h1v24h-1zM1 12.5h38v1H1z',
+  }
 </script>
 
 <Popover {open} onOpenChange={(next) => { open = next }} {label} class={['tint-view-menu', className].filter(Boolean).join(' ')}>

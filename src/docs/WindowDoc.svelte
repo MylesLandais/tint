@@ -1,13 +1,32 @@
 <script lang="ts">
-  import { ViewMenu, WindowLayer, arrangeWindows, closeWindow, emptyWindowLayout, openWindow, windowGroup, type ViewMenuLayout, type WindowLayout } from '../svelte/components/window'
+  import FileCode from '@lucide/svelte/icons/file-code'
+  import FolderTree from '@lucide/svelte/icons/folder-tree'
+  import Terminal from '@lucide/svelte/icons/terminal'
+  import { PanelGroup, ViewMenu, WindowLayer, arrangeWindows, closeWindow, emptyWindowLayout, openWindow, windowGroup, type ViewMenuLayout, type WindowLayout, type WindowTabPlacement, type WindowTabPresentation } from '../svelte/components/window'
   import DocPage from './svelte/DocPage.svelte'
   import type { ApiRow } from './svelte/types'
 
-  const items = [{ id: 'notes', title: 'Notes' }, { id: 'state', title: 'State' }, { id: 'log', title: 'Log' }]
+  const items = [
+    { id: 'notes', title: 'Notes', icon: FileCode },
+    { id: 'state', title: 'State', icon: FolderTree },
+    { id: 'log', title: 'Log', icon: Terminal },
+  ]
   let layout = $state.raw<WindowLayout>(openWindow(openWindow(openWindow(emptyWindowLayout({ bottom: 110 }), 'notes', { rect: { x: 24, y: 24, width: 280, height: 180 } }), 'state', { rect: { x: 340, y: 60, width: 280, height: 180 } }), 'log', { place: 'bottom' }))
   let mode = $state<ViewMenuLayout>('float')
   let shelf = $state<HTMLElement | null>(null)
-  function arrange(next: ViewMenuLayout) { mode = next; if (next === 'float' || next === 'dock') layout = arrangeWindows(layout, next) }
+  let panelTab = $state('notes')
+  let panelPlacement = $state<WindowTabPlacement>('top')
+  let panelPresentation = $state<WindowTabPresentation>('both')
+  function arrange(next: ViewMenuLayout) {
+    mode = next
+    if (next === 'float' || next === 'dock') layout = arrangeWindows(layout, next)
+    else if (next === 'split') {
+      let split = openWindow(emptyWindowLayout(), 'state', { split: { target: 'stage', edge: 'left' }, tabPresentation: 'icon' })
+      split = openWindow(split, 'notes', { split: { target: 'stage', edge: 'right' } })
+      split = openWindow(split, 'log', { split: { target: 'stage', edge: 'bottom' } })
+      layout = split
+    }
+  }
 
   const api: ApiRow[] = [
     { prop: 'items', type: 'WindowItem[]', description: 'Every window that can be open. Set closable to false to keep one open, or external when the host draws the content.' },
@@ -19,7 +38,8 @@
     { prop: 'compactBelow', type: 'number', description: 'Stage width below which every window becomes a tab in one group.' },
     { prop: 'zIndex', type: 'number', description: 'Lowest z-index used. Each group of windows takes two.' },
     { prop: 'onFrames', type: '(frames: WindowFrame[]) => void', description: 'Where each window draws its content.' },
-    { prop: 'onInset', type: '(inset) => void', description: 'Space that docked windows take from the stage.' },
+    { prop: 'onInset', type: '(inset) => void', description: 'Space that legacy side docks take from the stage.' },
+    { prop: 'onStage', type: '(rect: WindowRect) => void', description: 'Resolved rectangle of the host stage leaf inside a split-tree workspace.' },
     { prop: 'class', type: 'string', description: 'Additional class on the layer.' },
   ]
   const viewApi: ApiRow[] = [
@@ -43,7 +63,7 @@ let layout = $state.raw(openWindow(emptyWindowLayout(), 'notes'))
 </script>
 
 <DocPage title="Window" description="Square, flat glass windows over a live canvas. Drag a title bar to an edge to dock it, onto another title bar to stack them as tabs, or next to a window to attach the two. The parent needs a position and a size." importPath="@nebula/tint/window" {usage} {api} accessibility="Every drop destination is also in the window's Move menu. On that button, arrow keys move a floating window and Shift with arrow keys resizes any window. Tabs use Left, Right, Home, End and Delete. Escape cancels a drag. Hold Alt while dragging to skip snapping and pull an attached window away.">
-  <div class="toolbar"><ViewMenu layouts={['float', 'dock']} value={mode} onChange={arrange} windows={items.map(({ id, title }) => ({ id, label: title, open: windowGroup(layout, id) !== undefined }))}
+  <div class="toolbar"><ViewMenu layouts={['float', 'dock', 'split']} value={mode} onChange={arrange} windows={items.map(({ id, title }) => ({ id, label: title, open: windowGroup(layout, id) !== undefined }))}
     onWindowChange={(id, open) => { layout = open ? openWindow(layout, id) : closeWindow(layout, id) }} /></div>
   <div class="demo">
     <div class="shelf" bind:this={shelf}>Drop here</div>
@@ -54,6 +74,23 @@ let layout = $state.raw(openWindow(emptyWindowLayout(), 'notes'))
     </div>
   </div>
 </DocPage>
+<section class="view-api" aria-labelledby="panel-group-demo">
+  <h2 id="panel-group-demo">PanelGroup</h2>
+  <p>Standalone tabbed panel container with horizontal icon/label tabs by default and configurable placement.</p>
+  <div class="panel-controls">
+    {#each ['top', 'bottom', 'left', 'right'] as place (place)}
+      <button type="button" class="tint-button" data-size="sm" data-variant={panelPlacement === place ? 'primary' : 'ghost'} onclick={() => { panelPlacement = place as WindowTabPlacement }}>{place}</button>
+    {/each}
+    {#each ['icon', 'label', 'both'] as style (style)}
+      <button type="button" class="tint-button" data-size="sm" data-variant={panelPresentation === style ? 'primary' : 'ghost'} onclick={() => { panelPresentation = style as WindowTabPresentation }}>{style}</button>
+    {/each}
+  </div>
+  <div class="panel-box">
+    <PanelGroup tabs={items} active={panelTab} placement={panelPlacement} presentation={panelPresentation} label="Panel group demo" onSelect={(id) => { panelTab = id }}>
+      {#snippet content(id)}<textarea aria-label={`Panel ${id}`} placeholder="Content survives tab switches"></textarea>{/snippet}
+    </PanelGroup>
+  </div>
+</section>
 <section class="view-api" aria-labelledby="view-menu-api">
   <h2 id="view-menu-api">ViewMenu</h2>
   <p>One button for the layout and the list of windows. Use it wherever a view has more than one layout.</p>
@@ -67,5 +104,7 @@ let layout = $state.raw(openWindow(emptyWindowLayout(), 'notes'))
   .stage { position: relative; background: linear-gradient(135deg, var(--tint-accent-soft), var(--tint-panel)); }
   textarea { box-sizing: border-box; width: 100%; height: 100%; resize: none; border: 0; padding: var(--tint-space-3); background: transparent; color: inherit; font: inherit; }
   .view-api { padding: var(--tint-space-6); }
+  .panel-controls { display: flex; flex-wrap: wrap; gap: var(--tint-space-1); margin-bottom: var(--tint-space-2); }
+  .panel-box { height: 14rem; }
   dd { margin: 0 0 var(--tint-space-3); color: var(--tint-muted); }
 </style>
