@@ -74,7 +74,7 @@ How to add a component: [CONTRIBUTING.md](CONTRIBUTING.md). Design rules:
 | `@nebula/tint/dj` | `AnalysisQueue`, `DualWaveform`, `ImportTracksDialog`, `TransitionAuditionControls`, `TransitionPresetPicker` | DJ and Audio Controls (`#/components/dj`) | Waveforms, presets, audition intent, and analysis queue. |
 | `@nebula/tint/editor` | `Editor` | Editor (`#/components/editor`) | Controlled Tiptap rich text editing with block commands and tabbed code. |
 | `@nebula/tint/feed` | `AutomationQueuePanel`, `EmbedStack`, `FeedEntryCard`, `FeedEntryRow`, `FeedLayout`, `HighlightLayer`, `NarrationTransport`, `ReaderPane`, `SelectionToolbar`, `SourceHealthBadge`, `SplitPane`, `ViewModeToggle` | Feed and Reader (`#/components/feed`) | Controlled entry layouts and article reading surface. |
-| `@nebula/tint/framebuffer` | `Framebuffer` | Framebuffer (`#/components/framebuffer`) | Account-bound game frames over a shared TypeScript stream. |
+| `@nebula/tint/framebuffer` | `Framebuffer`, `RenderSurface` | Framebuffer (`#/components/framebuffer`) | Account-bound game frames over a shared TypeScript stream. |
 | `@nebula/tint/graph` | `ForceGraphView`, `InteractiveGraphView`, `TimelineView`, `VectorDiagramView` | Graph and Timeline (`#/components/graph`) | Interactive graph, force network, and runtime timeline. |
 | `@nebula/tint/media` | `AudioTrackMenu`, `MediaComparisonPlayer`, `MediaPlaceholder`, `MediaPlayer`, `MediaScrubber`, `MediaThumb`, `PlaybackQueue`, `SettingsPopout`, `Slider`, `VideoControls`, `VideoPlayer`, `VolumeControl`, `Waveform` | Media (`#/components/media`) | Unified audio and video player with queue and settings. |
 | `@nebula/tint/media-assets` | `GalleryGrid`, `MediaLightbox`, `UploadDropzone`, `UploadQueue` | Media Assets (`#/components/media-assets`) | Responsive gallery, lightbox, file intake, and upload queue. |
@@ -145,4 +145,4 @@ How to add a component: [CONTRIBUTING.md](CONTRIBUTING.md). Design rules:
 - `#/components/patterns`: Composition Patterns
 - `#/components/roleplay-forms`: Roleplay Forms
 
-Totals: 72 module subpaths, 16 stylesheets, 328 component exports across subpaths (a component exported from two subpaths counts twice).
+Totals: 72 module subpaths, 16 stylesheets, 329 component exports across subpaths (a component exported from two subpaths counts twice).

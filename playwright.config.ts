@@ -5,7 +5,8 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   timeout: 60_000,
-  expect: { timeout: 10_000 },
+  // Chromium releases move a few anti-aliased pixels.
+  expect: { timeout: 10_000, toHaveScreenshot: { maxDiffPixels: 40 } },
   reporter: [['html', { outputFolder: 'playwright-report', open: 'never' }], ['list']],
   use: {
     baseURL: 'http://127.0.0.1:45174',

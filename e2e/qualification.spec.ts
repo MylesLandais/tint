@@ -92,9 +92,41 @@ test.describe('V2 Deterministic visual regression baselines', () => {
 })
 
 test.describe('V5 Accessibility (WCAG 2.2 AA) & measured performance budgets', () => {
-  test('Window docs, Composition Patterns, and Design Lab have zero critical or serious axe WCAG violations', async ({ page }) => {
+  test('RenderSurface shows every source, reports input inside the picture, and matches its baseline', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 960 })
-    for (const route of ['/#/components/window', '/#/components/patterns', '/design-lab.html']) {
+    await page.goto('/#/components/framebuffer')
+    const section = page.locator('#render-surface')
+    const demo = section.locator('.surface-demo')
+    const video = demo.locator('video')
+    await expect.poll(() => video.evaluate((el: HTMLVideoElement) => !el.paused && el.videoWidth)).toBe(640)
+    await expect(demo.locator('img')).toHaveCount(0)
+    await expect(demo).toHaveScreenshot('render-surface-stream.png', { animations: 'disabled', scale: 'css', maxDiffPixelRatio: 0.02 })
+    await section.getByLabel('Send input').check()
+    await video.click()
+    await expect(section.locator('output')).toHaveText('mouseup at 0.50, 0.50')
+    await page.keyboard.press('a')
+    await expect(section.locator('output')).toHaveText('keyup a')
+    await page.keyboard.press('Shift+Escape')
+    await expect(video).not.toBeFocused()
+    await section.getByRole('button', { name: 'Still image' }).click()
+    await expect(demo.getByRole('img', { name: 'Sample scene' })).toBeVisible()
+    await section.getByRole('button', { name: 'Framebuffer' }).click()
+    await expect(demo.locator('canvas')).toBeVisible()
+  })
+
+  test('TileMap draws a route and its marker', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 960 })
+    await page.goto('/#/components/tile-map')
+    const demo = page.locator('#route-overlay .route-demo')
+    await expect(demo).toHaveScreenshot('tile-map-route.png', { animations: 'disabled', scale: 'css' })
+    const shown = await demo.locator('canvas').evaluate((el: HTMLCanvasElement) => el.toDataURL())
+    await page.getByLabel('Show route').uncheck()
+    await expect.poll(() => demo.locator('canvas').evaluate((el: HTMLCanvasElement) => el.toDataURL())).not.toBe(shown)
+  })
+
+  test('Component docs, Composition Patterns, and Design Lab have zero critical or serious axe WCAG violations', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 960 })
+    for (const route of ['/#/components/window', '/#/components/patterns', '/#/components/framebuffer', '/#/components/tile-map', '/design-lab.html']) {
       await page.goto(route)
       await page.waitForTimeout(150)
       const results = await new AxeBuilder({ page })
