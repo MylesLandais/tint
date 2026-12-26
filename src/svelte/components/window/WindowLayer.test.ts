@@ -48,6 +48,17 @@ describe('WindowLayer', () => {
     expect(screen.getByLabelText('chat draft')).toBe(draft)
     expect(draft.value).toBe('half a sentence')
   })
+  it('ignores focus that returns to a window while it closes', async () => {
+    const { layout, onChange } = await open()
+    const frame = screen.getByRole('group', { name: 'Conversation window' }), draft = screen.getByLabelText('chat draft')
+    screen.getByRole('button', { name: 'Close Conversation' }).click()
+    const changes = onChange.mock.calls.length
+    // Closed, but not off the page yet.
+    for (const node of [frame, draft]) node.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+    await waitFor(() => expect(frame.isConnected).toBe(false))
+    expect(onChange).toHaveBeenCalledTimes(changes)
+    expect(windowGroup(layout(), 'chat')).toBeFalsy()
+  })
   it('moves a window after an earlier release was lost', async () => {
     const { layout, onChange } = await open()
     await drag(bar('Conversation'), [260, 50], [205, 400], false)

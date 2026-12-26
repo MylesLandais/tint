@@ -410,6 +410,8 @@
     return group.place === 'left' ? ['right', 'bottom'] : group.place === 'right' ? ['left', 'bottom'] : ['bottom']
   }
   const raise = (id: string) => { if (!drag) change(raiseWindow(layout, id)) }
+  /** Focus can return to a window while it closes, such as from a dialog that closed it. */
+  const raiseItem = (id: string) => { const place = drawn.get(id); if (place) raise(place.group.id) }
   const showTabIcon = (group: ResolvedGroup, tab: string) => Boolean(iconOf(tab)) && group.tabPresentation !== 'label'
   const showTabLabel = (group: ResolvedGroup, tab: string) => group.tabPresentation !== 'icon' || !iconOf(tab)
 </script>
@@ -432,7 +434,7 @@
         <div class="frame" role="group" aria-label={`${item.title} window`} data-window={item.id} data-group-id={group.id} data-place={group.place}
           data-tab-placement={tabPlacement} data-tab-presentation={group.tabPresentation ?? 'both'}
           data-collapsed={group.collapsed ? 'true' : undefined} data-collapsed-rail={collapsedRail ? 'true' : undefined}
-          style={`${box(group.bounds)};z-index:${zIndex + index * 2}`} onfocusin={() => raise(group.id)}>
+          style={`${box(group.bounds)};z-index:${zIndex + index * 2}`} onfocusin={() => raiseItem(item.id)}>
           <!-- svelte-ignore a11y_no_static_element_interactions -->
           <div class="title" class:movable={!fixed} onpointerdown={(event) => press(event, group)}>
             {#if collapsedRail}
@@ -500,7 +502,7 @@
         <div class="content" data-place={group.place} id={`${uid}-${item.id}`} role={several ? 'tabpanel' : undefined} aria-labelledby={several ? `${uid}-${item.id}-tab` : undefined}
           class:hidden={hidden || !front || group.collapsed} inert={hidden || !front || group.collapsed}
           style={`${box(contentRect(group.collapsed ? { ...group, bounds: { ...group.bounds, width: Math.max(group.bounds.width, group.rect.width), height: Math.max(group.bounds.height, group.rect.height) } } : group))};z-index:${zIndex + index * 2 + 1}`}
-          onpointerdowncapture={() => raise(group.id)} onfocusin={() => raise(group.id)}>{@render content(item.id)}</div>
+          onpointerdowncapture={() => raiseItem(item.id)} onfocusin={() => raiseItem(item.id)}>{@render content(item.id)}</div>
       {/if}
     {/if}
   {/each}
