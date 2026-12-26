@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/svelte'
+import { compile } from 'svelte/compiler'
 import { describe, expect, it, vi } from 'vitest'
 import { PANEL_GROUP_PAIRWISE_SCENARIOS, buildPanelGroupTabs } from '../../../docs/window/panelGroupFixtures'
 import { WINDOW_CAPABILITIES } from '../../../core/window'
@@ -96,6 +97,38 @@ describe('V0 component contracts & pairwise prop coverage', () => {
         for (const opId of comp.operations) expect(opIds).toContain(opId)
       }
       expect(JSON.stringify(WINDOW_CAPABILITIES)).not.toMatch(/color|background|padding|margin|font/i)
+    })
+  })
+
+  describe('Generated Svelte usage snippet compilation', () => {
+    it('compiles PanelGroupPlayground and WindowDoc usage templates cleanly with svelte/compiler', () => {
+      const snippets = [
+        `<script lang="ts">
+import { PanelGroup } from '@nebula/tint/window'
+let tabs = [{ id: 'tab-1', title: 'Explorer' }]
+let active = $state('tab-1')
+const closeTab = (_id: string) => {}
+</script>
+<PanelGroup {tabs} active={active} placement="top" presentation="icon" label="Workspace tools" onSelect={(id) => (active = id)} onClose={(id) => closeTab(id)}>
+  {#snippet content(id)}
+    <div class="pane">Active view: {id}</div>
+  {/snippet}
+</PanelGroup>`,
+        `<script lang="ts">
+import { WindowLayer, emptyWindowLayout, openWindow } from '@nebula/tint/window'
+let layout = $state.raw(openWindow(emptyWindowLayout(), 'notes'))
+</script>
+<div style="position: relative; height: 24rem">
+  <WindowLayer items={[{ id: 'notes', title: 'Notes' }]} {layout} onLayoutChange={(next) => (layout = next)}>
+    {#snippet content(id)}<textarea aria-label={id}></textarea>{/snippet}
+  </WindowLayer>
+</div>`,
+      ]
+      for (const source of snippets) {
+        const result = compile(source, { generate: 'client' })
+        expect(result.js.code.length).toBeGreaterThan(0)
+        expect(result.warnings.filter((w) => w.code.startsWith('a11y'))).toEqual([])
+      }
     })
   })
 })

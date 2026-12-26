@@ -1,7 +1,27 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
+  "kind": "declared-coverage",
+  "note": "Declares Tint qualification gates and honest scope boundaries. Actual verified run results (commit SHA, environment, measured timings, and pass/fail status) are emitted separately at execution time and never conflated with static declarations.",
   "package": "@nebula/tint",
-  "gates": [
+  "coverageSummary": {
+    "publicSubpaths": 71,
+    "uniquePublicComponents": 239,
+    "withExtractedProps": 220,
+    "withDocsRoute": 239,
+    "withApiReference": 234,
+    "withInteractivePlayground": 14,
+    "withAutomatedTests": 221,
+    "withVisualBaseline": 3,
+    "percentages": {
+      "extractedProps": 92.1,
+      "docsRoute": 100,
+      "apiReference": 97.9,
+      "interactivePlayground": 5.9,
+      "automatedTests": 92.5,
+      "visualBaseline": 1.3
+    }
+  },
+  "declaredGates": [
     {
       "id": "V0",
       "name": "Component contracts & pairwise prop coverage",
@@ -9,7 +29,8 @@
       "files": [
         "src/svelte/components/window/window.contracts.test.ts",
         "src/docs/svelte/propsTable.test.ts"
-      ]
+      ],
+      "coverageBoundary": "Covers WindowLayer, PanelGroup (12 pairwise scenarios), ViewMenu, CodeEditor, Svelte usage compilation, and AST-checked doc prop tables; full pairwise expansion across all public components is incremental."
     },
     {
       "id": "V1",
@@ -18,7 +39,8 @@
       "files": [
         "e2e/window.spec.ts",
         "e2e/qualification.spec.ts"
-      ]
+      ],
+      "coverageBoundary": "Covers pointer drag reorder, cross-group insertion, edge split, center join, Escape cancellation, Alt+Arrow keyboard equivalence, and media/iframe/editor preservation in Chromium; touch gestures remain future expansion."
     },
     {
       "id": "V2",
@@ -26,7 +48,8 @@
       "command": "npm run qualify:browser",
       "files": [
         "e2e/qualification.spec.ts"
-      ]
+      ],
+      "coverageBoundary": "7 initial deterministic Linux Chromium baselines (light/dark PanelGroup playground, 50-tab narrow overflow, vertical left tabs, Agentic IDE, 3D Editor, Diffusion); baseline updates require explicit review via --update-snapshots."
     },
     {
       "id": "V3",
@@ -34,13 +57,15 @@
       "command": "npm run qualify:property",
       "files": [
         "src/core/window/layout.property.test.ts"
-      ]
+      ],
+      "coverageBoundary": "Exercises 19 core/window operations across 400 runs in fast CI and 5,000 runs in qualify:property plus 500 hostile JSON inputs; reproducible via TINT_PROPERTY_SEED=<seed>."
     },
     {
       "id": "V4",
       "name": "Application E2E journeys",
       "command": "apps/gateway/web playwright gameplay-windows.spec.ts & gameplay-journeys.spec.ts",
-      "files": []
+      "files": [],
+      "coverageBoundary": "Deterministic fixture-backed Gateway journeys (18 Chromium tests); live provider sessions and signed-in trainer qualification run separately."
     },
     {
       "id": "V5",
@@ -49,7 +74,8 @@
       "files": [
         "e2e/qualification.spec.ts",
         "e2e/design-lab.spec.ts"
-      ]
+      ],
+      "coverageBoundary": "Automated axe-core WCAG 2.2 AA + p50/p95/p99 tab & layout timings + DOM node stability + optional JS heap delta; automated checks supplement but do not replace manual screen-reader auditing or long-session heap profiling."
     },
     {
       "id": "V6",
@@ -59,7 +85,8 @@
         "src/docs/WindowDoc.svelte",
         "src/docs/PatternsDoc.svelte",
         "src/svelte/design-lab/DesignLab.svelte"
-      ]
+      ],
+      "coverageBoundary": "Interactive PanelGroup playground, stateful media composition demo, and 6 canonical application patterns; remaining public components adopt playground/anatomy sections incrementally."
     },
     {
       "id": "V7",
@@ -70,7 +97,27 @@
         "capabilities.json",
         "qualification.json",
         "llms.txt"
-      ]
+      ],
+      "coverageBoundary": "Deterministic AST-extracted props/defaults and M5 WINDOW_CAPABILITIES descriptor; additional component capability descriptors extend capabilities.json incrementally."
     }
-  ]
+  ],
+  "runRecordSchema": {
+    "commit": "git-sha",
+    "branch": "branch-name",
+    "environment": {
+      "os": "linux",
+      "browser": "chromium",
+      "node": "semver"
+    },
+    "timestamp": "iso-8601",
+    "results": [
+      {
+        "gate": "V0",
+        "status": "passed | failed | skipped",
+        "durationMs": 0,
+        "seed": "optional",
+        "metrics": {}
+      }
+    ]
+  }
 }

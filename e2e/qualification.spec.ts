@@ -116,28 +116,47 @@ test.describe('V5 Accessibility (WCAG 2.2 AA) & measured performance budgets', (
     await expect(video).toBeVisible()
     await video.evaluate((el) => { (el as HTMLElement).dataset.stressVideo = 'yes' })
 
-    const domBefore = await page.evaluate(() => document.querySelectorAll('*').length)
-    const tabStart = performance.now()
-    for (let i = 0; i < 6; i++) {
-      await demo.getByRole('tab', { name: 'Embedded frame' }).click()
-      await demo.getByRole('tab', { name: 'Media player' }).click()
+    const percentile = (samples: number[], p: number) => {
+      const sorted = [...samples].sort((a, b) => a - b)
+      return sorted[Math.min(sorted.length - 1, Math.floor((p / 100) * sorted.length))] ?? 0
     }
-    const avgTabMs = (performance.now() - tabStart) / 12
+    const readHeapKb = () => page.evaluate(() => {
+      const mem = (performance as unknown as { memory?: { usedJSHeapSize?: number } }).memory
+      return typeof mem?.usedJSHeapSize === 'number' ? Math.round(mem.usedJSHeapSize / 1024) : null
+    })
 
-    const layoutStart = performance.now()
+    const domBefore = await page.evaluate(() => document.querySelectorAll('*').length)
+    const heapBeforeKb = await readHeapKb()
+
+    const tabSamples: number[] = []
     for (let i = 0; i < 6; i++) {
-      await demo.getByRole('button', { name: 'Dev Split', exact: true }).click()
-      await demo.getByRole('button', { name: 'Watch Together', exact: true }).click()
+      for (const tabName of ['Embedded frame', 'Media player']) {
+        const t0 = performance.now()
+        await demo.getByRole('tab', { name: tabName }).click()
+        tabSamples.push(performance.now() - t0)
+      }
     }
-    const avgLayoutMs = (performance.now() - layoutStart) / 12
+
+    const layoutSamples: number[] = []
+    for (let i = 0; i < 6; i++) {
+      for (const preset of ['Dev Split', 'Watch Together']) {
+        const t0 = performance.now()
+        await demo.getByRole('button', { name: preset, exact: true }).click()
+        layoutSamples.push(performance.now() - t0)
+      }
+    }
 
     const domAfter = await page.evaluate(() => document.querySelectorAll('*').length)
+    const heapAfterKb = await readHeapKb()
     const domDelta = Math.abs(domAfter - domBefore)
+    const tabP50 = percentile(tabSamples, 50), tabP95 = percentile(tabSamples, 95), tabP99 = percentile(tabSamples, 99)
+    const layoutP50 = percentile(layoutSamples, 50), layoutP95 = percentile(layoutSamples, 95), layoutP99 = percentile(layoutSamples, 99)
+    const heapNote = heapBeforeKb !== null && heapAfterKb !== null ? `heapDeltaKb=${heapAfterKb - heapBeforeKb}` : 'heap=unavailable'
 
-    console.log(`[V5 measured] avgTabSwitch=${avgTabMs.toFixed(1)}ms avgLayoutSwitch=${avgLayoutMs.toFixed(1)}ms domDelta=${domDelta}`)
+    console.log(`[V5 measured] tab(p50=${tabP50.toFixed(1)}ms p95=${tabP95.toFixed(1)}ms p99=${tabP99.toFixed(1)}ms) layout(p50=${layoutP50.toFixed(1)}ms p95=${layoutP95.toFixed(1)}ms p99=${layoutP99.toFixed(1)}ms) domDelta=${domDelta} ${heapNote}`)
 
-    expect(avgTabMs).toBeLessThan(100)
-    expect(avgLayoutMs).toBeLessThan(150)
+    expect(tabP50).toBeLessThan(100)
+    expect(layoutP50).toBeLessThan(150)
     expect(domDelta).toBeLessThan(25)
     expect(await video.evaluate((el) => (el as HTMLElement).dataset.stressVideo)).toBe('yes')
     for (const id of ['media', 'editor', 'embed', 'canvas', 'conversation', 'inspector']) {

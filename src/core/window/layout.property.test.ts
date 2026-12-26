@@ -228,8 +228,10 @@ function assertLayoutInvariants(layout: WindowLayout) {
   }
 }
 
-const envRuns = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env?.TINT_PROPERTY_RUNS
-const RUNS = Math.max(100, Number(envRuns ?? 400))
+const env = (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env
+const RUNS = Math.max(100, Number(env?.TINT_PROPERTY_RUNS ?? 400))
+const SEED = env?.TINT_PROPERTY_SEED !== undefined ? Number(env.TINT_PROPERTY_SEED) : undefined
+const FC_OPTS = Number.isFinite(SEED) ? { numRuns: RUNS, seed: SEED } : { numRuns: RUNS }
 
 describe('V3 property-based compositor invariants (fast-check)', () => {
   it(`preserves all layout, tree, geometry, determinism, and round-trip invariants across ${RUNS} operation sequences`, () => {
@@ -269,7 +271,7 @@ describe('V3 property-based compositor invariants (fast-check)', () => {
         const filtered = onlyWindows(layout, VIEW_POOL.slice(0, 3))
         assertLayoutInvariants(filtered)
       }),
-      { numRuns: RUNS },
+      FC_OPTS,
     )
   }, 60_000)
 
