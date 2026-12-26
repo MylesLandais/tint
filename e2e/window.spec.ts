@@ -115,11 +115,45 @@ test('media playback, iframe, editor undo, canvas, and form survive Float, Split
   // Restore saved named layout 'Cinema'.
   await demo.getByRole('button', { name: 'Cinema', exact: true }).click()
 
+  // Direct pointer-based intra-group tab reorder: drag 'Embedded frame' before 'Media player' and verify insertion line.
+  const embedTab = demo.getByRole('tab', { name: 'Embedded frame' })
+  const mediaTab = demo.getByRole('tab', { name: 'Media player' })
+  const embedBox = (await embedTab.boundingBox())!
+  const mediaBox = (await mediaTab.boundingBox())!
+  await page.mouse.move(embedBox.x + embedBox.width / 2, embedBox.y + embedBox.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(mediaBox.x + 8, mediaBox.y + mediaBox.height / 2, { steps: 8 })
+  await expect(demo.locator('[data-drop-line]')).toBeVisible()
+  if (process.env.TINT_CAPTURE_DIR) {
+    await demo.screenshot({ path: `${process.env.TINT_CAPTURE_DIR}/tint-tab-drop-indicator.png` })
+  }
+  await page.mouse.up()
+  const leftGroupTabs = demo.locator('[data-group-id="media"] [role="tab"]')
+  await expect(leftGroupTabs).toHaveText(['Embedded frame', 'Media player'])
+
+  // Direct pointer-based cross-group tab transfer: drag 'Canvas' into the right group before 'Conversation'.
+  const canvasTab = demo.getByRole('tab', { name: 'Canvas' })
+  const convTab = demo.getByRole('tab', { name: 'Conversation' })
+  const canvasBox = (await canvasTab.boundingBox())!
+  const convBox = (await convTab.boundingBox())!
+  await drag(page, [canvasBox.x + canvasBox.width / 2, canvasBox.y + canvasBox.height / 2], [convBox.x + 4, convBox.y + convBox.height / 2])
+  const rightGroupTabs = demo.locator('[data-group-id="conversation"] [role="tab"]')
+  await expect(rightGroupTabs).toHaveCount(3)
+  expect(await rightGroupTabs.first().getAttribute('data-tab')).toBe('canvas')
+
+  // Direct pointer-based center join: drag 'Embedded frame' onto the center of the 'editor' split panel to join it.
+  const embedBox2 = (await demo.getByRole('tab', { name: 'Embedded frame' }).boundingBox())!
+  const editorFrameBox = (await demo.locator('[data-group-id="editor"]').boundingBox())!
+  await drag(page, [embedBox2.x + embedBox2.width / 2, embedBox2.y + embedBox2.height / 2], [editorFrameBox.x + editorFrameBox.width / 2, editorFrameBox.y + editorFrameBox.height / 2])
+  await expect(demo.locator('[data-group-id="editor"] [role="tab"]')).toHaveText(['Code editor', 'Embedded frame'])
+
   // Verify zero remounts, identical <video>, identical <iframe> instance, intact conversation draft, and CodeMirror Ctrl+Z undo.
   await assertSingleMounts()
   expect(await video.evaluate((el) => (el as HTMLElement).dataset.sameVideo)).toBe('yes')
   expect(await iframe.evaluate((el) => (el as HTMLIFrameElement).contentWindow?.__embedInstance)).toBe(embedInstance)
+  await demo.getByRole('tab', { name: 'Conversation' }).click()
   await expect(demo.getByLabel('Conversation message')).toHaveValue('hello watch party')
+  await demo.getByRole('tab', { name: 'Code editor' }).click()
   expect(await editor.evaluate((el) => (el as HTMLElement).dataset.sameEditor)).toBe('yes')
   await editor.click()
   await page.keyboard.press('Control+z')

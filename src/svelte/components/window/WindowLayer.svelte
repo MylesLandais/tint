@@ -49,6 +49,8 @@
   let spots = $state.raw<Record<string, WindowRect | null>>({})
   let draft = $state.raw<WindowLayout | null>(null)
   let target = $state.raw<WindowTarget | null>(null)
+  type TabDropTarget = { stack: string; index: number; line: WindowRect }
+  let tabDrop = $state.raw<TabDropTarget | null>(null)
   let menu = $state<string | null>(null)
 
   const shown = $derived(draft ?? layout)
@@ -124,7 +126,7 @@
   const change = (next: WindowLayout) => { if (next !== layout) onLayoutChange(next) }
 
   type Drag =
-    | { pointer: number; x: number; y: number; base: WindowLayout; id: string; kind: WindowEdge | 'move' | 'press'; tab?: string }
+    | { pointer: number; x: number; y: number; base: WindowLayout; id: string; kind: WindowEdge | 'move' | 'press' | 'tab'; tab?: string }
     | { pointer: number; x: number; y: number; base: WindowLayout; kind: 'split'; splitId: string; index: number; direction: WindowSplitDirection }
   let drag = $state.raw<Drag | null>(null)
 
@@ -152,16 +154,68 @@
     begin(event, group, 'press', tab)
   }
 
-  /** Start moving: take a pulled tab or a docked window out under the pointer. */
+  function titleRect(group: ResolvedGroup): WindowRect {
+    const { bounds: box } = group
+    const placement = group.tabPlacement ?? 'top'
+    const size = headerSize(group)
+    if (placement === 'bottom') return { x: box.x, y: box.y + Math.max(0, box.height - size), width: box.width, height: size }
+    if (placement === 'left') return { x: box.x, y: box.y, width: size, height: box.height }
+    if (placement === 'right') return { x: box.x + Math.max(0, box.width - size), y: box.y, width: size, height: box.height }
+    return { x: box.x, y: box.y, width: box.width, height: size }
+  }
+
+  /** Hit-test a group's tab bar to compute an exact tab insertion index and indicator line. */
+  function findTabInsert(pointer: { x: number; y: number }, excludeGroupId?: string): TabDropTarget | null {
+    if (!root) return null
+    for (let i = view.groups.length - 1; i >= 0; i--) {
+      const group = view.groups[i]!
+      if (group.collapsed || group.id === excludeGroupId) continue
+      const bar = titleRect(group)
+      if (pointer.x < bar.x || pointer.y < bar.y || pointer.x >= bar.x + bar.width || pointer.y >= bar.y + bar.height) continue
+      const frameEl = root.querySelector<HTMLElement>(`.frame[data-group-id="${CSS.escape(group.id)}"]`)
+      if (!frameEl) continue
+      const tabEls = [...frameEl.querySelectorAll<HTMLElement>('[role="tab"]')]
+        .map((el) => ({ el, rect: el.getBoundingClientRect() }))
+        .filter(({ rect }) => rect.width > 0 && rect.height > 0)
+      if (!tabEls.length) {
+        const single = frameEl.querySelector<HTMLElement>('.single-title')?.getBoundingClientRect()
+        if (!single || single.width <= 0 || single.height <= 0) return null
+        const before = pointer.x < single.left + single.width / 2
+        const x = before ? single.left + 2 : single.right - 2
+        return { stack: group.id, index: before ? 0 : group.tabs.length, line: { x: x - 1, y: bar.y + 4, width: 2, height: Math.max(12, bar.height - 8) } }
+      }
+      const placement = group.tabPlacement ?? 'top'
+      const vertical = placement === 'left' || placement === 'right'
+      let index = tabEls.length
+      let pos = vertical ? tabEls.at(-1)!.rect.bottom : tabEls.at(-1)!.rect.right
+      for (let t = 0; t < tabEls.length; t++) {
+        const r = tabEls[t]!.rect
+        const mid = vertical ? r.top + r.height / 2 : r.left + r.width / 2
+        if ((vertical ? pointer.y : pointer.x) < mid) {
+          index = t
+          pos = vertical ? r.top : r.left
+          break
+        }
+      }
+      const line: WindowRect = vertical
+        ? { x: bar.x + 4, y: pos - 1, width: Math.max(12, bar.width - 8), height: 2 }
+        : { x: pos - 1, y: bar.y + 4, width: 2, height: Math.max(12, bar.height - 8) }
+      return { stack: group.id, index, line }
+    }
+    return null
+  }
+
+  /** Start moving: drag an individual tab directly, or lift a docked/floating group under the pointer. */
   function lift(event: PointerEvent, state: Extract<Drag, { id: string }>) {
     const group = view.groups.find(({ id }) => id === state.id)
     if (!group || fixed) return cancel()
     let { base } = state
     if (state.tab && group.tabs.length > 1) {
-      const { width, height } = group.rect
-      base = pullTab(base, state.tab, { x: state.x - stage.x - 60, y: state.y - stage.y - WINDOW_TITLE / 2, width, height })
-      state.id = base.groups.at(-1)!.id
-    } else if (group.place !== 'float') {
+      state.base = base
+      state.kind = 'tab'
+      return
+    }
+    if (group.place !== 'float') {
       const { width, height } = group.rect
       const grabbed = Math.min(state.x - group.bounds.x, width / 2)
       base = placeWindow(base, group.id, { place: 'float' })
@@ -185,34 +239,95 @@
       lift(event, drag)
       if (!drag) return
     }
+    const pointer = { x: event.clientX, y: event.clientY }
+    if (drag.kind === 'tab') {
+      const dragId = drag.id
+      const insert = findTabInsert(pointer)
+      if (insert) {
+        tabDrop = insert
+        target = null
+        return
+      }
+      tabDrop = null
+      const source = view.groups.find(({ id }) => id === dragId)
+      const excludeId = source && source.tabs.length > 1 ? '' : dragId
+      const candidate = windowTarget(drag.base, excludeId, pointer, bounds)
+      target = candidate && 'stack' in candidate && candidate.stack === dragId ? null : candidate
+      return
+    }
     if (drag.kind === 'move') {
       draft = dragWindow(drag.base, drag.id, dx, dy, bounds, !event.altKey)
-      target = windowTarget(draft, drag.id, { x: event.clientX, y: event.clientY }, bounds)
+      const insert = findTabInsert(pointer, drag.id)
+      if (insert) {
+        tabDrop = insert
+        target = null
+      } else {
+        tabDrop = null
+        target = windowTarget(draft, drag.id, pointer, bounds)
+      }
     } else if (drag.kind !== 'press') draft = resizeWindow(drag.base, drag.id, drag.kind, dx, dy, bounds)
   }
 
   function released(event: PointerEvent) {
-    if (!drag || event.pointerId !== drag.pointer) return
+    const active = drag
+    if (!active || event.pointerId !== active.pointer) return
     let next = draft
-    if (drag.kind === 'press') next = drag.tab ? openWindow(layout, drag.tab) : raiseWindow(layout, drag.id)
-    else if (drag.kind === 'move' && next) next = target ? placeWindow(next, drag.id, target) : attachWindow(next, drag.id, bounds)
+    if (active.kind === 'press') next = active.tab ? openWindow(layout, active.tab) : raiseWindow(layout, active.id)
+    else if (active.kind === 'tab' && active.tab) {
+      const source = active.base.groups.find((g) => g.id === active.id)
+      if (tabDrop) {
+        if (tabDrop.stack === active.id && source) {
+          const from = source.tabs.indexOf(active.tab)
+          const to = tabDrop.index > from ? tabDrop.index - 1 : tabDrop.index
+          next = reorderTab(active.base, active.id, from, to)
+        } else {
+          next = moveTab(active.base, active.tab, { stack: tabDrop.stack, index: tabDrop.index })
+        }
+      } else if (target) {
+        next = moveTab(active.base, active.tab, target)
+      } else if (source) {
+        const dropRect: WindowRect = {
+          x: Math.max(0, event.clientX - stage.x - 60),
+          y: Math.max(0, event.clientY - stage.y - WINDOW_TITLE / 2),
+          width: source.rect.width,
+          height: source.rect.height,
+        }
+        next = moveTab(active.base, active.tab, { place: 'float', rect: dropRect })
+      }
+    } else if (active.kind === 'move' && next) {
+      if (tabDrop) {
+        const moving = next.groups.find((g) => g.id === active.id)
+        if (moving && moving.tabs.length === 1) next = moveTab(next, moving.tabs[0]!, { stack: tabDrop.stack, index: tabDrop.index })
+        else next = placeWindow(next, active.id, { stack: tabDrop.stack })
+      } else {
+        next = target ? placeWindow(next, active.id, target) : attachWindow(next, active.id, bounds)
+      }
+    }
     cancel()
     if (next) change(next)
   }
-  function cancel() { drag = null; draft = null; target = null }
+  function cancel() { drag = null; draft = null; target = null; tabDrop = null }
 
   function keydown(event: KeyboardEvent) {
     if (event.key === 'Escape' && drag) { event.preventDefault(); event.stopPropagation(); cancel() }
   }
 
   const preview = $derived.by(() => {
-    if (!draft || !target || !drag || drag.kind === 'split') return null
-    const { id } = drag
+    const active = drag
+    if (tabDrop || !target || !active || active.kind === 'split') return null
     if ('stack' in target) {
       const host = target.stack
       return view.groups.find((group) => group.id === host)?.bounds ?? null
     }
-    return resolveWindows(placeWindow(draft, id, target), bounds).groups.find((group) => group.id === id)?.bounds ?? null
+    if (active.kind === 'tab' && active.tab) {
+      const tab = active.tab
+      const simulated = moveTab(active.base, tab, target)
+      const movedGroup = simulated.groups.find((g) => g.tabs.includes(tab))
+      return movedGroup ? (resolveWindows(simulated, bounds).groups.find((g) => g.id === movedGroup.id)?.bounds ?? null) : null
+    }
+    if (!draft) return null
+    const dragId = active.id
+    return resolveWindows(placeWindow(draft, dragId, target), bounds).groups.find((group) => group.id === dragId)?.bounds ?? null
   })
 
   const places: { place: WindowPlace; label: string }[] = [
@@ -314,7 +429,7 @@
       {#if front && !hidden}
         <!-- The frame sits before the active window's content, so focus follows what is seen. -->
         <!-- svelte-ignore a11y_no_static_element_interactions -->
-        <div class="frame" role="group" aria-label={`${item.title} window`} data-window={item.id} data-place={group.place}
+        <div class="frame" role="group" aria-label={`${item.title} window`} data-window={item.id} data-group-id={group.id} data-place={group.place}
           data-tab-placement={tabPlacement} data-tab-presentation={group.tabPresentation ?? 'both'}
           data-collapsed={group.collapsed ? 'true' : undefined} data-collapsed-rail={collapsedRail ? 'true' : undefined}
           style={`${box(group.bounds)};z-index:${zIndex + index * 2}`} onfocusin={() => raise(group.id)}>
@@ -330,7 +445,7 @@
                 {#each group.tabs as tab (tab)}
                   {@const glyph = iconOf(tab)}
                   {@const hasLabel = showTabLabel(group, tab)}
-                  <span class="tab" class:active={tab === group.active} role="presentation">
+                  <span class="tab" class:active={tab === group.active} class:dragging-tab={drag?.kind === 'tab' && drag.tab === tab} role="presentation">
                     <button type="button" role="tab" aria-keyshortcuts={closable(tab) ? 'Delete' : undefined} id={`${uid}-${tab}-tab`} data-tab={tab}
                       aria-selected={tab === group.active} aria-controls={byId.get(tab)?.external ? undefined : `${uid}-${tab}`}
                       aria-label={hasLabel ? undefined : title(tab)} title={hasLabel ? undefined : title(tab)}
@@ -403,14 +518,15 @@
     {/each}
   {/if}
   {#if preview}<div class="preview" style={`${box(preview)};z-index:${zIndex + shown.groups.length * 2 + 1}`}></div>{/if}
-  <div bind:this={shield} class="shield" class:pressed={drag !== null} class:dragging={draft !== null} style={`z-index:${zIndex + shown.groups.length * 2 + 2}`} aria-hidden="true"
+  {#if tabDrop}<div class="drop-line" data-drop-line style={`${box(tabDrop.line)};z-index:${zIndex + shown.groups.length * 2 + 2}`}></div>{/if}
+  <div bind:this={shield} class="shield" class:pressed={drag !== null} class:dragging={draft !== null || drag?.kind === 'tab'} style={`z-index:${zIndex + shown.groups.length * 2 + 2}`} aria-hidden="true"
     onpointermove={moved} onpointerup={released} onpointercancel={cancel} onlostpointercapture={cancel}></div>
 </div>
 
 <style>
   /* No stacking context here: the host may place other fixed content between windows. */
   .tint-window-layer { position: absolute; inset: 0; pointer-events: none; }
-  .frame, .content, .edge, .preview, .split-handle { position: fixed; box-sizing: border-box; }
+  .frame, .content, .edge, .preview, .drop-line, .split-handle { position: fixed; box-sizing: border-box; }
   .frame, .content, .edge > i, .split-handle { pointer-events: auto; }
   .hidden { visibility: hidden; }
   /* Windows over a live canvas are flat glass: square, one border, no shadow. */
@@ -462,6 +578,7 @@
   .tab { display: flex; flex: none; align-items: stretch; border-inline-end: 1px solid var(--tint-chrome-border); }
   .frame[data-place='split'] .tab { border-color: var(--tint-border); }
   .frame[data-tab-placement='left'] .tab, .frame[data-tab-placement='right'] .tab { border-inline-end: 0; border-bottom: 1px solid var(--tint-border); }
+  .tab.dragging-tab { opacity: 0.45; }
   .tab:not(.active) { color: var(--tint-muted); }
   .tab.active { box-shadow: inset 0 2px var(--tint-accent); background: var(--tint-accent-soft); color: inherit; }
   .frame[data-place='split'] .tab.active { background: var(--tint-surface); color: var(--tint-ink); }
@@ -498,7 +615,8 @@
   .edge[data-edge='bottom-left'] > i { inset: auto auto -4px -4px; cursor: nesw-resize; }
   .edge[data-edge='bottom-right'] > i { inset: auto -4px -4px auto; cursor: nwse-resize; }
   .edge > i { touch-action: none; }
-  .preview { border: 2px solid var(--tint-accent); background: color-mix(in srgb, var(--tint-accent) 18%, transparent); }
+  .preview { border: 1px solid var(--tint-accent); background: color-mix(in srgb, var(--tint-accent) 14%, transparent); pointer-events: none; }
+  .drop-line { pointer-events: none; background: var(--tint-accent); border-radius: 1px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--tint-accent) 30%, transparent); }
   .shield { position: fixed; inset: 0 auto auto 0; width: 0; height: 0; }
   /* Up from the press: a frame below can take the pointer despite the capture. */
   .shield.pressed { inset: 0; width: auto; height: auto; pointer-events: auto; }

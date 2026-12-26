@@ -403,10 +403,19 @@ export function windowTarget(layout: WindowLayout, id: string, pointer: { x: num
   const resolved = resolveWindows(layout, bounds)
   const under = [...resolved.groups].reverse().find((group) => group.id !== id && within(group.bounds, pointer.x, pointer.y))
   if (under) {
-    if (pointer.y < under.bounds.y + WINDOW_TITLE) return { stack: under.id }
+    const placement = under.tabPlacement ?? 'top'
+    const onTitle = placement === 'bottom'
+      ? pointer.y >= under.bounds.y + under.bounds.height - WINDOW_TITLE
+      : placement === 'left'
+        ? pointer.x < under.bounds.x + WINDOW_TITLE
+        : placement === 'right'
+          ? pointer.x >= under.bounds.x + under.bounds.width - WINDOW_TITLE
+          : pointer.y < under.bounds.y + WINDOW_TITLE
+    if (onTitle) return { stack: under.id }
     if (under.place === 'split') {
       const edge = splitEdgeIn(under.bounds, pointer)
       if (edge) return { split: under.id, edge }
+      return { stack: under.id }
     }
   }
   if (layout.tree) {

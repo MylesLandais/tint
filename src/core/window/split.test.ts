@@ -50,10 +50,11 @@ describe('recursive split tree layouts', () => {
     expect(layout.tree).toBeUndefined()
   })
 
-  it('detects split drop targets on split group edges and primary edges', () => {
+  it('detects split drop targets on split group edges, split group center join, and primary edges', () => {
     let layout = openWindow(emptyWindowLayout(), 'a', { split: { target: PRIMARY_LEAF, edge: 'left' } })
     layout = openWindow(layout, 'b', { rect: { x: 200, y: 200, width: 300, height: 200 } })
     expect(windowTarget(layout, 'b', { x: 30, y: 400 }, bounds)).toEqual({ split: 'a', edge: 'left' })
+    expect(windowTarget(layout, 'b', { x: 300, y: 400 }, bounds)).toEqual({ stack: 'a' })
     expect(windowTarget(layout, 'b', { x: 1180, y: 400 }, bounds)).toEqual({ split: PRIMARY_LEAF, edge: 'right' })
     expect(windowTarget(layout, 'b', { x: 200, y: 12 }, bounds)).toEqual({ stack: 'a' })
   })

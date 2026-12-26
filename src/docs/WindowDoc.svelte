@@ -64,7 +64,7 @@ let layout = $state.raw(openWindow(emptyWindowLayout(), 'notes'))
 </div>`
 </script>
 
-<DocPage title="Window" description="Square, flat glass windows over a live canvas. Drag a title bar to an edge to dock it, onto another title bar to stack them as tabs, or next to a window to attach the two. The parent needs a position and a size." importPath="@nebula/tint/window" {usage} {api} accessibility="Every drop destination is also in the window's Move menu. On that button, arrow keys move a floating window and Shift with arrow keys resizes any window. Tabs use Left, Right, Home, End and Delete. Escape cancels a drag. Hold Alt while dragging to skip snapping and pull an attached window away.">
+<DocPage title="Window" description="Unified workspace composition and window layer supporting Float, Dock, and recursive Split layouts with stable view hosting. Drag any tab to reorder inside a tab bar, transfer directly into another group at a precise insertion indicator, drop onto an edge to split, or drop onto a split panel center to join. The parent needs a position and a size." importPath="@nebula/tint/window" {usage} {api} accessibility="Every pointer docking action has a keyboard and Move-menu equivalent. On the Move button, arrow keys move a floating window and Shift with arrow keys resizes any window. Tabs use Left, Right, Home, End, Alt+Arrows to reorder, and Delete to close. Escape cancels any active drag. Hold Alt while dragging a floating window to skip snapping or pull an attached window away.">
   <div class="toolbar"><ViewMenu layouts={['float', 'dock', 'split']} value={mode} onChange={arrange} windows={items.map(({ id, title }) => ({ id, label: title, open: windowGroup(layout, id) !== undefined }))}
     onWindowChange={(id, open) => { layout = open ? openWindow(layout, id) : closeWindow(layout, id) }} /></div>
   <div class="demo">
@@ -99,12 +99,24 @@ let layout = $state.raw(openWindow(emptyWindowLayout(), 'notes'))
   <p>One button for the layout and the list of windows. Use it wherever a view has more than one layout.</p>
   <dl>{#each viewApi as row (row.prop)}<div><dt><code>{row.prop}</code> <code>{row.type}</code></dt><dd>{row.description}</dd></div>{/each}</dl>
 </section>
+<section class="view-api" aria-labelledby="adoption-guide">
+  <h2 id="adoption-guide">Adopting WindowLayer in a Svelte application</h2>
+  <p><code>WindowCompositionDemo.svelte</code> above is the canonical Tint reference implementation. Follow these rules when adopting it in Gateway, media workspaces, Booru, Diffusion, avatar tooling, or knowledge apps:</p>
+  <ol>
+    <li><strong>Supply views in deterministic order:</strong> Pass a stable <code>items: WindowItem[]</code> array (never ordered by z-index) so raising or rearranging a panel never reorders DOM nodes.</li>
+    <li><strong>Keep stateful views inside <code>WindowLayer</code>:</strong> Render editors, iframes, canvases, and media players inside the <code>content</code> snippet. Hidden and collapsed panes stay mounted with <code>visibility: hidden</code> and <code>inert</code>.</li>
+    <li><strong>Reserve the host primary surface with <code>PRIMARY_LEAF</code> &amp; <code>onPrimary</code>:</strong> Position a live canvas, 3D viewport, or embedded stage into the rectangle reported by <code>onPrimary</code> rather than nesting it inside a tab.</li>
+    <li><strong>Persist layouts with pure helpers:</strong> Serialize <code>WindowLayout</code> as JSON and validate on load with <code>readWindowLayout</code>. Store personal presets with <code>saveNamedLayout</code>, <code>loadNamedLayout</code>, <code>deleteNamedLayout</code>, and <code>readNamedLayouts</code>.</li>
+    <li><strong>Own playback and visibility policies in the app:</strong> Observe visibility from <code>onFrames</code> (non-null <code>rect</code> means visible) and collapse state from <code>windowGroup(layout, id)?.collapsed</code>; keep playback, queues, and sync state outside Tint.</li>
+  </ol>
+</section>
 <section class="view-api" aria-labelledby="agent-capability">
   <h2 id="agent-capability">Agent capability &amp; operation coverage</h2>
   <p><code>WindowLayer</code> and <code>PanelGroup</code> are controlled presentation surfaces over pure <code>core/window</code> state. Agents and host applications manipulate layouts through pure functions—never by reparenting DOM nodes:</p>
   <ul>
-    <li><strong>Supported operations:</strong> <code>openWindow</code>, <code>closeWindow</code>, <code>placeWindow</code> (float, side dock, area, stack, split), <code>splitWindow</code>, <code>moveTab</code> (cross-group tab move + index insertion), <code>reorderTab</code> (intra-group reorder + Alt+Arrow), <code>pullTab</code>, <code>collapseWindow</code> (float, dock, and split panels), <code>maximizeWindow</code>, <code>resizeSplit</code>, <code>setGroupTabs</code> (placement &amp; icon/label/both presentation), <code>saveNamedLayout</code>, <code>loadNamedLayout</code>, <code>deleteNamedLayout</code>, <code>readWindowLayout</code>, <code>readNamedLayouts</code>.</li>
-    <li><strong>Remaining / host-owned concerns:</strong> Dragging an individual tab directly onto a specific index in another tab bar (cross-group tab move currently works via drag-to-titlebar, Move menu, and <code>moveTab</code>), multi-window OS popouts, and application-specific playback/sync policies (owned by the consumer via <code>onFrames</code>).</li>
+    <li><strong>Direct pointer &amp; keyboard operations:</strong> Intra-group tab reorder (drag to tab-bar insertion line or <code>Alt+Arrow</code>), cross-group tab transfer (drag to target tab-bar insertion line or Move menu), edge split (drag near panel or primary edge), center join (drag into split panel body), collapse/expand, maximize/restore, divider resize, and floating snap/attach.</li>
+    <li><strong>Programmatic layout operations:</strong> <code>openWindow</code>, <code>closeWindow</code>, <code>placeWindow</code>, <code>splitWindow</code>, <code>moveTab</code>, <code>reorderTab</code>, <code>pullTab</code>, <code>collapseWindow</code>, <code>maximizeWindow</code>, <code>resizeSplit</code>, <code>setGroupTabs</code>, <code>saveNamedLayout</code>, <code>loadNamedLayout</code>, <code>deleteNamedLayout</code>, <code>readWindowLayout</code>, <code>readNamedLayouts</code>.</li>
+    <li><strong>Ontology exposure status:</strong> Component exports (<code>WindowLayer</code>, <code>PanelGroup</code>, <code>ViewMenu</code>) are indexed in <code>components.md</code>; machine-readable operation descriptors and domain <code>workspace_views</code> projection bindings remain future M5 presentation-registry integration work (no parallel ontology or window manager is introduced).</li>
   </ul>
 </section>
 

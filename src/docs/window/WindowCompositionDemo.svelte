@@ -358,7 +358,7 @@
   <header class="comp-header">
     <div>
       <h2 id="composition-heading">Workspace composition &amp; media lifecycle</h2>
-      <p>Standalone consumer using <code>WindowLayer</code> and <code>core/window</code> with real stateful views: HTML5 <code>&lt;video&gt;</code>, CodeMirror <code>CodeEditor</code>, live <code>&lt;iframe&gt;</code>, animated <code>&lt;canvas&gt;</code>, conversation, and inspector form. Every mount counter stays at <code>1</code> across Float, Dock, Split, cross-group tab moves, collapse, maximize, and named-layout restores.</p>
+      <p>Canonical reference consumer using <code>WindowLayer</code> and <code>core/window</code> with real stateful views: HTML5 <code>&lt;video&gt;</code>, CodeMirror <code>CodeEditor</code>, live <code>&lt;iframe&gt;</code>, animated <code>&lt;canvas&gt;</code>, conversation, and inspector form. Drag any tab directly to reorder inside a tab bar, transfer into another group at a precise insertion line, drop onto a panel edge to split, or drop onto a panel center to join. Every mount counter stays at <code>1</code> across all transitions.</p>
     </div>
     <div class="comp-actions">
       <ViewMenu layouts={['float', 'dock', 'split']} value={mode} onChange={setMode}
