@@ -50,6 +50,9 @@ const cases: readonly Case[] = [
   { doc: 'MediaAssetsDoc.svelte', source: 'media-assets/UploadQueue.svelte', names: ['Props'] },
   { doc: 'ChartsDoc.svelte', source: 'charts/types.ts', names: ['ChartProps', 'MetricCardProps'] },
   { doc: 'WorkspaceDoc.svelte', source: 'table/WorkspaceGrid.svelte', names: ['Props'] },
+  { doc: 'WindowDoc.svelte', source: 'window/WindowLayer.svelte', names: ['Props'] },
+  { doc: 'WindowDoc.svelte', source: 'window/PanelGroup.svelte', names: ['Props'] },
+  { doc: 'WindowDoc.svelte', source: 'window/ViewMenu.svelte', names: ['Props'] },
 ]
 
 function read(relative: string): string {

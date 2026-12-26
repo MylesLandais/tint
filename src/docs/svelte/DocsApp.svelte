@@ -18,11 +18,20 @@
   let navOpen = $state(false)
   let navToggle = $state<HTMLButtonElement>()
   let searchInput = $state<HTMLInputElement>()
+  let mainEl = $state<HTMLElement>()
+  let tocItems = $state.raw<{ id: string; label: string }[]>([])
   let page = $derived(findSvelteDoc(path))
   let filtered = $derived(SVELTE_DOC_PAGES.filter((item) => `${item.label} ${item.description}`.toLowerCase().includes(search.toLowerCase())))
 
   $effect(() => {
     document.title = page ? `${page.label} — Tint Documentation` : 'Tint Documentation'
+    void page
+    void tick().then(() => {
+      if (!mainEl || !page) { tocItems = []; return }
+      tocItems = [...mainEl.querySelectorAll<HTMLElement>('section[id]')]
+        .map((el) => ({ id: el.id, label: el.querySelector('h2')?.textContent?.trim() ?? el.id }))
+        .filter((item) => Boolean(item.id && item.label))
+    })
   })
 
   function routeChanged() {
@@ -85,7 +94,7 @@
       </nav>
     </aside>
 
-    <main id="main">
+    <main id="main" bind:this={mainEl}>
       {#if page}
         {@const Page = page.component}
         <Page />
@@ -107,8 +116,8 @@
     {#if page}
       <aside class="toc" aria-label="On this page">
         <p>On this page</p>
-        {#each ['preview', 'usage', 'api', 'accessibility'] as section}
-          <button type="button" onclick={() => jumpTo(section)}>{section === 'preview' ? 'Live preview' : section === 'api' ? 'API' : section[0].toUpperCase() + section.slice(1)}</button>
+        {#each (tocItems.length ? tocItems : [{ id: 'preview', label: 'Live preview' }, { id: 'usage', label: 'Usage' }, { id: 'api', label: 'API' }, { id: 'accessibility', label: 'Accessibility' }]) as section (section.id)}
+          <button type="button" onclick={() => jumpTo(section.id)}>{section.label}</button>
         {/each}
       </aside>
     {/if}

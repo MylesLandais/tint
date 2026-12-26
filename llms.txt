@@ -1,0 +1,88 @@
+# Tint — Svelte 5 Design System & Workspace Composition Engine
+
+Import public components only from `@nebula/tint/<subpath>` exports.
+
+## Machine-readable entry points
+- `components.json`: Public subpaths, component semantic IDs, extracted TypeScript prop contracts, and doc routes.
+- `capabilities.json`: M5 agent-callable operations and invariants (starting with `@nebula/tint/window`).
+- `qualification.json`: V0–V7 qualification gate registry and commands.
+- `components.md`: Human-readable generated component index.
+- `instructions.md`: Design rules, token contract, and anti-patterns.
+
+## Canonical workspace composition references
+- `#/components/window` (`src/docs/WindowDoc.svelte` & `src/docs/window/WindowCompositionDemo.svelte`): Unified Float/Dock/Split host, direct tab docking, stateful `<video>`/`<iframe>`/`CodeEditor`/`<canvas>` lifecycle, named layouts, and interactive `PanelGroup` playground.
+- `#/components/patterns` (`src/docs/PatternsDoc.svelte`): Six runnable patterns (Agentic IDE, Watch Together, Multi-Trainer Gameplay, Knowledge Workspace, 3D/World Editor, Diffusion Workflow).
+- `design-lab.html` (`src/svelte/design-lab/DesignLab.svelte`): Live token, theme, width, form, and composition lab.
+
+## Public subpaths
+- `@nebula/tint/activity`: ActivityFeed, ActivityFeedRow (#/components/activity)
+- `@nebula/tint/annotation`: AnnotationCanvas (#/components/annotation)
+- `@nebula/tint/attachments`: AttachmentList, AttachmentPicker (#/components/canvas)
+- `@nebula/tint/audio-engine`: AudioEngineProvider (#/components/dj)
+- `@nebula/tint/audio-input`: AudioInput (#/components/audio-input)
+- `@nebula/tint/audio-workspace`: Midnight128Workspace, TrackImportController (#/components/midnight-128)
+- `@nebula/tint/auth`: AuthDivider, AuthLayout, CredentialRecoveryForm, IdentifierSignInForm, LoginForm, OAuthButtons, PasswordCredentialInput, ProviderMark, RegistrationForm (#/components/auth)
+- `@nebula/tint/auth-client`: 9 runtime exports
+- `@nebula/tint/avatar`: AvatarStage (#/components/avatar)
+- `@nebula/tint/badge`: Badge (#/components/badge)
+- `@nebula/tint/board`: BoardCard, BoardDetail, BoardLayout, BoardLayoutToggle (#/components/board)
+- `@nebula/tint/button`: Button (#/components/button)
+- `@nebula/tint/calendar`: CalendarMonthView, CalendarToolbar (#/components/calendar)
+- `@nebula/tint/camera`: 0 runtime exports (#/components/canvas)
+- `@nebula/tint/canvas`: AccessibleItemList, Canvas, InspectorHost, MapRenderer, PresenceOverlay, SocialGraphRenderer, SurfaceToolbar (#/components/canvas)
+- `@nebula/tint/canvas-editor`: CanvasEditor (#/components/canvas-editor)
+- `@nebula/tint/character-card`: CharacterCardEditorForm, CharacterDocumentEditor, CharacterLibrary (#/components/character-card)
+- `@nebula/tint/charts`: BarChart, MetricCard, TimeSeriesChart (#/components/charts)
+- `@nebula/tint/chat`: ChatActionButton, ChatApproval, ChatArtifact, ChatAudio, ChatAutomationRun, ChatBuiltInPart, ChatCodeBlock, ChatComposer, ChatComposerAttachments, ChatComposerFooter, ChatComposerInput, ChatConversation, ChatDateDivider, ChatDocument, ChatEmptyState, ChatError, ChatFile, ChatImage, ChatImages, ChatMediaLightbox, ChatMessage, ChatMessageActions, ChatMessageAlternatives, ChatMessageContent, ChatMessageEditor, ChatMessageList, ChatMessagePartView, ChatPart, ChatPartContainer, ChatPreference, ChatReasoning, ChatScrollToBottom, ChatSources, ChatText, ChatTool, ChatTypingIndicator, ChatVideo (#/components/chat)
+- `@nebula/tint/client`: 13 runtime exports (#/components/client)
+- `@nebula/tint/client/svelte`: 11 runtime exports
+- `@nebula/tint/code`: CodeTabs, HighlightedCode, JsonView (#/components/code)
+- `@nebula/tint/code-editor`: CodeEditor (#/components/code-editor)
+- `@nebula/tint/collab`: 7 runtime exports (#/components/collab)
+- `@nebula/tint/collection`: CollectionCell, CollectionGallery, CollectionView, EntityInspector, ViewSettings (#/components/collection)
+- `@nebula/tint/context-menu`: ContextMenu (#/components/context-menu)
+- `@nebula/tint/dialog`: Dialog (#/components/dialog)
+- `@nebula/tint/dice`: D10, D20, DiceRoller (#/components/dice)
+- `@nebula/tint/dj`: AnalysisQueue, DualWaveform, ImportTracksDialog, TransitionAuditionControls, TransitionPresetPicker (#/components/dj)
+- `@nebula/tint/editor`: Editor (#/components/editor)
+- `@nebula/tint/feed`: AutomationQueuePanel, EmbedStack, FeedEntryCard, FeedEntryRow, FeedLayout, HighlightLayer, NarrationTransport, ReaderPane, SelectionToolbar, SourceHealthBadge, SplitPane, ViewModeToggle (#/components/feed)
+- `@nebula/tint/form`: FileField, FormControl, FormLayout, GroupEditor, ImportReview, NumberField, PasswordField, PersonaEditor, RegexRulesEditor, Select, SelectField, SliderField, TagsField, TextAreaField, TextField, TintFluidForm, ToggleField, Token, Tokenizer, Typeahead (#/components/form)
+- `@nebula/tint/framebuffer`: Framebuffer (#/components/framebuffer)
+- `@nebula/tint/graph`: ForceGraphView, InteractiveGraphView, TimelineView, VectorDiagramView (#/components/graph)
+- `@nebula/tint/icon`: Icon, Spinner, StatusIcon (#/components/icon)
+- `@nebula/tint/identity`: Avatar, AvatarGroup (#/components/identity)
+- `@nebula/tint/media`: AudioTrackMenu, MediaComparisonPlayer, MediaPlaceholder, MediaPlayer, MediaScrubber, MediaThumb, PlaybackQueue, SettingsPopout, Slider, VideoControls, VideoPlayer, VolumeControl, Waveform (#/components/media)
+- `@nebula/tint/media-assets`: GalleryGrid, MediaLightbox, UploadDropzone, UploadQueue (#/components/media-assets)
+- `@nebula/tint/media-player`: AudioTrackMenu, MediaComparisonPlayer, MediaPlaceholder, MediaPlayer, MediaScrubber, MediaThumb, PlaybackQueue, SettingsPopout, Slider, VideoControls, VideoPlayer, VolumeControl, Waveform (#/components/media)
+- `@nebula/tint/media-workspace`: CellPopover, CollectionWorkspace, DataFilterControls, DataMasonry, DatasetEditor, DatasetGrid, DataTable, EventReviewControls, InfiniteRows, MediaWorkspace, RecordPanel, RowMenu, TableColumnsMenu, TablePager, TableToolbar, ViewBar, WorkspaceGrid (#/components/workspace)
+- `@nebula/tint/menu`: Menu (#/components/menu)
+- `@nebula/tint/navigation`: AppShell, Breadcrumbs, NavigationList (#/components/navigation)
+- `@nebula/tint/notify`: NotificationBell, NotificationList, NotificationSettingsPanel (#/components/notify)
+- `@nebula/tint/panel`: Panel (#/components/panel)
+- `@nebula/tint/policy`: PolicyDryRun, PolicyEditor, PolicyTable (#/components/policy)
+- `@nebula/tint/popover`: Popover (#/components/popover)
+- `@nebula/tint/presentation`: 0 runtime exports (#/components/canvas)
+- `@nebula/tint/progress`: ProgressBar (#/components/progress)
+- `@nebula/tint/release-chart`: ReleaseChart (#/components/release-chart)
+- `@nebula/tint/scatter-plot`: ScatterPlot (#/components/release-chart)
+- `@nebula/tint/scrolling-label`: ScrollingLabel (#/components/scrolling-label)
+- `@nebula/tint/session`: ParticipantList, RequestQueue, SessionHeader, StageView, SyncStatus (#/components/watch-together)
+- `@nebula/tint/settings-popout`: AudioTrackMenu, MediaComparisonPlayer, MediaPlaceholder, MediaPlayer, MediaScrubber, MediaThumb, PlaybackQueue, SettingsPopout, Slider, VideoControls, VideoPlayer, VolumeControl, Waveform (#/components/media)
+- `@nebula/tint/shell`: AppShell, CommandMenu, CommandPalette, DetailSheet, EmptyState, ErrorBanner, FilterBar, LoadingState, MetadataPanel, NavRail, ResizeHandle, ResponsiveNavRail, StatusBar, TopNav, WorkspaceHeader, WorkspaceLayout, WorkspaceSplit, WorkspaceTabs (#/components/shell)
+- `@nebula/tint/socket`: 0 runtime exports
+- `@nebula/tint/status`: ConnectionStatus, EmptyState, ErrorState, Skeleton (#/components/status)
+- `@nebula/tint/surface`: Card, Surface (#/components/surface)
+- `@nebula/tint/table`: CellPopover, CollectionWorkspace, DataFilterControls, DataMasonry, DatasetEditor, DatasetGrid, DataTable, EventReviewControls, InfiniteRows, MediaWorkspace, RecordPanel, RowMenu, TableColumnsMenu, TablePager, TableToolbar, ViewBar, WorkspaceGrid (#/components/table)
+- `@nebula/tint/tabs`: Tabs (#/components/tabs)
+- `@nebula/tint/telemetry`: TraceMetrics, TraceServiceMap, TraceSpanDetail, TraceViewer, TraceWaterfall (#/components/telemetry)
+- `@nebula/tint/terminal`: TerminalConsole (#/components/terminal)
+- `@nebula/tint/theme`: ThemePicker, ThemeToggle (#/components/theme)
+- `@nebula/tint/tile-map`: TileMapViewport (#/components/tile-map)
+- `@nebula/tint/timeline`: AutomationLane, BeatGridOverlay, TimelineWaveform, TransitionRegion, WaveformCanvas (#/components/graph)
+- `@nebula/tint/toast`: ToastProvider (#/components/toast)
+- `@nebula/tint/toolbar`: FloatingToolbar, ToolbarAction, ToolbarDivider (#/components/canvas)
+- `@nebula/tint/tree`: TreeView (#/components/tree)
+- `@nebula/tint/video-controls`: AudioTrackMenu, MediaComparisonPlayer, MediaPlaceholder, MediaPlayer, MediaScrubber, MediaThumb, PlaybackQueue, SettingsPopout, Slider, VideoControls, VideoPlayer, VolumeControl, Waveform (#/components/media)
+- `@nebula/tint/video-player`: AudioTrackMenu, MediaComparisonPlayer, MediaPlaceholder, MediaPlayer, MediaScrubber, MediaThumb, PlaybackQueue, SettingsPopout, Slider, VideoControls, VideoPlayer, VolumeControl, Waveform (#/components/media)
+- `@nebula/tint/window`: PanelGroup, ViewMenu, WindowLayer (#/components/window)
+- `@nebula/tint/workspace-grid`: CellPopover, CollectionWorkspace, DataFilterControls, DataMasonry, DatasetEditor, DatasetGrid, DataTable, EventReviewControls, InfiniteRows, MediaWorkspace, RecordPanel, RowMenu, TableColumnsMenu, TablePager, TableToolbar, ViewBar, WorkspaceGrid (#/components/workspace)

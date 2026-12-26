@@ -1,5 +1,8 @@
 <script lang="ts">
-  import { Button, Badge, Surface, Card, Panel, ProgressBar, ScrollingLabel, Skeleton, EmptyState, ErrorState, ConnectionStatus, Menu, Popover, Tabs, Dialog, shine, Icon } from '../index'
+  import Activity from '@lucide/svelte/icons/activity'
+  import FolderTree from '@lucide/svelte/icons/folder-tree'
+  import Terminal from '@lucide/svelte/icons/terminal'
+  import { Button, Badge, Surface, Card, Panel, PanelGroup, ProgressBar, ScrollingLabel, Skeleton, EmptyState, ErrorState, ConnectionStatus, Menu, Popover, Tabs, Dialog, shine, Icon } from '../index'
   import { GLYPHS } from '../components/icon/glyphs'
   import { TintFluidForm, TextField, Token, Typeahead, Tokenizer, type ChoiceOption } from '../form'
 
@@ -30,8 +33,15 @@
   let menuSelection = $state('None')
   let popoverOpen = $state(false)
   let activeTab = $state('overview')
+  let panelGroupTab = $state('explorer')
   let dialogOpen = $state(false)
   let submitted = $state(false)
+
+  const panelGroupTabs = [
+    { id: 'explorer', title: 'Explorer', icon: FolderTree },
+    { id: 'activity', title: 'Activity', icon: Activity },
+    { id: 'console', title: 'Console', icon: Terminal },
+  ]
 
   const menuItems = [
     { id: 'inspect', label: 'Inspect', onSelect: () => menuSelection = 'Inspect' },
@@ -72,7 +82,8 @@
     </a>
     <nav aria-label="Design Lab navigation">
       <a href="{import.meta.env.BASE_URL}#/">Documentation</a>
-      <a href="{import.meta.env.BASE_URL}#/">Svelte docs</a>
+      <a href="{import.meta.env.BASE_URL}#/components/window">Window &amp; Compositor</a>
+      <a href="{import.meta.env.BASE_URL}#/components/patterns">Patterns</a>
       <a href="{import.meta.env.BASE_URL}design-lab.html" aria-current="page">Design Lab</a>
     </nav>
   </header>
@@ -201,6 +212,22 @@
               <p class="small-copy">Press Escape or use the close control to request dismissal.</p>
             </Dialog>
           </section>
+
+          <section class="lab-section span-all" aria-labelledby="composition-lab-heading">
+            <div class="section-title"><h3 id="composition-lab-heading">Workspace composition</h3><span>@nebula/tint/window</span></div>
+            <p class="small-copy">Horizontal icon tabs via <code>PanelGroup</code> and unified Float/Dock/Split composition via <code>WindowLayer</code>. Explore the full stateful media demo and six canonical application patterns in the docs.</p>
+            <div class="composition-preview">
+              <PanelGroup tabs={panelGroupTabs} active={panelGroupTab} presentation="icon" label="Design Lab panel group" onSelect={(id) => { panelGroupTab = id }}>
+                {#snippet content(id)}
+                  <div class="surface-content">Active composition pane: <code>{id}</code> (state preserved across tab switches)</div>
+                {/snippet}
+              </PanelGroup>
+            </div>
+            <div class="row" style="margin-top: .75rem">
+              <a href="{import.meta.env.BASE_URL}#/components/window">Open Window &amp; Playground →</a>
+              <a href="{import.meta.env.BASE_URL}#/components/patterns">Open 6 Application Patterns →</a>
+            </div>
+          </section>
         </div>
       </div>
     </div>
@@ -265,6 +292,7 @@
   .icon-example { display: inline-flex; align-items: center; gap: .3rem; color: var(--tint-muted); font-size: .8rem; }
   .surfaces > :global(*) { flex: 1; min-width: 8rem; }
   .surface-content { display: block; padding: 1rem; font-size: .85rem; }
+  .composition-preview { height: 9rem; margin-top: .75rem; }
   .shine-surface { border: 1px solid var(--tint-border); border-radius: var(--tint-radius-lg); background: var(--tint-panel); }
   .result, .small-copy { color: var(--tint-muted); font-size: .85rem; line-height: 1.5; }
   .mini-demo { display: grid; gap: .7rem; max-width: 17rem; margin-top: 1rem; }

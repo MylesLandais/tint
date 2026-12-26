@@ -438,7 +438,7 @@
                 <option value="mute-when-collapsed">Mute when collapsed</option>
               </select>
             </div>
-            <div class="queue-row" role="list" aria-label="Media queue">
+            <div class="queue-row" role="group" aria-label="Media queue">
               {#each queue as entry (entry.id)}
                 <button type="button" class="queue-item" class:active={currentTrack === entry.id} onclick={() => { currentTrack = entry.id }}>
                   <span>{entry.title}</span><small>{entry.duration}</small>

@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "package": "@nebula/tint",
+  "gates": [
+    {
+      "id": "V0",
+      "name": "Component contracts & pairwise prop coverage",
+      "command": "npm run qualify:component",
+      "files": [
+        "src/svelte/components/window/window.contracts.test.ts",
+        "src/docs/svelte/propsTable.test.ts"
+      ]
+    },
+    {
+      "id": "V1",
+      "name": "Interaction sequences & lifecycle",
+      "command": "npm run qualify:browser",
+      "files": [
+        "e2e/window.spec.ts",
+        "e2e/qualification.spec.ts"
+      ]
+    },
+    {
+      "id": "V2",
+      "name": "Visual regression baselines",
+      "command": "npm run qualify:browser",
+      "files": [
+        "e2e/qualification.spec.ts"
+      ]
+    },
+    {
+      "id": "V3",
+      "name": "Property-based compositor invariants",
+      "command": "npm run qualify:property",
+      "files": [
+        "src/core/window/layout.property.test.ts"
+      ]
+    },
+    {
+      "id": "V4",
+      "name": "Application E2E journeys",
+      "command": "apps/gateway/web playwright gameplay-windows.spec.ts & gameplay-journeys.spec.ts",
+      "files": []
+    },
+    {
+      "id": "V5",
+      "name": "Accessibility (WCAG 2.2 AA) & performance budgets",
+      "command": "npm run qualify:browser",
+      "files": [
+        "e2e/qualification.spec.ts",
+        "e2e/design-lab.spec.ts"
+      ]
+    },
+    {
+      "id": "V6",
+      "name": "Interactive Design Lab & canonical patterns",
+      "command": "npm run build",
+      "files": [
+        "src/docs/WindowDoc.svelte",
+        "src/docs/PatternsDoc.svelte",
+        "src/svelte/design-lab/DesignLab.svelte"
+      ]
+    },
+    {
+      "id": "V7",
+      "name": "Machine-readable manifests & ontology seam",
+      "command": "npm run docs:manifest -- --check",
+      "files": [
+        "components.json",
+        "capabilities.json",
+        "qualification.json",
+        "llms.txt"
+      ]
+    }
+  ]
+}

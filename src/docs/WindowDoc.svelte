@@ -2,9 +2,10 @@
   import FileCode from '@lucide/svelte/icons/file-code'
   import FolderTree from '@lucide/svelte/icons/folder-tree'
   import Terminal from '@lucide/svelte/icons/terminal'
-  import { PRIMARY_LEAF, PanelGroup, ViewMenu, WindowLayer, arrangeWindows, closeWindow, emptyWindowLayout, openWindow, windowGroup, type ViewMenuLayout, type WindowLayout, type WindowTabPlacement, type WindowTabPresentation } from '../svelte/components/window'
+  import { PRIMARY_LEAF, ViewMenu, WindowLayer, arrangeWindows, closeWindow, emptyWindowLayout, openWindow, windowGroup, type ViewMenuLayout, type WindowLayout } from '../svelte/components/window'
   import DocPage from './svelte/DocPage.svelte'
   import type { ApiRow } from './svelte/types'
+  import PanelGroupPlayground from './window/PanelGroupPlayground.svelte'
   import WindowCompositionDemo from './window/WindowCompositionDemo.svelte'
 
   const items = [
@@ -15,9 +16,6 @@
   let layout = $state.raw<WindowLayout>(openWindow(openWindow(openWindow(emptyWindowLayout({ bottom: 110 }), 'notes', { rect: { x: 24, y: 24, width: 280, height: 180 } }), 'state', { rect: { x: 340, y: 60, width: 280, height: 180 } }), 'log', { place: 'bottom' }))
   let mode = $state<ViewMenuLayout>('float')
   let shelf = $state<HTMLElement | null>(null)
-  let panelTab = $state('notes')
-  let panelPlacement = $state<WindowTabPlacement>('top')
-  let panelPresentation = $state<WindowTabPresentation>('both')
   function arrange(next: ViewMenuLayout) {
     mode = next
     if (next === 'float' || next === 'dock') layout = arrangeWindows(layout, next)
@@ -44,6 +42,18 @@
     { prop: 'onStage', type: '(rect: WindowRect) => void', description: 'Compatibility alias for `onPrimary`.' },
     { prop: 'class', type: 'string', description: 'Additional class on the layer.' },
   ]
+  const panelGroupApi: ApiRow[] = [
+    { prop: 'tabs', type: 'PanelGroupTab[]', description: 'Tabs hosted in the group with id, title, optional icon, badge, and closable flag.' },
+    { prop: 'active', type: 'string', description: 'Controlled active tab id.' },
+    { prop: 'onSelect', type: '(id: string) => void', description: 'Called when a tab is clicked or selected from the keyboard.' },
+    { prop: 'onClose', type: '(id: string) => void', description: 'Called when a closable tab is closed via its button or Delete key.' },
+    { prop: 'placement', type: 'WindowTabPlacement', description: 'Tab strip edge: top (default), bottom, left, or right.' },
+    { prop: 'presentation', type: 'WindowTabPresentation', description: 'Tab density when icons are present: icon, label, or both (default).' },
+    { prop: 'label', type: 'string', description: 'Accessible name for the tablist.' },
+    { prop: 'toolbar', type: 'Snippet', description: 'Optional contextual controls rendered at the trailing end of the tab strip.' },
+    { prop: 'content', type: 'Snippet<[string]>', description: 'Renders each tab pane once in a flat keyed list so inactive views keep DOM state.' },
+    { prop: 'class', type: 'string', description: 'Additional class on the container.' },
+  ]
   const viewApi: ApiRow[] = [
     { prop: 'value', type: 'ViewMenuLayout', description: 'Current layout.' },
     { prop: 'onChange', type: '(layout: ViewMenuLayout) => void', description: 'Layout intent.' },
@@ -64,7 +74,20 @@ let layout = $state.raw(openWindow(emptyWindowLayout(), 'notes'))
 </div>`
 </script>
 
-<DocPage title="Window" description="Unified workspace composition and window layer supporting Float, Dock, and recursive Split layouts with stable view hosting. Drag any tab to reorder inside a tab bar, transfer directly into another group at a precise insertion indicator, drop onto an edge to split, or drop onto a split panel center to join. The parent needs a position and a size." importPath="@nebula/tint/window" {usage} {api} accessibility="Every pointer docking action has a keyboard and Move-menu equivalent. On the Move button, arrow keys move a floating window and Shift with arrow keys resizes any window. Tabs use Left, Right, Home, End, Alt+Arrows to reorder, and Delete to close. Escape cancels any active drag. Hold Alt while dragging a floating window to skip snapping or pull an attached window away.">
+<DocPage
+  title="Window"
+  description="Unified workspace composition and window layer supporting Float, Dock, and recursive Split layouts with stable view hosting. Drag any tab to reorder inside a tab bar, transfer directly into another group at a precise insertion indicator, drop onto an edge to split, or drop onto a split panel center to join. The parent needs a position and a size."
+  importPath="@nebula/tint/window"
+  {usage}
+  {api}
+  anatomy="WindowLayer pairs a pure core/window split-tree and floating-geometry engine with a flat keyed view host. Every open view renders once; frame chrome, divider handles, insertion indicators, and docking previews sit in sibling fixed layers without creating a stacking context."
+  styling="Split panels and host areas use opaque --tint-surface, --tint-panel, and --tint-border tokens. Floating and side overlays use flat glass --tint-chrome tokens. Insertion lines and previews use restrained --tint-accent indicators."
+  accessibility="Every pointer docking action has a keyboard and Move-menu equivalent. On the Move button, arrow keys move a floating window and Shift with arrow keys resizes any window. Tabs use Left, Right, Home, End, Alt+Arrows to reorder, and Delete to close. Escape cancels any active drag. Hold Alt while dragging a floating window to skip snapping or pull an attached window away."
+  lifecycle="Views are keyed in deterministic item order and hidden with visibility: hidden + inert rather than unmounted. CodeMirror editors, live iframes, HTML5 video elements, and canvases retain their exact DOM nodes and runtime state across Float, Dock, Split, collapse, maximize, and named-layout restores."
+  qualification="Qualified across V0 pairwise prop contracts, V1 pointer/keyboard interaction sequences, V2 visual regression snapshots, V3 fast-check property tests (5,000+ generated operation sequences), V5 axe-core WCAG 2.2 AA & stress benchmarks, and V7 generated manifests."
+  ontology="Component contracts and M5 operations are exported via WINDOW_CAPABILITIES and indexed in generated components.json, capabilities.json, and llms.txt without introducing a parallel ontology registry."
+  migration={"Split trees use the domain-neutral primary leaf (PRIMARY_LEAF / onPrimary). Legacy serialized trees using { kind: 'stage' } and callers passing onStage remain read- and runtime-compatible."}
+>
   <div class="toolbar"><ViewMenu layouts={['float', 'dock', 'split']} value={mode} onChange={arrange} windows={items.map(({ id, title }) => ({ id, label: title, open: windowGroup(layout, id) !== undefined }))}
     onWindowChange={(id, open) => { layout = open ? openWindow(layout, id) : closeWindow(layout, id) }} /></div>
   <div class="demo">
@@ -77,24 +100,14 @@ let layout = $state.raw(openWindow(emptyWindowLayout(), 'notes'))
   </div>
 </DocPage>
 <WindowCompositionDemo />
-<section class="view-api" aria-labelledby="panel-group-demo">
-  <h2 id="panel-group-demo">PanelGroup</h2>
-  <p>Standalone tabbed panel container with horizontal icon/label tabs by default and configurable placement.</p>
-  <div class="panel-controls">
-    {#each ['top', 'bottom', 'left', 'right'] as place (place)}
-      <button type="button" class="tint-button" data-size="sm" data-variant={panelPlacement === place ? 'primary' : 'ghost'} onclick={() => { panelPlacement = place as WindowTabPlacement }}>{place}</button>
-    {/each}
-    {#each ['icon', 'label', 'both'] as style (style)}
-      <button type="button" class="tint-button" data-size="sm" data-variant={panelPresentation === style ? 'primary' : 'ghost'} onclick={() => { panelPresentation = style as WindowTabPresentation }}>{style}</button>
-    {/each}
-  </div>
-  <div class="panel-box">
-    <PanelGroup tabs={items} active={panelTab} placement={panelPlacement} presentation={panelPresentation} label="Panel group demo" onSelect={(id) => { panelTab = id }}>
-      {#snippet content(id)}<textarea aria-label={`Panel ${id}`} placeholder="Content survives tab switches"></textarea>{/snippet}
-    </PanelGroup>
-  </div>
+<section id="panel-group-playground" class="view-api" aria-labelledby="panel-group-demo">
+  <h2 id="panel-group-demo">PanelGroup interactive playground</h2>
+  <p>Standalone tabbed panel container driven by shared qualification fixtures. Inspect placement, presentation, overflow (up to 50 tabs), width, and theme — and copy the generated Svelte snippet. Also see <a href="#/components/patterns">Composition Patterns</a> for six complete application layouts.</p>
+  <PanelGroupPlayground />
+  <h3 class="sub-api">PanelGroup API</h3>
+  <dl>{#each panelGroupApi as row (row.prop)}<div><dt><code>{row.prop}</code> <code>{row.type}</code></dt><dd>{row.description}</dd></div>{/each}</dl>
 </section>
-<section class="view-api" aria-labelledby="view-menu-api">
+<section id="view-menu-api-section" class="view-api" aria-labelledby="view-menu-api">
   <h2 id="view-menu-api">ViewMenu</h2>
   <p>One button for the layout and the list of windows. Use it wherever a view has more than one layout.</p>
   <dl>{#each viewApi as row (row.prop)}<div><dt><code>{row.prop}</code> <code>{row.type}</code></dt><dd>{row.description}</dd></div>{/each}</dl>
@@ -127,7 +140,6 @@ let layout = $state.raw(openWindow(emptyWindowLayout(), 'notes'))
   .stage { position: relative; background: linear-gradient(135deg, var(--tint-accent-soft), var(--tint-panel)); }
   textarea { box-sizing: border-box; width: 100%; height: 100%; resize: none; border: 0; padding: var(--tint-space-3); background: transparent; color: inherit; font: inherit; }
   .view-api { padding: var(--tint-space-6); }
-  .panel-controls { display: flex; flex-wrap: wrap; gap: var(--tint-space-1); margin-bottom: var(--tint-space-2); }
-  .panel-box { height: 14rem; }
+  .sub-api { margin: var(--tint-space-5) 0 var(--tint-space-2); font-size: var(--tint-font-size-md); }
   dd { margin: 0 0 var(--tint-space-3); color: var(--tint-muted); }
 </style>
