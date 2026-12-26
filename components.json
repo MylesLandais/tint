@@ -4,18 +4,18 @@
   "version": "2026.1204.0",
   "coverage": {
     "publicSubpaths": 71,
-    "uniquePublicComponents": 239,
-    "withExtractedProps": 220,
-    "withDocsRoute": 239,
-    "withApiReference": 234,
+    "uniquePublicComponents": 240,
+    "withExtractedProps": 221,
+    "withDocsRoute": 240,
+    "withApiReference": 235,
     "withInteractivePlayground": 14,
-    "withAutomatedTests": 221,
+    "withAutomatedTests": 222,
     "withVisualBaseline": 3,
     "percentages": {
       "extractedProps": 92.1,
       "docsRoute": 100,
       "apiReference": 97.9,
-      "interactivePlayground": 5.9,
+      "interactivePlayground": 5.8,
       "automatedTests": 92.5,
       "visualBaseline": 1.3
     }
@@ -6457,12 +6457,70 @@
               "type": "string"
             }
           ]
+        },
+        {
+          "id": "tint.framebuffer.render-surface",
+          "name": "RenderSurface",
+          "source": "src/svelte/components/framebuffer/RenderSurface.svelte",
+          "props": [
+            {
+              "name": "source",
+              "optional": false,
+              "type": "RenderSurfaceSource | null"
+            },
+            {
+              "name": "interactive",
+              "optional": true,
+              "type": "boolean",
+              "default": "false"
+            },
+            {
+              "name": "fallbackSrc",
+              "optional": true,
+              "type": "string | null",
+              "default": "null"
+            },
+            {
+              "name": "alt",
+              "optional": true,
+              "type": "string",
+              "default": "'Live surface'"
+            },
+            {
+              "name": "ariaLabel",
+              "optional": true,
+              "type": "string",
+              "default": "alt"
+            },
+            {
+              "name": "emptyText",
+              "optional": true,
+              "type": "string",
+              "default": "'Waiting for video…'"
+            },
+            {
+              "name": "onInput",
+              "optional": true,
+              "type": "(event: RenderSurfaceInputEvent) => void"
+            },
+            {
+              "name": "onStatus",
+              "optional": true,
+              "type": "(status: string) => void"
+            },
+            {
+              "name": "class",
+              "optional": true,
+              "type": "string"
+            }
+          ]
         }
       ],
       "runtimeExports": [
         "createMockFrameSocket",
         "discoverWorkspaceSessions",
         "fetchWorkspaceSessions",
+        "projectSurfacePoint",
         "rgbaPresenter",
         "workspaceFrameUrl",
         "workspaceSessionIds"

@@ -1,5 +1,7 @@
 export { parseFrameEnvelope } from './protocol'
 export type { FrameEncoding, FrameMode, FrameEnvelope } from './protocol'
+export { projectSurfacePoint } from './surface'
+export type { RenderSurfaceInputEvent, RenderSurfaceSource, SurfaceRect } from './surface'
 export { rgbaPresenter } from './rgbaPresenter'
 export type { Presenter } from './rgbaPresenter'
 export { FramebufferStream } from './stream'

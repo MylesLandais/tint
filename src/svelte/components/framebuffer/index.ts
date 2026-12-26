@@ -1,5 +1,7 @@
 export { default as Framebuffer } from './Framebuffer.svelte'
-export type { FrameEncoding, FrameMode, FrameSocket } from '../../../core/framebuffer'
+export { default as RenderSurface } from './RenderSurface.svelte'
+export { projectSurfacePoint } from '../../../core/framebuffer'
+export type { FrameEncoding, FrameMode, FrameSocket, RenderSurfaceInputEvent, RenderSurfaceSource, SurfaceRect } from '../../../core/framebuffer'
 export { createMockFrameSocket, rgbaPresenter } from '../../../core/framebuffer'
 export type { Presenter } from '../../../core/framebuffer'
 export { workspaceSessionIds, workspaceFrameUrl, fetchWorkspaceSessions, discoverWorkspaceSessions } from '../../../core/framebuffer'

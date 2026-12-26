@@ -25,9 +25,9 @@
 
   function handleKeyDown(event: KeyboardEvent) {
     const intent = tileMapKeyIntent(document, player, event.key)
-    if (intent?.type === 'move') {
+    if (intent?.type === 'move' && onMove) {
       event.preventDefault()
-      if (intent.allowed) onMove?.(intent.direction)
+      if (intent.allowed) onMove(intent.direction)
     } else if (intent?.type === 'interact') onInteract?.()
     onKeyDown?.(event)
   }
@@ -38,7 +38,7 @@
 </button>
 
 <style>
-  .tile-map { display: block; max-width: 100%; overflow: auto; border: 1px solid var(--tint-border); border-radius: var(--tint-radius-lg); background: var(--tint-map-background, #000); padding: var(--tint-space-2); cursor: default; }
+  .tile-map { display: block; width: 100%; max-width: 100%; overflow: auto; border: 1px solid var(--tint-border); border-radius: var(--tint-radius-lg); background: var(--tint-map-background, #000); padding: var(--tint-space-2); cursor: default; }
   .tile-map:focus-visible { outline: var(--tint-focus-width) solid var(--tint-focus); outline-offset: var(--tint-focus-offset); }
-  canvas { display: block; width: 100%; min-width: 560px; height: auto; image-rendering: pixelated; }
+  canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; }
 </style>

@@ -41,14 +41,37 @@ export function renderTileMap(canvas: HTMLCanvasElement, document: TileMapDocume
     context.strokeStyle = 'rgba(20, 30, 35, .08)'
     context.strokeRect(left, top, document.tileSize, document.tileSize)
   }
+  if (document.path && document.path.length > 1) {
+    context.save()
+    context.strokeStyle = document.pathColor ?? '#eba015'
+    context.globalAlpha = 0.85
+    context.lineWidth = Math.max(2, document.tileSize * 0.22)
+    context.lineCap = 'round'
+    context.lineJoin = 'round'
+    context.beginPath()
+    document.path.forEach((step, index) => {
+      const cx = step.x * document.tileSize + document.tileSize / 2
+      const cy = step.y * document.tileSize + document.tileSize / 2
+      if (index === 0) context.moveTo(cx, cy)
+      else context.lineTo(cx, cy)
+    })
+    context.stroke()
+    context.restore()
+  }
   for (const entity of document.entities ?? []) {
     context.fillStyle = entity.color ?? (entity.kind === 'follower' ? '#e7873d' : '#5a4cc2')
     context.beginPath()
     context.arc(entity.x * document.tileSize + document.tileSize / 2, entity.y * document.tileSize + document.tileSize / 2, document.tileSize * .28, 0, Math.PI * 2)
     context.fill()
   }
+  const ts = document.tileSize
+  const pxPad = Math.max(1, Math.round(ts * 0.22))
+  const pyPad = Math.max(1, Math.round(ts * 0.16))
+  const pw = Math.max(2, ts - pxPad * 2)
+  const ph = Math.max(2, ts - pyPad * 2)
   context.fillStyle = '#5a4cc2'
-  context.fillRect(player.x * document.tileSize + 7, player.y * document.tileSize + 5, document.tileSize - 14, document.tileSize - 10)
+  context.fillRect(player.x * ts + pxPad, player.y * ts + pyPad, pw, ph)
+  const dot = Math.max(2, Math.round(ts * 0.16))
   context.fillStyle = '#fff'
-  context.fillRect(player.x * document.tileSize + 12, player.y * document.tileSize + 10, 4, 4)
+  context.fillRect(player.x * ts + Math.round((ts - dot) / 2), player.y * ts + Math.round((ts - dot) / 2), dot, dot)
 }

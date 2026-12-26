@@ -29,6 +29,10 @@ export type TileMapDocument = {
   height: number
   cells: readonly TileCell[]
   entities?: readonly TileEntity[]
+  /** Optional ordered waypoint path rendered over the tile grid (e.g. navigation or planned route). */
+  path?: readonly { x: number; y: number }[]
+  /** Optional stroke color for `path` overlay (defaults to neutral amber highlight). */
+  pathColor?: string
   spawn: { x: number; y: number }
   interaction?: { x: number; y: number; label: string }
 }
