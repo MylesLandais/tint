@@ -3,14 +3,14 @@ import { defaultKeymap, indentWithTab, history, historyKeymap } from '@codemirro
 import { StreamLanguage, syntaxHighlighting, HighlightStyle, bracketMatching, indentOnInput } from '@codemirror/language'
 import { lua } from '@codemirror/legacy-modes/mode/lua'
 import { lintKeymap } from '@codemirror/lint'
-import { unifiedMergeView } from '@codemirror/merge'
+import { getOriginalDoc, unifiedMergeView } from '@codemirror/merge'
 import { highlightSelectionMatches, search, searchKeymap } from '@codemirror/search'
 import { tags } from '@lezer/highlight'
 import { Annotation, Compartment, EditorState, Transaction, type Extension } from '@codemirror/state'
 import { EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter, drawSelection, tooltips } from '@codemirror/view'
 import { yCollab, yUndoManagerKeymap } from 'y-codemirror.next'
 import type { Text as ExternalText } from 'yjs'
-import { textChanges } from './merge'
+import { normalizeLineEndings, textChanges } from './merge'
 import type { CollabSession } from '../collab/types'
 import type { EditorPresence } from '../collab/editorPresence'
 
@@ -31,6 +31,7 @@ const externalValue = Annotation.define<boolean>()
 
 const hostExtensions = new Compartment()
 const reviewExtensions = new Compartment()
+const labelExtension = new Compartment()
 
 const tintHighlightStyle = HighlightStyle.define([
   { tag: tags.keyword, color: 'var(--tint-code-keyword)' },
@@ -106,7 +107,7 @@ export function createCodeEditorState({ session, presence, value, onValueChange,
         }
       }),
       EditorState.readOnly.of(readOnly),
-      EditorView.contentAttributes.of({ 'aria-label': label, spellcheck: 'false' }),
+      labelExtension.of(EditorView.contentAttributes.of({ 'aria-label': label, spellcheck: 'false' })),
       tintEditorTheme,
     ],
   })
@@ -119,9 +120,20 @@ export function mountCodeEditor(parent: HTMLElement, options: CodeEditorOptions)
 
 /** Apply a host replacement without reporting it as a user edit or local undo. */
 export function setCodeEditorValue(view: EditorView, value: string): void {
-  if (view.state.doc.toString() === value) return
-  view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: value },
+  const next = normalizeLineEndings(value)
+  if (view.state.doc.toString() === next) return
+  view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: next },
     annotations: [externalValue.of(true), Transaction.addToHistory.of(false)] })
+}
+
+/** Update the accessible label without remounting the editor or losing undo. */
+export function setCodeEditorLabel(view: EditorView, label: string): void {
+  view.dispatch({ effects: labelExtension.reconfigure(EditorView.contentAttributes.of({ 'aria-label': label, spellcheck: 'false' })) })
+}
+
+/** Read the current review's original document after per-change Keep actions, or null if not reviewing. */
+export function getCodeEditorOriginal(view: EditorView): string | null {
+  try { return getOriginalDoc(view.state).toString() } catch { return null }
 }
 
 /** Swap host extensions, such as a language connection, keeping text and undo. */

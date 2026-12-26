@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte'
-  import { mountCodeEditor, reviewCodeEditor, setCodeEditorExtensions, setCodeEditorValue, type CodeEditorView } from '../../../core/code-editor'
+  import { mountCodeEditor, reviewCodeEditor, setCodeEditorExtensions, setCodeEditorLabel, setCodeEditorValue, type CodeEditorView } from '../../../core/code-editor'
   import type { CodeEditorProps } from './types'
 
   let { session, value, onValueChange, presence, readOnly = false, label = 'Lua source editor', extensions, onSave, review = null, onView }: CodeEditorProps = $props()
@@ -17,9 +17,9 @@
 
   $effect(() => {
     if (!host) return
-    const parent = host, currentSession = activeSession, currentPresence = activePresence, currentReadOnly = activeReadOnly, currentLabel = activeLabel
+    const parent = host, currentSession = activeSession, currentPresence = activePresence, currentReadOnly = activeReadOnly
     const mounted = untrack(() => {
-      const shared = { readOnly: currentReadOnly, label: currentLabel, ...(onSave ? { onSave: () => onSave?.() } : {}) }
+      const shared = { readOnly: currentReadOnly, label: activeLabel, ...(onSave ? { onSave: () => onSave?.() } : {}) }
       return mountCodeEditor(parent, currentSession
         ? { session: currentSession, presence: currentPresence, ...shared }
         : { value: value ?? '', onValueChange: next => onValueChange?.(next), ...shared })
@@ -36,8 +36,9 @@
   $effect(() => {
     if (!session && view && value !== undefined) setCodeEditorValue(view, value)
   })
+  $effect(() => { if (view) setCodeEditorLabel(view, activeLabel) })
   // After the value, so a language connection opens with the current text.
-  $effect(() => { if (view && activeExtensions) setCodeEditorExtensions(view, activeExtensions) })
+  $effect(() => { if (view) setCodeEditorExtensions(view, activeExtensions ?? []) })
   $effect(() => {
     if (!view || !activeReview) return
     const reviewed = view

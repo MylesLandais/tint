@@ -1,7 +1,7 @@
 import { undo, undoDepth } from '@codemirror/commands'
 import { describe, expect, it, vi } from 'vitest'
 import { createCollabSession } from '../collab/createCollabSession'
-import { createCodeEditorState, editCodeEditor, mountCodeEditor, revealCodeEditorLine, reviewCodeEditor, setCodeEditorExtensions, setCodeEditorValue } from './editor'
+import { createCodeEditorState, editCodeEditor, getCodeEditorOriginal, mountCodeEditor, revealCodeEditorLine, reviewCodeEditor, setCodeEditorExtensions, setCodeEditorLabel, setCodeEditorValue } from './editor'
 import { mergeText } from './merge'
 import { EditorState } from '@codemirror/state'
 
@@ -96,6 +96,22 @@ describe('editing on behalf of an agent', () => {
     expect(host.querySelector('.cm-deletedChunk')).toBeNull()
     view.destroy(); host.remove()
   })
+  it('updates accessible label without losing undo and reads back the review original after Keep', () => {
+    const host = document.createElement('div'), onValueChange = vi.fn()
+    document.body.append(host)
+    const view = mountCodeEditor(host, { value: 'one\nTWO\nthree', onValueChange, label: 'old.lua source' })
+    view.dispatch({ changes: { from: 0, to: 3, insert: 'ONE' } })
+    setCodeEditorLabel(view, 'renamed.lua source')
+    expect(view.contentDOM).toHaveAttribute('aria-label', 'renamed.lua source')
+    expect(undoDepth(view.state)).toBe(1)
+    expect(getCodeEditorOriginal(view)).toBeNull()
+    reviewCodeEditor(view, { original: 'one\ntwo\nthree' })
+    expect(getCodeEditorOriginal(view)).toBe('one\ntwo\nthree')
+    const keepButtons = [...host.querySelectorAll('.cm-deletedChunk button')].filter((b) => b.textContent === 'Keep') as HTMLButtonElement[]
+    keepButtons[0]!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }))
+    expect(getCodeEditorOriginal(view)).toBe('ONE\nTWO\nthree')
+    view.destroy(); host.remove()
+  })
   it('swaps host extensions without losing undo', () => {
     const host = document.createElement('div')
     const view = mountCodeEditor(host, { value: 'a', onValueChange: vi.fn() })
@@ -112,6 +128,8 @@ describe('mergeText', () => {
     ['separate lines', 'A\nb\nc\nd\ne', 'a\nb\nc\nd\nE', 'A\nb\nc\nd\nE'],
     ['an insertion above an edit', 'new\na\nb\nc\nd\ne', 'a\nb\nc\nD\ne', 'new\na\nb\nc\nD\ne'],
     ['the same edit twice', 'a\nB\nc\nd\ne', 'a\nB\nc\nd\ne', 'a\nB\nc\nd\ne'],
+    ['shared hunk plus separate edit', 'a\nB\nc\nd\ne', 'a\nB\nc\nd\nE', 'a\nB\nc\nd\nE'],
+    ['CRLF inputs normalized to LF', 'A\r\nb\r\nc\r\nd\r\ne', 'a\nb\nc\nd\nE', 'A\nb\nc\nd\nE'],
     ['one side only', base, 'a\nb', 'a\nb'],
   ])('combines %s', (_, mine, theirs, text) => {
     expect(mergeText(base, mine, theirs)).toEqual({ text, conflict: false })

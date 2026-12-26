@@ -9,9 +9,9 @@ const mocks = vi.hoisted(() => {
     views.push(view)
     return view
   })
-  return { views, mount, sync: vi.fn(), extend: vi.fn(), review: vi.fn() }
+  return { views, mount, sync: vi.fn(), extend: vi.fn(), label: vi.fn(), review: vi.fn() }
 })
-vi.mock('../../../core/code-editor', () => ({ mountCodeEditor: mocks.mount, setCodeEditorValue: mocks.sync, setCodeEditorExtensions: mocks.extend, reviewCodeEditor: mocks.review }))
+vi.mock('../../../core/code-editor', () => ({ mountCodeEditor: mocks.mount, setCodeEditorValue: mocks.sync, setCodeEditorExtensions: mocks.extend, setCodeEditorLabel: mocks.label, reviewCodeEditor: mocks.review }))
 
 import CodeEditor from './CodeEditor.svelte'
 
@@ -31,14 +31,16 @@ describe('Svelte CodeEditor lifecycle', () => {
     unmount()
     expect(onView).toHaveBeenLastCalledWith(null)
   })
-  it('changes language support and review without rebuilding the editor', async () => {
+  it('changes language support, label and review without rebuilding the editor', async () => {
     const onValueChange = vi.fn(), extension: never[] = []
-    const { rerender, unmount } = render(CodeEditor, { value: 'text', onValueChange, review: null })
+    const { rerender, unmount } = render(CodeEditor, { value: 'text', onValueChange, label: 'old.lua', review: null })
     const count = mocks.mount.mock.calls.length, view = mocks.views.at(-1)
-    await rerender({ value: 'text', onValueChange, extensions: extension, review: { original: 'before' } })
+    await rerender({ value: 'text', onValueChange, label: 'renamed.lua', extensions: extension, review: { original: 'before' } })
+    expect(mocks.label).toHaveBeenLastCalledWith(view, 'renamed.lua')
     expect(mocks.extend).toHaveBeenLastCalledWith(view, extension)
     expect(mocks.review).toHaveBeenLastCalledWith(view, { original: 'before' })
-    await rerender({ value: 'text', onValueChange, extensions: extension, review: null })
+    await rerender({ value: 'text', onValueChange, label: 'renamed.lua', extensions: undefined, review: null })
+    expect(mocks.extend).toHaveBeenLastCalledWith(view, [])
     expect(mocks.review).toHaveBeenLastCalledWith(view, null)
     expect(mocks.mount.mock.calls.length).toBe(count)
     unmount()
