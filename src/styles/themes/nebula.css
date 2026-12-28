@@ -17,7 +17,7 @@
   --tint-on-accent: #12151d;
   --accent-strong: #aaa3ec;
   --on-accent-strong: #e8eaf3;
-  --tint-focus: var(--tint-accent);
+  --tint-focus: #aaa3ec;
   --tint-selection: #302e43;
 
   --tint-warning: #f1c21b;
