@@ -136,9 +136,17 @@
   gap: var(--tint-space-1);
 }
 
+.tint-text-field .bx--text-input__label-wrapper:has(.bx--visually-hidden) {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
 .tint-text-field .bx--label {
   color: var(--tint-ink);
-  font-size: 0.875rem;
+  font-size: var(--tint-font-size-sm);
   font-weight: 600;
 }
 
@@ -151,8 +159,8 @@
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  min-height: 2.75rem;
-  padding: 0.625rem 0.75rem;
+  min-height: var(--tint-control-lg);
+  padding: var(--tint-space-2) var(--tint-space-3);
   border: 1px solid var(--tint-border);
   border-radius: var(--tint-radius-sm);
   background: var(--tint-field);

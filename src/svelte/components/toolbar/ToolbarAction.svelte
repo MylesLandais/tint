@@ -87,6 +87,20 @@
     padding: 0 var(--tint-space-2);
   }
 
+  /* A saved view name can be longer than the entire pane. */
+  :global([data-tint-floating-toolbar][data-appearance='inline']) .toolbar-action.has-text {
+    max-width: 100%;
+    min-height: var(--tint-toolbar-target);
+    height: auto;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .toolbar-action.has-text[aria-pressed='true'] .action-text {
+    text-decoration: underline;
+    text-underline-offset: var(--tint-space-1);
+  }
+
   .toolbar-action:hover:not(:disabled) {
     background: var(--tint-surface);
     color: var(--tint-ink);

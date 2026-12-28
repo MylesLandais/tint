@@ -47,6 +47,21 @@ describe('TextField', () => {
     expect(onValueChange).toHaveBeenCalledWith('a@example.com')
   })
 
+  it('exposes a named combobox and clears stale list references when closed', async () => {
+    const { rerender } = render(TextField, {
+      id: 'query', label: 'Search media', hideLabel: true, value: '', onValueChange: vi.fn(),
+      combobox: { autocomplete: 'both', listId: 'results', activeId: 'first' },
+    })
+    const input = screen.getByRole('combobox', { name: 'Search media' })
+    expect(input).toHaveAttribute('aria-expanded', 'true')
+    expect(input).toHaveAttribute('aria-controls', 'results')
+    expect(input).toHaveAttribute('aria-activedescendant', 'first')
+    await rerender({ combobox: { autocomplete: 'both' } })
+    expect(input).toHaveAttribute('aria-expanded', 'false')
+    expect(input).not.toHaveAttribute('aria-controls')
+    expect(input).not.toHaveAttribute('aria-activedescendant')
+  })
+
   it('honors disabled state', () => {
     render(TextField, { id: 'name', label: 'Name', value: 'A', onValueChange: vi.fn(), disabled: true })
     expect(screen.getByRole('textbox', { name: 'Name' })).toBeDisabled()

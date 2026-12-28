@@ -75,3 +75,20 @@ a scenario before introducing a new abstraction. Update
 composition. Run `npm run docs:manifest` and `npm run docs:components`. The
 generator rejects references to missing routes or symbols. The guide assists
 development. Hosts still decide which actions users and agents may perform.
+
+## Fit controls in an existing pane
+
+Use `FloatingToolbar appearance="inline"` from `@nebula/tint/toolbar` when the
+parent already supplies the surface. Actions wrap at the pane edge. Arrow keys,
+Home and End move focus without triggering actions. Use `ToolbarAction` with
+`pressed` for an active filter and `expanded` for a disclosure. Set
+`preserveFocus={false}` for standalone controls. Keep the default for tools
+that should leave focus in an editor. Retain a visible text label for actions
+that transfer control.
+
+For server-ranked suggestions, use `TextField` from `@nebula/tint/form` with
+a label, `bind:ref` when restoring focus, and `combobox={{ autocomplete: 'list',
+listId, activeId }}`. Supply the listbox and active option IDs only while those
+nodes exist. The caller owns ranking, keyboard selection and cancellation.
+Use `hideLabel` only when the visible context identifies the field. Use
+`Typeahead` for a local list that Tint can filter itself.

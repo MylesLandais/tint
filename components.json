@@ -6212,6 +6212,23 @@
               "type": "string"
             },
             {
+              "name": "hideLabel",
+              "optional": true,
+              "type": "boolean",
+              "default": "false"
+            },
+            {
+              "name": "ref",
+              "optional": true,
+              "type": "HTMLInputElement | null",
+              "default": "$bindable(null)"
+            },
+            {
+              "name": "combobox",
+              "optional": true,
+              "type": "{ listId?: string; activeId?: string; autocomplete: 'list' | 'both' }"
+            },
+            {
               "name": "value",
               "optional": false,
               "type": "string"
@@ -13107,6 +13124,12 @@
               "optional": true,
               "type": "'horizontal' | 'vertical'",
               "default": "'horizontal'"
+            },
+            {
+              "name": "appearance",
+              "optional": true,
+              "type": "'floating' | 'inline'",
+              "default": "'floating'"
             },
             {
               "name": "anchor",

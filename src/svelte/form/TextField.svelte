@@ -7,6 +7,10 @@
     class?: string
     id: string
     label: string
+    hideLabel?: boolean
+    ref?: HTMLInputElement | null
+    /** The host owns asynchronous options, navigation and acceptance. Omit listId when closed. */
+    combobox?: { listId?: string; activeId?: string; autocomplete: 'list' | 'both' }
     value: string
     onValueChange: (value: string) => void
     description?: string
@@ -36,6 +40,9 @@
     class: className,
     id,
     label,
+    hideLabel = false,
+    ref = $bindable(null),
+    combobox,
     value,
     onValueChange,
     description,
@@ -78,6 +85,13 @@
     {disabled}
     readonly={readOnly}
     labelText={label}
+    {hideLabel}
+    bind:ref
+    role={combobox ? 'combobox' : undefined}
+    aria-autocomplete={combobox?.autocomplete}
+    aria-expanded={combobox ? Boolean(combobox.listId) : undefined}
+    aria-controls={combobox?.listId}
+    aria-activedescendant={combobox?.listId ? combobox.activeId : undefined}
     invalid={Boolean(error)}
     invalidText={error ?? ''}
     aria-describedby={describedBy}

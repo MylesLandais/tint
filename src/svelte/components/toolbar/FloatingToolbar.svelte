@@ -6,6 +6,8 @@
   type Props = {
     label: string
     orientation?: 'horizontal' | 'vertical'
+    /** Inline bars wrap inside existing chrome and add no floating surface. */
+    appearance?: 'floating' | 'inline'
     anchor?: ToolbarAnchor
     class?: string
     children: Snippet
@@ -15,6 +17,7 @@
     label,
     orientation = 'horizontal',
     anchor = 'none',
+    appearance = 'floating',
     class: className,
     children,
   }: Props = $props()
@@ -50,7 +53,8 @@
   aria-label={label}
   aria-orientation={orientation}
   data-tint-floating-toolbar=""
-  data-anchor={anchor}
+  data-appearance={appearance}
+  data-anchor={appearance === 'inline' ? 'none' : anchor}
   data-orientation={orientation}
   class={['floating-toolbar', className]}
 >
@@ -62,6 +66,16 @@
     display: inline-flex;
     align-items: center;
     gap: var(--tint-toolbar-gap);
+    pointer-events: auto;
+  }
+
+  .floating-toolbar[data-appearance='inline'] {
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .floating-toolbar[data-appearance='floating'] {
     padding: var(--tint-space-1);
     border: 1px solid var(--tint-border);
     border-radius: var(--tint-radius-md);
@@ -69,7 +83,6 @@
     backdrop-filter: blur(var(--tint-overlay-blur));
     -webkit-backdrop-filter: blur(var(--tint-overlay-blur));
     box-shadow: var(--tint-overlay-shadow) var(--tint-shadow-color);
-    pointer-events: auto;
     z-index: var(--tint-layer-tools);
   }
 
