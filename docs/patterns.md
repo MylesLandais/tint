@@ -89,6 +89,11 @@ activity. These are distinct states, and each needs its own visual treatment:
 Tint's `@nebula/tint/chat` (`ChatTool`, `ChatApproval`, `ChatArtifact`,
 `ChatReasoning`) implements most of this for conversational views.
 
+Keep a pending decision beside the agent reply. Give `ChatApproval` a short
+question and the exact requested action as plain text in the description.
+Preserve line breaks and let long commands wrap. Reserve the warning color
+for the indicator. Only the authorized reader gets decision buttons.
+
 ## Feed and associated channel (proposed)
 
 > **Status: proposed pattern.** It comes from the 2026-11-28 design sketch. No

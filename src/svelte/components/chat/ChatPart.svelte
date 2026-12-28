@@ -1,13 +1,15 @@
 <script lang="ts">
   import { onDestroy, untrack, type Snippet } from 'svelte'
   import type { HTMLAttributes } from 'svelte/elements'
-  import { AlertCircle, ArrowUpRight, FileText, Music2, RotateCcw, Wrench } from '@lucide/svelte'
+  import { AlertCircle, ArrowUpRight, FileText, Music2, RotateCcw, ShieldQuestion, Wrench } from '@lucide/svelte'
   import {
     chatJsonPreview, chatReadableSize, safeHref, stripBidi,
     type ChatArtifactPart, type ChatDocumentArtifactPart, type ChatDocumentData, type ChatCustomPart, type ChatId, type ChatImageItem, type ChatMessageAction,
     type ChatMessageActionPayload, type ChatMessageData, type ChatMessagePart, type ChatToolApprovalPayload,
   } from '../../../core/chat'
   import { createChatClipboard, type ChatCopyState } from '../../../core/chat/clipboard'
+  import Button from '../button/Button.svelte'
+  import TextAreaField from '../../form/TextAreaField.svelte'
   import HighlightedCode from '../code/HighlightedCode.svelte'
   import MediaPlayer from '../media/MediaPlayer.svelte'
   import ChatMediaLightbox from './ChatMediaLightbox.svelte'
@@ -17,6 +19,7 @@
   import ChatVideo from './ChatVideo.svelte'
   import type { ChatPartRenderer } from './types'
 
+  const approvalId = $props.id()
   type Part = ChatMessagePart<ChatCustomPart>
   let { part, message, renderPart, onAction, onToolApproval, onRetry,
     messageId, onDecision, onOpenDocument,
@@ -231,13 +234,24 @@
     {/if}
   </details>
 {:else if part.type === 'approval'}
-  <section {...rest} data-chat-part="approval" data-status={part.approval.status} class={['rounded-xl border border-tint-warning/35 bg-tint-warning-soft p-4', className, legacyClassName]}>
-    <h4 class="m-0 text-sm font-semibold text-tint-warning-ink">{part.approval.title}</h4>
-    {#if part.approval.description}<p class="mt-1 text-sm leading-6 text-tint-warning-ink">{part.approval.description}</p>{/if}
+  <section {...rest} data-chat-part="approval" data-status={part.approval.status} class={['approval', className, legacyClassName]}>
+    <div class="request">
+      <h4>{#if part.approval.status === 'pending'}<ShieldQuestion size={16} aria-hidden="true" />{/if}{part.approval.title}</h4>
+      {#if part.approval.description}<p>{part.approval.description}</p>{/if}
+    </div>
     {#if part.approval.status === 'pending'}
-      {#if part.approval.allowReason}<label class="mt-3 block text-xs font-medium text-tint-warning-ink">Optional note<textarea rows="2" value={reason} oninput={(event) => { reason = event.currentTarget.value }} class="mt-1.5 w-full rounded-lg border border-tint-warning/35 bg-tint-panel px-3 py-2 text-sm text-tint-ink"></textarea></label>{/if}
-      <div class="mt-3 flex justify-end gap-2"><button type="button" onclick={() => decision(false)} class="rounded-lg border border-tint-warning/45 bg-tint-panel px-3 py-2 text-xs font-semibold">{part.approval.denyLabel ?? 'Deny'}</button><button type="button" onclick={() => decision(true)} class="rounded-lg bg-tint-accent px-3 py-2 text-xs font-semibold text-tint-on-accent">{part.approval.approveLabel ?? 'Approve'}</button></div>
-    {:else}<p class="mt-3 text-xs font-medium text-tint-warning-ink">{part.approval.status === 'approved' ? 'Approved' : 'Denied'}</p>{/if}
+      {#if part.approval.allowReason}
+        <div class="note">
+          <TextAreaField id={approvalId} label="Optional note" rows={2} value={reason} onValueChange={(value) => reason = value} />
+        </div>
+      {/if}
+      <div class="decisions">
+        <Button size="sm" variant="secondary" onclick={() => decision(false)}>{part.approval.denyLabel ?? 'Deny'}</Button>
+        <Button size="sm" variant="primary" onclick={() => decision(true)}>{part.approval.approveLabel ?? 'Approve'}</Button>
+      </div>
+    {:else}
+      <span>{part.approval.status === 'approved' ? 'Approved' : 'Denied'}</span>
+    {/if}
   </section>
 {:else if part.type === 'artifact'}
   {#if isDocument(part)}
@@ -271,6 +285,27 @@
 </svelte:boundary>
 
 <style>
+  .approval {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--tint-space-3);
+    max-inline-size: 42rem;
+    padding: var(--tint-space-3);
+    border: 1px solid var(--tint-border);
+    border-radius: var(--tint-radius-md);
+    background: var(--tint-surface);
+    color: var(--tint-ink);
+    font-size: var(--tint-font-size-sm);
+    overflow-wrap: anywhere;
+  }
+  .request { flex: 1 1 15rem; min-inline-size: 0; }
+  .request h4 { display: flex; align-items: center; gap: var(--tint-space-2); margin: 0; font: inherit; font-weight: 600; }
+  .request :global(svg) { flex: none; color: var(--tint-warning-ink); }
+  .request p { margin: var(--tint-space-1) 0 0; white-space: pre-wrap; font-family: var(--font-mono); font-size: var(--tint-font-size-xs); }
+  .note { flex: 1 0 100%; min-inline-size: 0; }
+  .decisions { display: flex; flex-wrap: wrap; gap: var(--tint-space-2); margin-inline-start: auto; }
+  .decisions :global(.tint-button) { white-space: normal; height: auto; overflow-wrap: anywhere; }
   pre { max-width: 100%; overflow-x: auto; overflow-wrap: anywhere; white-space: pre-wrap; }
   h5 { margin: 0 0 .375rem; color: var(--tint-muted); font-size: .6875rem; text-transform: uppercase; }
   button:focus-visible, summary:focus-visible, a:focus-visible { outline: 2px solid var(--tint-accent); outline-offset: 2px; }
