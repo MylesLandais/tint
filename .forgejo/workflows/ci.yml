@@ -18,6 +18,9 @@ jobs:
 
       - run: npm ci
 
+      - name: Check generated design contracts
+        run: node scripts/component-manifest.mjs --check
+
       - name: Lint
         run: npm run lint
 

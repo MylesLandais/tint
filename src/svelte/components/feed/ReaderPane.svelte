@@ -106,7 +106,7 @@
 
 <style>
   .reader-pane { position: relative; display: flex; height: 100%; min-height: 0; min-width: 0; flex-direction: column; overflow: hidden; border: 1px solid var(--tint-border); border-radius: var(--tint-radius-lg); background: var(--tint-panel); }
-  header { position: sticky; top: 0; z-index: 10; flex: none; border-bottom: 1px solid var(--tint-border); background: var(--tint-panel); padding: var(--tint-space-3) var(--tint-space-4); }
+  header { position: sticky; top: 0; z-index: var(--tint-layer-heading); flex: none; border-bottom: 1px solid var(--tint-border); background: var(--tint-panel); padding: var(--tint-space-3) var(--tint-space-4); }
   
   .automation-section { flex: none; border-bottom: 1px solid var(--tint-border); }
   .automation-bar { flex: none; display: flex; flex-direction: column; gap: 0.5rem; padding: 0.625rem 1rem; border-bottom: 1px solid var(--tint-border); background: var(--tint-surface); font-size: var(--tint-font-size-xs); }
@@ -139,7 +139,7 @@
   .download-meta { display: flex; justify-content: space-between; font-size: 0.6875rem; color: var(--tint-muted); font-variant-numeric: tabular-nums; }
 
   .scroll { position: relative; min-height: 0; flex: 1; overflow: auto; }
-  .body { position: relative; z-index: 0; padding: var(--tint-space-4); color: var(--tint-ink); font-size: var(--tint-font-size-sm); line-height: 1.75; }
+  .body { position: relative; z-index: var(--tint-layer-base); padding: var(--tint-space-4); color: var(--tint-ink); font-size: var(--tint-font-size-sm); line-height: 1.75; }
   code { font-family: var(--font-mono, monospace); font-size: 0.9em; padding: 0.1rem 0.25rem; background: var(--tint-panel); border-radius: 3px; }
   @media (prefers-reduced-motion: reduce) { .status-pulse { animation: none; } .download-fill { transition: none; } }
 </style>

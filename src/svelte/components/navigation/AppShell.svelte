@@ -122,7 +122,7 @@
 
 <style>
   .tint-app-shell { container-type: inline-size; position: relative; min-width: 0; min-height: 100dvh; overflow-x: clip; background: var(--tint-bg); color: var(--tint-ink); }
-  .shell-header { position: sticky; top: 0; z-index: 30; display: flex; min-height: 3.5rem; align-items: center; gap: var(--tint-space-3); border-bottom: 1px solid var(--tint-border); background: var(--tint-panel); padding: 0 var(--tint-space-4); }
+  .shell-header { position: sticky; top: 0; z-index: var(--tint-layer-shell-header); display: flex; min-height: 3.5rem; align-items: center; gap: var(--tint-space-3); border-bottom: 1px solid var(--tint-border); background: var(--tint-panel); padding: 0 var(--tint-space-4); }
   .sidebar-toggle { display: inline-flex; width: 2.25rem; height: 2.25rem; flex: none; align-items: center; justify-content: center; border: 0; border-radius: var(--tint-radius-sm); background: transparent; color: var(--tint-ink); cursor: pointer; font: inherit; font-size: 1.25rem; line-height: 1; }
   .sidebar-toggle:hover { background: var(--tint-surface); }
   button:focus-visible { outline: var(--tint-focus-width) solid var(--tint-focus); outline-offset: var(--tint-focus-offset); }
@@ -131,8 +131,8 @@
   .search { display: none; min-width: 0; flex: 1; }
   .actions { display: flex; align-items: center; gap: var(--tint-space-2); }
   .shell-layout { display: grid; min-height: calc(100dvh - 3.5rem); grid-template-columns: minmax(0, 1fr); }
-  .backdrop { position: absolute; z-index: 20; inset: 3.5rem 0 0; width: 100%; border: 0; background: color-mix(in srgb, var(--tint-ink) 40%, transparent); cursor: pointer; }
-  .sidebar { position: absolute; z-index: 21; top: 3.5rem; bottom: 0; left: 0; width: min(18rem, 100%); min-width: 0; overflow: auto; border-right: 1px solid var(--tint-border); background: var(--tint-panel); padding: var(--tint-space-3); transform: translateX(-100%); visibility: hidden; transition: transform var(--tint-motion-base) var(--tint-ease), visibility var(--tint-motion-base); }
+  .backdrop { position: absolute; z-index: var(--tint-layer-backdrop); inset: 3.5rem 0 0; width: 100%; border: 0; background: color-mix(in srgb, var(--tint-ink) 40%, transparent); cursor: pointer; }
+  .sidebar { position: absolute; z-index: var(--tint-layer-navigation); top: 3.5rem; bottom: 0; left: 0; width: min(18rem, 100%); min-width: 0; overflow: auto; border-right: 1px solid var(--tint-border); background: var(--tint-panel); padding: var(--tint-space-3); transform: translateX(-100%); visibility: hidden; transition: transform var(--tint-motion-base) var(--tint-ease), visibility var(--tint-motion-base); }
   .sidebar[data-open] { transform: translateX(0); visibility: visible; }
   .main { min-width: 0; }
   .breadcrumbs { border-bottom: 1px solid var(--tint-border); padding: var(--tint-space-2) var(--tint-space-4); }

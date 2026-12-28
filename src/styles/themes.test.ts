@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { globSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
@@ -128,6 +128,21 @@ function resolveColor(value: string, scheme: Scheme): string {
 }
 
 describe('theme contract', () => {
+  it('keeps fixed paint order on declared layers in Svelte and shared CSS', () => {
+    const offenders: string[] = []
+    const known = unthemedTokens()
+    for (const file of globSync(['svelte/**/*.svelte', 'svelte/**/*.css', 'styles/**/*.css'], { cwd: SRC })) {
+      const source = readFileSync(join(SRC, file), 'utf8')
+      for (const [index, line] of source.split('\n').entries()) {
+        if (/\bz-index\s*:\s*-?\d|\bz-(?:\[)?-?\d/.test(line)) offenders.push(file + ':' + (index + 1))
+        for (const [, token] of line.matchAll(/var\(--tint-(layer-[\w-]+)/g)) {
+          if (!known.has(token!)) offenders.push(file + ': ' + token)
+        }
+      }
+    }
+    expect(offenders).toEqual([])
+  })
+
   it('ships more than one theme to compare', () => {
     expect(THEME_FILES.length).toBeGreaterThan(1)
   })

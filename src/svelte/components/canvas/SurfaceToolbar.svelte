@@ -192,9 +192,9 @@
 
   .top-left-cluster {
     position: absolute;
-    top: 0.75rem;
-    left: 0.75rem;
-    z-index: 18;
+    top: var(--tint-viewport-inset);
+    left: var(--tint-viewport-inset);
+    z-index: var(--tint-layer-hint);
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -226,14 +226,14 @@
     padding: 0 0.6rem;
     border: 1px solid var(--tint-accent);
     border-radius: var(--tint-radius-md);
-    background: color-mix(in srgb, var(--tint-panel) 92%, transparent);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background: color-mix(in srgb, var(--tint-panel) var(--tint-overlay-opacity), transparent);
+    backdrop-filter: blur(var(--tint-overlay-blur));
+    -webkit-backdrop-filter: blur(var(--tint-overlay-blur));
     color: var(--tint-ink);
     font: inherit;
     font-size: var(--tint-font-size-xs);
     cursor: pointer;
-    box-shadow: 0 6px 18px var(--tint-shadow-color);
+    box-shadow: var(--tint-overlay-shadow) var(--tint-shadow-color);
   }
 
   .active-chip:hover {
@@ -256,10 +256,10 @@
     padding: 0.45rem;
     border: 1px solid var(--tint-border);
     border-radius: var(--tint-radius-md);
-    background: color-mix(in srgb, var(--tint-panel) 95%, transparent);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    box-shadow: 0 12px 28px var(--tint-shadow-color);
+    background: color-mix(in srgb, var(--tint-panel) var(--tint-overlay-opacity), transparent);
+    backdrop-filter: blur(var(--tint-overlay-blur));
+    -webkit-backdrop-filter: blur(var(--tint-overlay-blur));
+    box-shadow: var(--tint-overlay-shadow) var(--tint-shadow-color);
     pointer-events: auto;
   }
 

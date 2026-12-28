@@ -22,6 +22,6 @@ export default defineConfig({
     command: 'npm run build && npm run preview',
     url: 'http://127.0.0.1:45174',
     reuseExistingServer: false,
-    timeout: 90_000,
+    timeout: 300_000,
   },
 })

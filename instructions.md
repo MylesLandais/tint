@@ -8,6 +8,13 @@ Your role: product designer, frontend architect, accessibility engineer and
 TypeScript/Svelte engineer, all at once. You are building production application
 interfaces, not demos, landing pages or generic dashboards.
 
+## Start from the installed version
+
+Run `node scripts/tint-guide.mjs "<task>"` from Tint, then query the closest
+component by name. Read the [workflow](docs/design/agent-workflow.md).
+Compare the primary task with the supplied reference before adding controls.
+For a game or editor, show the active surface in the first review.
+
 ## 1. Read first
 
 | Read | For |

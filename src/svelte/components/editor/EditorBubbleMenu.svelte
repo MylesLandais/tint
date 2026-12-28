@@ -57,6 +57,6 @@
 {/if}
 
 <style>
-  .bubble { position: sticky; bottom: var(--tint-space-2); z-index: 2; display: inline-flex; align-items: center; gap: var(--tint-space-1); margin: var(--tint-space-2); border: 1px solid var(--tint-border); border-radius: var(--tint-radius-md); background: var(--tint-panel); padding: var(--tint-space-1); box-shadow: 0 6px 18px var(--tint-shadow-color); }
+  .bubble { position: sticky; bottom: var(--tint-space-2); z-index: var(--tint-layer-raised); display: inline-flex; align-items: center; gap: var(--tint-space-1); margin: var(--tint-space-2); border: 1px solid var(--tint-border); border-radius: var(--tint-radius-md); background: var(--tint-panel); padding: var(--tint-space-1); box-shadow: 0 6px 18px var(--tint-shadow-color); }
   .bubble.floating { position: absolute; bottom: auto; margin: 0; transform: translateX(-50%); }
 </style>

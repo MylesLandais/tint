@@ -25,3 +25,38 @@ export function positionOverlay(
     side,
   }
 }
+
+/** Place a label or preview in viewport-local pixels. Try the preferred side,
+ * its opposite, then the other axis. A null result means use the inspector.
+ * Never hide the anchor or another reserved rectangle to force a fit. */
+export function placeCanvasOverlay(
+  anchor: Rect,
+  overlay: Size,
+  viewport: Size,
+  reserved: readonly Rect[] = [],
+  preferred: OverlaySide = 'bottom',
+  gap = 8,
+): Rect | null {
+  const validSize = ({ width, height }: Size) =>
+    Number.isFinite(width) && Number.isFinite(height) && width > 0 && height > 0
+  if (!validSize(viewport) || !validSize(overlay) || !Number.isFinite(gap) || gap < 0 ||
+      overlay.width + 2 * gap > viewport.width || overlay.height + 2 * gap > viewport.height) return null
+
+  const obstacles = [anchor, ...reserved]
+  if (obstacles.some(r => ![r.left, r.right, r.top, r.bottom].every(Number.isFinite) ||
+      r.left > r.right || r.top > r.bottom)) return null
+  if (anchor.right < 0 || anchor.left > viewport.width || anchor.bottom < 0 || anchor.top > viewport.height) return null
+
+  const opposite = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' } as const
+  const cross = preferred === 'top' || preferred === 'bottom' ? 'right' : 'bottom'
+  for (const side of [preferred, opposite[preferred], cross, opposite[cross]] as const) {
+    const { left, top } = positionOverlay(anchor, overlay, viewport, side, gap, gap)
+    const right = left + overlay.width
+    const bottom = top + overlay.height
+    if (obstacles.every(r => right + gap <= r.left || left >= r.right + gap ||
+      bottom + gap <= r.top || top >= r.bottom + gap)) {
+      return { ...overlay, left, top, right, bottom }
+    }
+  }
+  return null
+}

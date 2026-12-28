@@ -377,24 +377,27 @@
   [data-table].virtual { overflow-y: auto; }
   table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--tint-font-size-sm); }
   caption { padding: var(--tint-space-2) var(--tint-space-3); color: var(--tint-muted); text-align: left; }
-  thead { position: sticky; top: 0; z-index: 4; background: var(--tint-surface); }
+  thead { position: sticky; top: 0; z-index: var(--tint-layer-sticky); background: var(--tint-surface); }
   th, td { box-sizing: border-box; border-bottom: 1px solid var(--tint-border); padding: var(--tint-space-2) var(--tint-space-3); text-align: left; vertical-align: middle; }
+  [data-density='compact'] tbody tr[data-row-id] > :is(th, td):not(.gutter) { padding-block: var(--tint-cell-compact); }
+  [data-density='comfortable'] tbody tr[data-row-id] > :is(th, td):not(.gutter) { padding-block: var(--tint-cell-normal); }
+  [data-density='spacious'] tbody tr[data-row-id] > :is(th, td):not(.gutter) { padding-block: var(--tint-cell-comfortable); }
   th { position: relative; color: var(--tint-muted); font-weight: 500; }
   tbody th { color: var(--tint-ink); }
   tr[data-selected] { background: var(--tint-accent-soft); }
   tr[data-active] { box-shadow: inset 3px 0 var(--tint-accent); }
   tr[data-row-id]:focus-visible { outline: var(--tint-focus-width) solid var(--tint-focus); outline-offset: -2px; }
   tbody tr:not(.spacer):hover { background: var(--tint-accent-soft); }
-  [data-density='compact'] tbody tr[data-row-id] { height: 1.75rem; }
-  [data-density='comfortable'] tbody tr[data-row-id] { height: 2.5rem; }
-  [data-density='spacious'] tbody tr[data-row-id] { height: 3.25rem; }
+  [data-density='compact'] tbody tr[data-row-id] { height: var(--tint-row-compact); }
+  [data-density='comfortable'] tbody tr[data-row-id] { height: var(--tint-row-normal); }
+  [data-density='spacious'] tbody tr[data-row-id] { height: var(--tint-row-comfortable); }
   .gutter { width: 2.75rem; padding: 0 var(--tint-space-2); }
-  .select-head, .select-cell { position: sticky; left: 0; z-index: 3; background: var(--tint-panel); }
-  .select-head { z-index: 5; background: var(--tint-surface); }
+  .select-head, .select-cell { position: sticky; left: 0; z-index: var(--tint-layer-selection-cell); background: var(--tint-panel); }
+  .select-head { z-index: var(--tint-layer-pinned); background: var(--tint-surface); }
   .check-hit { display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; cursor: pointer; }
   input[type='checkbox'] { accent-color: var(--tint-accent); }
-  .pinned { position: sticky; z-index: 2; background: var(--tint-panel); box-shadow: inset -1px 0 var(--tint-border); }
-  thead .pinned { z-index: 5; background: var(--tint-surface); }
+  .pinned { position: sticky; z-index: var(--tint-layer-raised); background: var(--tint-panel); box-shadow: inset -1px 0 var(--tint-border); }
+  thead .pinned { z-index: var(--tint-layer-pinned); background: var(--tint-surface); }
   .end { text-align: right; }
   .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
   .sort, .expand, .open-row, .delete-row, .editable, .create-row button, .query-selection button { border: 0; background: transparent; color: inherit; cursor: pointer; font: inherit; }
@@ -409,7 +412,7 @@
   .delete-row { color: var(--tint-danger-ink); }
   [data-edit-input] { min-width: 0; border: 1px solid var(--tint-accent); border-radius: var(--tint-radius-sm); background: var(--tint-panel); color: var(--tint-ink); padding: var(--tint-space-1); font: inherit; }
   .detail { background: var(--tint-surface); }
-  .resize-column, .resize-row { position: absolute; z-index: 8; opacity: 0; }
+  .resize-column, .resize-row { position: absolute; z-index: var(--tint-layer-resize); opacity: 0; }
   .resize-column { top: 0; right: -4px; bottom: 0; width: 8px; cursor: col-resize; }
   .resize-row { right: 0; bottom: -4px; left: 0; height: 8px; cursor: row-resize; }
   .resize-column:hover, .resize-column:focus-visible, .resize-row:hover, .resize-row:focus-visible { opacity: 1; background: var(--tint-accent-soft); }

@@ -885,7 +885,7 @@
   .map-stage:focus-visible::after {
     content: '+';
     position: absolute;
-    z-index: 10;
+    z-index: var(--tint-layer-cursor);
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
@@ -926,7 +926,7 @@
   .overlay-svg {
     position: absolute;
     inset: 0;
-    z-index: 6;
+    z-index: var(--tint-layer-drawing);
     display: block;
     width: 100%;
     height: 100%;
@@ -939,7 +939,7 @@
   .markers-layer {
     position: absolute;
     inset: 0;
-    z-index: 8;
+    z-index: var(--tint-layer-marker);
     pointer-events: none;
   }
   .pin {
@@ -994,7 +994,7 @@
     background: var(--tint-danger);
   }
   .pin[data-selected] {
-    z-index: 12;
+    z-index: var(--tint-layer-selection);
     box-shadow: 0 0 0 3px var(--tint-focus), 0 4px 12px var(--tint-shadow-color);
   }
   .pin:focus-visible {
@@ -1034,7 +1034,7 @@
   .fatal-overlay {
     position: absolute;
     inset: 0;
-    z-index: 15;
+    z-index: var(--tint-layer-error);
     display: grid;
     place-content: center;
     justify-items: center;
@@ -1063,9 +1063,9 @@
   }
   .status-bar {
     position: absolute;
-    top: 0.75rem;
-    right: 0.75rem;
-    z-index: 16;
+    top: var(--tint-viewport-inset);
+    right: var(--tint-viewport-inset);
+    z-index: var(--tint-layer-tools);
     display: inline-flex;
     flex-wrap: wrap;
     align-items: center;
@@ -1074,10 +1074,10 @@
     padding: 0.32rem 0.65rem;
     border: 1px solid var(--tint-border);
     border-radius: var(--tint-radius-md);
-    background: color-mix(in srgb, var(--tint-panel) 90%, transparent);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    box-shadow: 0 6px 18px var(--tint-shadow-color);
+    background: color-mix(in srgb, var(--tint-panel) var(--tint-overlay-opacity), transparent);
+    backdrop-filter: blur(var(--tint-overlay-blur));
+    -webkit-backdrop-filter: blur(var(--tint-overlay-blur));
+    box-shadow: var(--tint-overlay-shadow) var(--tint-shadow-color);
     color: var(--tint-muted);
     font-size: 0.7rem;
   }
@@ -1111,20 +1111,20 @@
   .source-details {
     position: absolute;
     top: 3.2rem;
-    right: 0.75rem;
+    right: var(--tint-viewport-inset);
     width: min(30rem, calc(100% - 1.5rem));
-    z-index: 19;
+    z-index: var(--tint-layer-search);
     max-height: 16rem;
     overflow-y: auto;
     padding: 0.75rem 0.85rem;
     border: 1px solid var(--tint-border-strong);
     border-radius: var(--tint-radius-md);
-    background: color-mix(in srgb, var(--tint-panel) 96%, transparent);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background: color-mix(in srgb, var(--tint-panel) var(--tint-overlay-opacity), transparent);
+    backdrop-filter: blur(var(--tint-overlay-blur));
+    -webkit-backdrop-filter: blur(var(--tint-overlay-blur));
     color: var(--tint-ink);
     font-size: 0.72rem;
-    box-shadow: 0 12px 28px var(--tint-shadow-color);
+    box-shadow: var(--tint-overlay-shadow) var(--tint-shadow-color);
   }
   .source-details dl {
     margin: 0;
@@ -1171,7 +1171,7 @@
     transform: translate(-50%, -50%);
     pointer-events: none;
     box-shadow: 0 0 0 6px color-mix(in srgb, var(--tint-accent) 24%, transparent);
-    z-index: 12;
+    z-index: var(--tint-layer-selection);
   }
   .cluster-pin {
     position: absolute;
@@ -1194,7 +1194,7 @@
     cursor: pointer;
     box-shadow: 0 3px 10px var(--tint-shadow-color), 0 0 0 3px color-mix(in srgb, var(--cluster-color, var(--tint-accent)) 28%, transparent);
     transition: transform var(--tint-motion-fast) var(--tint-ease), box-shadow var(--tint-motion-fast) var(--tint-ease);
-    z-index: 9;
+    z-index: var(--tint-layer-cluster);
   }
   .cluster-pin[data-size='md'] {
     width: 2.05rem;
@@ -1209,7 +1209,7 @@
   .cluster-pin:hover,
   .cluster-pin:focus-visible {
     transform: translate(-50%, -50%) scale(1.1);
-    z-index: 13;
+    z-index: var(--tint-layer-hover);
     outline: none;
     box-shadow: 0 5px 16px var(--tint-shadow-color), 0 0 0 4px color-mix(in srgb, var(--tint-accent) 45%, transparent);
   }

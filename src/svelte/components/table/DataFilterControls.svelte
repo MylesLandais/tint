@@ -122,7 +122,7 @@
   [data-filter-label] { color: var(--tint-muted); font-size: 0.625rem; font-weight: 600; }
   .add-wrap { position: relative; }
   .add-trigger { min-height: 2rem; border: 1px solid var(--tint-border); border-radius: var(--tint-radius-sm); background: var(--tint-panel); padding: 0 var(--tint-space-2); color: var(--tint-muted); font-size: var(--tint-font-size-xs); }
-  .add-form { position: absolute; top: calc(100% + 0.375rem); left: 0; z-index: 30; display: grid; width: 18rem; gap: var(--tint-space-2); border: 1px solid var(--tint-border); border-radius: var(--tint-radius-md); background: var(--tint-panel); padding: var(--tint-space-3); box-shadow: 0 1rem 3rem var(--tint-shadow-color); }
+  .add-form { position: absolute; top: calc(100% + 0.375rem); left: 0; z-index: var(--tint-layer-local-menu); display: grid; width: 18rem; gap: var(--tint-space-2); border: 1px solid var(--tint-border); border-radius: var(--tint-radius-md); background: var(--tint-panel); padding: var(--tint-space-3); box-shadow: 0 1rem 3rem var(--tint-shadow-color); }
   .add-form label { display: grid; gap: var(--tint-space-1); color: var(--tint-muted); font-size: var(--tint-font-size-xs); }
   .add-form select, .add-form input { min-height: 2.25rem; border: 1px solid var(--tint-border); border-radius: var(--tint-radius-sm); background: var(--tint-surface); padding: 0 var(--tint-space-2); color: var(--tint-ink); }
   .apply { min-height: 2.25rem; border: 0; border-radius: var(--tint-radius-sm); background: var(--tint-accent); color: var(--tint-on-accent); font-size: var(--tint-font-size-xs); font-weight: 600; }

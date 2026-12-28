@@ -4,6 +4,16 @@ Tint is a Svelte 5 component library for media, chat, editing, data, and Workspa
 
 The [live docs](src/docs/svelte/routes.ts) cover component APIs and examples. The root package export and component subpaths expose Svelte components; `@nebula/tint/client` and `@nebula/tint/collab` expose plain TypeScript contracts and runtimes.
 
+## Find a composition
+
+Run `npm run guide -- "multiplayer card game"` for imports and visual checks,
+`npm run guide -- WorkspaceLayout` for props or `npm run guide -- --tint-layer`
+for token names. Open `#/components/immersive` in the docs to try the
+[map and inspector](src/docs/ImmersiveDoc.svelte). The
+[developer workflow](docs/design/agent-workflow.md) covers installed packages,
+machine-readable output and the [tabletop review](eval/scenarios/immersive.md).
+Run `npm run design:check` to check token and inventory drift.
+
 ## Design system
 
 Tint is the authoritative home of the Nebula frontend design system. Consumers

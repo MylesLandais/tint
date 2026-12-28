@@ -135,7 +135,7 @@
 {/if}
 
 <style>
-  .tint-context-menu { position: fixed; z-index: 1000; min-width: 11rem; max-width: min(22rem, calc(100vw - 1rem)); max-height: min(26rem, calc(100vh - 1rem)); overflow: auto; border: 1px solid var(--tint-border); border-radius: var(--tint-radius-sm); padding: var(--tint-space-1) 0; background: var(--tint-panel); color: var(--tint-ink); box-shadow: 0 12px 24px -6px var(--tint-shadow-color); outline: none; }
+  .tint-context-menu { position: fixed; z-index: var(--tint-layer-portal); min-width: 11rem; max-width: min(22rem, calc(100vw - 1rem)); max-height: min(26rem, calc(100vh - 1rem)); overflow: auto; border: 1px solid var(--tint-border); border-radius: var(--tint-radius-sm); padding: var(--tint-space-1) 0; background: var(--tint-panel); color: var(--tint-ink); box-shadow: 0 12px 24px -6px var(--tint-shadow-color); outline: none; }
   .tint-context-menu button[role='menuitem'] { display: block; width: 100%; border: 0; padding: var(--tint-space-2) var(--tint-space-3); background: transparent; color: inherit; font: inherit; font-size: var(--tint-font-size-sm); text-align: left; cursor: default; }
   .tint-context-menu button[role='menuitem']:is(:hover, :focus-visible) { background: var(--tint-accent-soft); outline: none; }
   .tint-context-menu button[role='menuitem']:focus-visible { outline: var(--tint-focus-width) solid var(--tint-focus); outline-offset: calc(var(--tint-focus-width) * -1); }

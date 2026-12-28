@@ -142,6 +142,7 @@ How to add a component: [CONTRIBUTING.md](CONTRIBUTING.md). Design rules:
 - `#/components/dependency-graph`: Dependency Graph
 - `#/components/feed-automation`: Feed Automation & Queue
 - `#/components/form-fields`: Form Fields
+- `#/components/immersive`: Immersive Workspace
 - `#/components/patterns`: Composition Patterns
 - `#/components/roleplay-forms`: Roleplay Forms
 

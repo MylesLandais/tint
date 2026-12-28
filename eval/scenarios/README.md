@@ -30,6 +30,8 @@ Each runs in light and dark themes.
 | FE-016 | Live feed updates without disturbing the reader | Insertion, announcement, scroll stability | `feed` |
 | FE-017 | Humans and agents discussing a feed item | Authorship distinction, execution state | `chat`, `feed` |
 | FE-018 | Search across surfaces and graph retrieval | Permission-aware results across source and discussion | `shell`, `graph` |
+| FE-019 | [Card table](immersive.md) | Viewport coverage, private inspection, drafts | `shell`, `canvas`, `toolbar` |
+| FE-020 | [Encounter map](immersive.md) | Occlusion, target access, focus | `presentation`, `framebuffer`, `shell` |
 
 FE-013 to FE-018 exercise the proposed feed and channel pattern. Their fixtures
 are marked experimental until a Gateway feed contract exists.

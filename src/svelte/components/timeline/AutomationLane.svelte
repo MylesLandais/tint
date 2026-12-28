@@ -34,7 +34,7 @@
   {#each validPoints as point, index (`${point.beat}-${index}`)}
     {#if point.beat >= visible.startBeat && point.beat <= visible.endBeat}
       <input type="range" aria-label={`${label} point ${index + 1}`} {min} {max} {step} value={point.value}
-        class="absolute z-10 h-11 w-20 -translate-x-1/2 -translate-y-1/2 cursor-ns-resize appearance-none bg-transparent"
+        class="absolute z-[var(--tint-layer-guide)] h-11 w-20 -translate-x-1/2 -translate-y-1/2 cursor-ns-resize appearance-none bg-transparent"
         style:left={`${beatToPixel(viewport, point.beat)}px`} style:top={`${valueToPercent(point.value)}%`}
         onchange={(event) => change(event, index, point.beat, point.value)} />
     {/if}

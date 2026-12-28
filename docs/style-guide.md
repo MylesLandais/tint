@@ -34,7 +34,7 @@ comfortable density in a dark theme with touch input.
 | Axis | Values | Mechanism |
 |---|---|---|
 | Composition mode | operational, editorial, immersive | Choice of layout and components (below) |
-| Density | compact, default, comfortable | **Proposed** token set; not implemented ([decisions](#decisions-and-open-items)) |
+| Density | compact, default, comfortable | Row tokens available for DataTable ([decisions](#decisions-and-open-items)) |
 | Display scale | compact, default, large, larger | User setting: `data-display-scale` on the root, `--tint-display-scale` ([Display scale](#display-scale)) |
 | Theme | `tint` (default), `solarized`, `gruvbox`, `latte`, `frappe`, `macchiato`, `mocha`, `carbon`, `nebula`; each `light`, `dark` or system | `[data-theme]` and `[data-scheme]`, see `src/styles/contract.css` |
 | Input modality | pointer, keyboard, touch, assistive technology | Media queries (`pointer: coarse`, `prefers-reduced-motion`) and required behaviour ([accessibility.md](accessibility.md)) |
@@ -247,8 +247,8 @@ users adjust size through the [display scale](#display-scale).
 | R4 controls | **Adopted as shipped:** 28/36/44, with 44 as the touch size. Visual height and hit target stay separate |
 | R6 type | **Adopted as shipped:** page title xl is 28px |
 | Display scale | **Added:** `--tint-display-scale`, a user setting |
-| Density | **Open.** Define compact, default and comfortable as a token set for row height and padding (not text size), aligned with Nebula's declarative view contract (`compact`, `normal`, `comfortable`) |
-| Layers | **Open.** Add `--tint-layer-*` tokens. Consumer z-index literals stay warnings until then |
+| Density | [Row tokens](design/tokens.md) set minimum height and padding. Other components keep their existing density APIs. |
+| Layers | Use `--tint-layer-*` for fixed stack order. Tint checks Svelte and shared CSS during tests. |
 | Motion | **Open.** Confirm 110/180ms |
 
 The component-docs proposals are preserved as history in

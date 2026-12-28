@@ -1,7 +1,6 @@
 # Architecture overview
 
-How Tint is built, and where each concern lives. This describes Tint as it is at
-`4664af3`. Proposals are marked as proposals.
+How Tint is built, and where each concern lives. Proposals are marked as proposals.
 
 ## Layers
 
@@ -14,8 +13,8 @@ How Tint is built, and where each concern lives. This describes Tint as it is at
 | Docs | `src/docs/` | The live docs site and route registry | `src/docs/svelte/routing.test.ts`, `src/exports.test.ts` |
 
 Imports flow **svelte → client → core**, never the other way. Carbon Components
-Svelte is a private implementation detail, allowed only in
-`src/svelte/internal/carbon/` ([design/tokens.md](../design/tokens.md)).
+Svelte is a private implementation detail, limited to approved
+implementation paths by the migration check ([design/tokens.md](../design/tokens.md)).
 
 The 2026-11-03 refactor PRD names these layers core, binding and render
 ([plans/2026-11-03-tint-refactor-prd.md](../plans/2026-11-03-tint-refactor-prd.md)).

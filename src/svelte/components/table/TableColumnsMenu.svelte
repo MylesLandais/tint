@@ -92,7 +92,7 @@
   button:focus-visible { outline: var(--tint-focus-width) solid var(--tint-focus); outline-offset: 2px; }
   .trigger { min-height: 2.25rem; border: 1px solid var(--tint-border); border-radius: var(--tint-radius-sm); background: var(--tint-panel); padding: 0 var(--tint-space-2); font-size: var(--tint-font-size-xs); }
   .trigger:hover { background: var(--tint-surface); }
-  .menu { position: absolute; right: 0; z-index: 30; min-width: 13rem; margin-top: 0.25rem; border: 1px solid var(--tint-border); border-radius: var(--tint-radius-md); background: var(--tint-panel); padding: var(--tint-space-1); box-shadow: 0 1rem 3rem var(--tint-shadow-color); }
+  .menu { position: absolute; right: 0; z-index: var(--tint-layer-local-menu); min-width: 13rem; margin-top: 0.25rem; border: 1px solid var(--tint-border); border-radius: var(--tint-radius-md); background: var(--tint-panel); padding: var(--tint-space-1); box-shadow: 0 1rem 3rem var(--tint-shadow-color); }
   .menu button { display: flex; width: 100%; align-items: center; gap: var(--tint-space-2); border: 0; border-radius: var(--tint-radius-sm); background: transparent; padding: var(--tint-space-1) var(--tint-space-2); text-align: left; font-size: var(--tint-font-size-xs); }
   .menu button:hover:not(:disabled) { background: var(--tint-surface); }
   .menu button:disabled { cursor: not-allowed; opacity: 0.5; }

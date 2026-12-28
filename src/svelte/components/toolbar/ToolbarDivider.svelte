@@ -4,8 +4,8 @@
   .toolbar-divider {
     display: block;
     width: 1px;
-    height: 1.15rem;
-    margin: 0 0.2rem;
+    height: var(--tint-space-4);
+    margin: 0 var(--tint-space-1);
     background: var(--tint-border);
     flex-shrink: 0;
   }

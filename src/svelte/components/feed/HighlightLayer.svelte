@@ -20,7 +20,7 @@
 </div>
 
 <style>
-  .highlight-layer { pointer-events: none; position: absolute; inset: 0; z-index: 1; padding: var(--tint-space-4); color: transparent; font-size: var(--tint-font-size-sm); line-height: 1.75; white-space: pre-wrap; }
+  .highlight-layer { pointer-events: none; position: absolute; inset: 0; z-index: var(--tint-layer-decoration); padding: var(--tint-space-4); color: transparent; font-size: var(--tint-font-size-sm); line-height: 1.75; white-space: pre-wrap; }
   mark { pointer-events: none; border-radius: var(--tint-radius-sm); color: transparent; }
   mark[data-tone='accent'] { background: color-mix(in srgb, var(--tint-accent) 25%, transparent); }
   mark[data-tone='warning'] { background: color-mix(in srgb, var(--tint-warning) 30%, transparent); }

@@ -469,7 +469,7 @@
 .tint-picker__options {
   display: grid;
   position: absolute;
-  z-index: 10;
+  z-index: var(--tint-layer-heading);
   top: calc(100% + var(--tint-space-1));
   right: 0;
   left: 0;

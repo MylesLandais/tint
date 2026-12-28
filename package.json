@@ -11,7 +11,12 @@
     "src",
     "!src/docs",
     "!src/test",
-    "!src/**/*.test.ts"
+    "!src/**/*.test.ts",
+    "components.json",
+    "capabilities.json",
+    "qualification.json",
+    "llms.txt",
+    "scripts/tint-guide.mjs"
   ],
   "scripts": {
     "dev": "vite",
@@ -28,10 +33,12 @@
     "qualify:fast": "npm run check:names && npm run check:migration && tsc -b && npm run check:svelte && npm run lint && node scripts/component-manifest.mjs --check",
     "qualify:component": "vitest run src/svelte/components/window/ src/core/window/split.test.ts src/docs/svelte/propsTable.test.ts src/componentIndex.test.ts",
     "qualify:property": "TINT_PROPERTY_RUNS=5000 vitest run src/core/window/layout.property.test.ts",
-    "qualify:browser": "playwright test e2e/window.spec.ts e2e/design-lab.spec.ts e2e/qualification.spec.ts",
+    "qualify:browser": "playwright test e2e/window.spec.ts e2e/design-lab.spec.ts e2e/qualification.spec.ts e2e/immersive.spec.ts",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "guide": "node scripts/tint-guide.mjs",
+    "design:check": "node scripts/component-manifest.mjs --check && vitest run src/styles src/componentIndex.test.ts"
   },
   "exports": {
     ".": "./src/svelte/index.ts",
@@ -191,5 +198,8 @@
     "type": "git",
     "url": "git+https://git.nebula-1.com/nebula/tint.git"
   },
-  "homepage": "https://git.nebula-1.com/nebula/tint"
+  "homepage": "https://git.nebula-1.com/nebula/tint",
+  "bin": {
+    "tint-guide": "./scripts/tint-guide.mjs"
+  }
 }
