@@ -1544,6 +1544,12 @@
               "default": "'md'"
             },
             {
+              "name": "iconOnly",
+              "optional": true,
+              "type": "boolean",
+              "default": "false"
+            },
+            {
               "name": "loading",
               "optional": true,
               "type": "boolean",
@@ -9269,6 +9275,11 @@
               "optional": true,
               "type": "'top' | 'bottom'",
               "default": "'bottom'"
+            },
+            {
+              "name": "theme",
+              "optional": true,
+              "type": "string"
             },
             {
               "name": "class",

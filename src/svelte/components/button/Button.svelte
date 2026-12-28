@@ -9,6 +9,8 @@
   type Props = Omit<HTMLButtonAttributes, 'children' | 'class'> & {
     variant?: 'secondary' | 'primary' | 'ghost' | 'danger'
     size?: 'sm' | 'md' | 'lg'
+    /** Square target for a single icon. Supply an accessible name. */
+    iconOnly?: boolean
     loading?: boolean
     leading?: Snippet
     trailing?: Snippet
@@ -19,6 +21,7 @@
   let {
     variant = 'secondary',
     size = 'md',
+    iconOnly = false,
     loading = false,
     disabled = false,
     type = 'button',
@@ -58,6 +61,7 @@
   class={['tint-button', className].filter(Boolean).join(' ')}
   data-variant={variant}
   data-size={size}
+  data-icon-only={iconOnly || undefined}
   aria-busy={loading || undefined}
   aria-disabled={loading || undefined}
   on:click={handleClick}

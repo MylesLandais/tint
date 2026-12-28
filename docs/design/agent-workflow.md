@@ -92,3 +92,8 @@ listId, activeId }}`. Supply the listbox and active option IDs only while those
 nodes exist. The caller owns ranking, keyboard selection and cancellation.
 Use `hideLabel` only when the visible context identifies the field. Use
 `Typeahead` for a local list that Tint can filter itself.
+
+For an icon submit action, set `iconOnly` on `Button` and give it an
+`aria-label`. Tint sizes the target alongside a field and enlarges small
+targets for touch. When a `Menu` trigger sits in a locally themed subtree,
+pass the same `theme` to the menu so its portal uses the loaded palette.

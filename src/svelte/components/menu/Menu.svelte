@@ -13,10 +13,12 @@
     trigger?: Snippet<[MenuTriggerProps]>
     label?: string
     side?: 'top' | 'bottom'
+    /** Match a themed trigger when the menu is portaled outside its subtree. */
+    theme?: string
     class?: string
   }
 
-  let { open, onOpenChange, items, trigger, side = 'bottom', label = 'Menu', class: className }: Props = $props()
+  let { open, onOpenChange, items, trigger, side = 'bottom', label = 'Menu', theme, class: className }: Props = $props()
   const id = $props.id()
   let anchor = $state<HTMLDivElement>()
   let menuNode = $state<HTMLDivElement>()
@@ -162,6 +164,7 @@
       bind:this={menuNode}
       id={`${id}-menu`}
       role="menu"
+      data-theme={theme}
       tabindex="-1"
       aria-label={label}
       class={['tint-menu', className].filter(Boolean).join(' ')}

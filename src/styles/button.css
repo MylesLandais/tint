@@ -75,18 +75,27 @@
 /* Sizes. `md` matches the 2.75rem control height the form inputs use, so a
    button sitting beside a field lines up with it. */
 .tint-button[data-size='sm'] {
-  min-height: var(--tint-button-sm);
+  --button-height: var(--tint-button-sm);
+  min-height: var(--button-height);
   padding: 0.3rem 0.6rem;
   font-size: 0.85rem;
 }
 
 .tint-button[data-size='md'] {
-  min-height: var(--tint-button-md);
+  --button-height: var(--tint-button-md);
+  min-height: var(--button-height);
   padding: 0.625rem 1rem;
 }
 
 .tint-button[data-size='lg'] {
-  min-height: var(--tint-button-lg);
+  --button-height: var(--tint-button-lg);
+  min-height: var(--button-height);
   padding: 0.75rem 1.25rem;
   font-size: 1.05rem;
+}
+
+.tint-button[data-icon-only='true'] {
+  min-inline-size: max(var(--button-height), var(--tint-toolbar-target));
+  min-block-size: max(var(--button-height), var(--tint-toolbar-target));
+  padding: 0;
 }
