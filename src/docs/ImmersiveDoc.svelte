@@ -14,7 +14,7 @@
   let width = $state(0), height = $state(0), size = $state(0)
   let labelWidth = $state(0), labelHeight = $state(0)
   let inspector = $state<HTMLElement>()
-  let trigger: HTMLElement | null = null
+  let trigger = $state<HTMLButtonElement>()
   let points = $derived(places.map(p => {
     const left = p.x * width - size / 2, top = p.y * height - size / 2
     return { left, top, right: left + size, bottom: top + size, width: size, height: size }
@@ -28,7 +28,6 @@
       await tick()
       trigger?.focus({ preventScroll: true })
     } else {
-      trigger = document.activeElement instanceof HTMLElement ? document.activeElement : null
       open = true
       await tick()
       inspector?.focus({ preventScroll: true })
@@ -89,7 +88,7 @@ ${'<'}/script>
             {#each places as place, index}
               <ToolbarAction label={place.name} icon={place.icon} pressed={current === index} onPress={() => current = index} />
             {/each}
-            <ToolbarAction preserveFocus={false} label={open ? 'Close details' : 'Inspect landmark'} expanded={open} icon={open ? X : Eye} onPress={toggle} />
+            <ToolbarAction bind:element={trigger} preserveFocus={false} label={open ? 'Close details' : 'Inspect landmark'} expanded={open} icon={open ? X : Eye} onPress={toggle} />
           </FloatingToolbar>
         </div>
       {/snippet}

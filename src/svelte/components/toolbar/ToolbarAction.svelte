@@ -3,6 +3,8 @@
   import Icon from '../icon/Icon.svelte'
 
   type Props = {
+    /** Bind the action for focus return after closing a panel. */
+    element?: HTMLButtonElement
     label: string
     icon?: LucideIcon
     text?: string
@@ -21,6 +23,7 @@
   }
 
   let {
+    element = $bindable(),
     label,
     icon,
     text,
@@ -37,6 +40,7 @@
 </script>
 
 <button
+  bind:this={element}
   type="button"
   aria-label={label}
   title={shortcut ? `${label} (${shortcut})` : label}

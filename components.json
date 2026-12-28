@@ -13166,6 +13166,12 @@
           "source": "src/svelte/components/toolbar/ToolbarAction.svelte",
           "props": [
             {
+              "name": "element",
+              "optional": true,
+              "type": "HTMLButtonElement",
+              "default": "$bindable()"
+            },
+            {
               "name": "label",
               "optional": false,
               "type": "string"

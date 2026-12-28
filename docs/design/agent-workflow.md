@@ -20,7 +20,8 @@ node scripts/tint-guide.mjs editor --json
 
 The first command returns a composition, a route, public imports and checks.
 The second returns declared props and defaults. The last returns structured
-data for developer tools. Lookups are local and match whole task keywords,
+data for developer tools. When a name also describes a task, the component
+or module includes related layouts in its `compositions` field. Lookups are local and match whole task keywords,
 exact exported component names, public subpaths or token prefixes. An unknown
 query exits with status 1. The source is [components.json](../../components.json).
 Inspect the linked component for inherited HTML attributes, generic types and

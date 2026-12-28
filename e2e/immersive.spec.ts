@@ -42,6 +42,9 @@ for (const scheme of ['light', 'dark'] as const) {
     await page.keyboard.press('Escape')
     await expect(inspect).toBeFocused()
     await expect(dock).toHaveCount(0)
+    // Exercise pointer activation without browser-provided button focus.
+    await gate.focus()
+    await inspect.evaluate(button => button.addEventListener('mousedown', event => event.preventDefault(), { once: true }))
     await inspect.click()
     await page.keyboard.press('Escape')
     await expect(inspect).toBeFocused()

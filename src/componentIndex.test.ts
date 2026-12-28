@@ -31,6 +31,8 @@ describe('trusted developer guide', () => {
     const cli = path.join(ROOT, 'scripts/tint-guide.mjs')
     const query = (name: string) => JSON.parse(execFileSync(process.execPath, [cli, name, '--json'], { encoding: 'utf8' }))
     expect(query('multiplayer card game')[0].imports['@nebula/tint/canvas']).toContain('Canvas')
+    expect(query('editor')[0].compositions[0].name).toBe('Docked editor')
+    expect(query('collection').compositions[0].name).toBe('Collection explorer')
     expect(query('VTT')[0].docs).toBe('#/components/immersive')
     expect(query('WorkspaceLayout')[0].props).toContainEqual(expect.objectContaining({ name: 'immersive', default: 'false' }))
     expect(query('--tint-layer')).toContain('var(--tint-layer-tools)')
