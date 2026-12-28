@@ -166,6 +166,7 @@
   background: var(--tint-field);
   color: var(--tint-ink);
   font: inherit;
+  line-height: var(--tint-leading-normal);
 }
 
 .tint-text-field .bx--text-input::placeholder {

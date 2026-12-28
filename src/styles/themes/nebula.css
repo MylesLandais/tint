@@ -5,7 +5,7 @@
   --tint-bg: #101219;
   --tint-surface: #12151d;
   --tint-panel: #191c25;
-  --tint-field: #191c25;
+  --tint-field: #252a35;
   --tint-ink: #e8eaf3;
   --tint-muted: #9ba3b4;
   --tint-border: #2d3340;
@@ -17,7 +17,7 @@
   --tint-on-accent: #12151d;
   --accent-strong: #aaa3ec;
   --on-accent-strong: #e8eaf3;
-  --tint-focus: #e8eaf3;
+  --tint-focus: var(--tint-accent);
   --tint-selection: #302e43;
 
   --tint-warning: #f1c21b;
