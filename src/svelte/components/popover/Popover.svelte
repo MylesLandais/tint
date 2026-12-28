@@ -144,7 +144,7 @@
 
 <style>
   .tint-popover-anchor { display: inline-flex; }
-  .tint-popover-panel { position: fixed; z-index: 1000; width: max-content; max-width: min(24rem, calc(100vw - 1rem)); max-height: calc(100vh - 1rem); overflow: auto; border: 1px solid var(--tint-border); border-radius: var(--tint-radius-lg); padding: var(--tint-space-3); background: var(--tint-panel); color: var(--tint-ink); box-shadow: 0 12px 24px -6px var(--tint-shadow-color); outline: none; }
+  .tint-popover-panel { position: fixed; z-index: var(--tint-layer-portal); width: max-content; max-width: min(24rem, calc(100vw - 1rem)); max-height: calc(100vh - 1rem); overflow: auto; border: 1px solid var(--tint-border); border-radius: var(--tint-radius-lg); padding: var(--tint-space-3); background: var(--tint-panel); color: var(--tint-ink); box-shadow: 0 12px 24px -6px var(--tint-shadow-color); outline: none; }
   .title { margin: 0; font-size: var(--tint-font-size-sm); font-weight: 600; }
   .description { margin: var(--tint-space-1) 0 0; color: var(--tint-muted); font-size: var(--tint-font-size-xs); }
 </style>

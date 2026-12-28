@@ -325,7 +325,7 @@
     border-left: 4px solid var(--tint-warning);
   }
   .graph-node[data-selected] {
-    z-index: 4;
+    z-index: var(--tint-layer-sticky);
     box-shadow: 0 0 0 2.5px var(--tint-focus), 0 6px 16px var(--tint-shadow-color);
   }
   .graph-node:focus-visible {

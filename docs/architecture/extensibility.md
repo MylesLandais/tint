@@ -1,7 +1,7 @@
 # Extensibility: presentation contracts and Lua
 
-> **Status: proposed boundaries (M5 and M6).** Nothing here is implemented in
-> Tint. The aim is to fix the boundaries now, so components and contracts do not
+> **Status.** `WINDOW_CAPABILITIES` and [capabilities.json](../../capabilities.json)
+> describe window operations. The broader M5 and M6 contracts below are proposals. The aim is to fix the boundaries now, so components and contracts do not
 > have to be rebuilt later. None of this describes an existing Lua runtime
 > capability.
 

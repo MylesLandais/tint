@@ -11,7 +11,10 @@ generated [components.md](components.md). The short version:
 - real states only
 - verify in a browser and by keyboard before claiming it works
 
-Run `npm run docs:components` after changing exports or docs routes.
+Run `node scripts/tint-guide.mjs --help` for composition and component lookup.
+Run `npm run docs:components` after changing exports or docs routes. Refresh
+`npm run docs:manifest` after changes to exports, props, tokens or composition
+guides and run `npm run design:check`.
 Documentation links must stay inside this repository
 (`src/docLinks.test.ts`); link other projects by `https://` URL.
 

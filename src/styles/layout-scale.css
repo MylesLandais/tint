@@ -34,6 +34,11 @@
   --tint-control-md: 2.25rem;
   --tint-control-lg: 2.75rem;
 
+  /* Retain existing Button sizes, including the unsized anchor style. */
+  --tint-button-sm: 1.875rem;
+  --tint-button-md: var(--tint-control-lg);
+  --tint-button-lg: var(--tint-space-7);
+
   /* Type */
   --tint-font-size-xs: 0.75rem;
   --tint-font-size-sm: 0.875rem;
@@ -46,6 +51,69 @@
   /* Focus ring */
   --tint-focus-width: 2px;
   --tint-focus-offset: 2px;
+
+  /* Row minimums and block padding. DataTable retains its public density names. */
+  --tint-row-compact: 1.75rem;
+  --tint-row-normal: 2.5rem;
+  --tint-row-comfortable: 3.25rem;
+  --tint-cell-compact: 0.125rem;
+  --tint-cell-normal: var(--tint-space-2);
+  --tint-cell-comfortable: var(--tint-space-3);
+
+  /* Stacking roles. Local layers paint inside the owning stacking context. */
+  --tint-layer-guide: 10;
+  --tint-layer-readout: 20;
+  --tint-layer-drawer: 20;
+  --tint-layer-command: 50;
+  --tint-layer-underlay: -1;
+  --tint-layer-base: 0;
+  --tint-layer-decoration: 1;
+  --tint-layer-raised: 2;
+  --tint-layer-selection-cell: 3;
+  --tint-layer-sticky: 4;
+  --tint-layer-pinned: 5;
+  --tint-layer-active-cell: 6;
+  --tint-layer-resize: 8;
+  --tint-layer-heading: 10;
+  --tint-layer-grid-gutter: 11;
+  --tint-layer-grid-head: 12;
+  --tint-layer-inline-editor: 20;
+  --tint-layer-navigation: 21;
+  --tint-layer-validation: 25;
+  --tint-layer-local-menu: 30;
+  --tint-layer-popover: 40;
+  --tint-layer-row-menu: 50;
+  --tint-layer-portal: 1000;
+  --tint-layer-dialog: 1100;
+  --tint-layer-toast: 1200;
+  --tint-layer-backdrop: 20;
+  --tint-layer-shell-header: 30;
+
+  /* Immersive surfaces. Keep these relative to the user's display scale. */
+  --tint-viewport-header: 2.5rem;
+  --tint-viewport-inspector: 20rem;
+  --tint-viewport-inset: var(--tint-space-3);
+  --tint-toolbar-bottom-offset: var(--tint-viewport-inset);
+  --tint-toolbar-target: 2rem;
+  --tint-toolbar-gap: 0.125rem;
+  --tint-overlay-opacity: 94%;
+  --tint-overlay-blur: 0.75rem;
+  --tint-overlay-shadow: 0 0.5rem 1.5rem;
+
+  /* Local paint order within an isolated canvas. */
+  --tint-layer-drawing: 6;
+  --tint-layer-marker: 8;
+  --tint-layer-cluster: 9;
+  --tint-layer-cursor: 10;
+  --tint-layer-selection: 12;
+  --tint-layer-hover: 13;
+  --tint-layer-error: 15;
+  --tint-layer-tools: 16;
+  --tint-layer-list: 17;
+  --tint-layer-hint: 18;
+  --tint-layer-search: 19;
+  --tint-layer-inspector: 20;
+  --tint-layer-composer: 22;
 
   /* Motion */
   --tint-motion-fast: 110ms;
@@ -66,3 +134,14 @@
 
 /* Percent keeps the browser's own text-size setting as the base. */
 html { font-size: calc(100% * var(--tint-display-scale)); }
+
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  :root {
+    --tint-overlay-opacity: 100%;
+    --tint-overlay-blur: 0rem;
+  }
+}
+
+@media (pointer: coarse) {
+  :root { --tint-toolbar-target: var(--tint-control-lg); }
+}

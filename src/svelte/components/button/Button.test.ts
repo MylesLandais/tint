@@ -3,6 +3,13 @@ import { describe, expect, it, vi } from 'vitest'
 import Button from './Button.svelte'
 
 describe('Carbon backed Tint Button', () => {
+  it('keeps an icon submit button named and sized by Tint', () => {
+    render(Button, { iconOnly: true, type: 'submit', 'aria-label': 'Search' })
+    const button = screen.getByRole('button', { name: 'Search' })
+    expect(button).toHaveAttribute('data-icon-only', 'true')
+    expect(button).toHaveAttribute('type', 'submit')
+  })
+
   it('maps Tint size and variant while keeping native disabled behavior', async () => {
     const onclick = vi.fn()
     render(Button, {

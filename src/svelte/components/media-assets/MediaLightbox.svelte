@@ -58,7 +58,7 @@
   :global(.tint-media-lightbox-panel) { max-width: 64rem !important; }
   .preview { position: relative; display: flex; max-height: 70dvh; align-items: center; justify-content: center; }
   img { display: block; max-width: 100%; max-height: 70dvh; object-fit: contain; }
-  button { position: absolute; top: 50%; z-index: 1; display: grid; width: 2.5rem; height: 2.5rem; place-items: center; border: 0; border-radius: var(--tint-radius-sm); background: var(--tint-surface); color: var(--tint-ink); cursor: pointer; transform: translateY(-50%); }
+  button { position: absolute; top: 50%; z-index: var(--tint-layer-decoration); display: grid; width: 2.5rem; height: 2.5rem; place-items: center; border: 0; border-radius: var(--tint-radius-sm); background: var(--tint-surface); color: var(--tint-ink); cursor: pointer; transform: translateY(-50%); }
   button:focus-visible { outline: 2px solid var(--tint-accent); outline-offset: 2px; }
   .previous { left: .25rem; }
   .next { right: .25rem; }

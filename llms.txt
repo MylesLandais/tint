@@ -2,6 +2,13 @@
 
 Import public components only from `@nebula/tint/<subpath>` exports.
 
+Start with `tint-guide <task>` or `node scripts/tint-guide.mjs <task>`. Use a component name for props, a token prefix for CSS variables or --json for tools.
+- Immersive tabletop (#/components/immersive): Use WorkspaceLayout immersive with one compact toolbar. Mount Canvas as primary for boards or RenderSurface for streams. Show selection details on demand.
+- Docked editor (#/components/patterns): Keep a stable primary view. Place tools in named groups and let the user move or collapse them.
+- Collection explorer (#/components/collection): Reuse the collection projection. Offer views of the same records and a contextual inspector.
+- Conversation (#/components/chat): Keep one thread and one draft. Identify human and agent authors and show real pending work.
+- Shared playback (#/components/media): Give playback the primary pane. Reveal queue and communication on demand.
+
 ## Inventory coverage (measured from source)
 - Public subpaths: 71
 - Unique public Svelte components: 240
@@ -71,7 +78,7 @@ Import public components only from `@nebula/tint/<subpath>` exports.
 - `@nebula/tint/panel`: Panel (#/components/panel)
 - `@nebula/tint/policy`: PolicyDryRun, PolicyEditor, PolicyTable (#/components/policy)
 - `@nebula/tint/popover`: Popover (#/components/popover)
-- `@nebula/tint/presentation`: 0 runtime exports (#/components/canvas)
+- `@nebula/tint/presentation`: 1 runtime exports (#/components/canvas)
 - `@nebula/tint/progress`: ProgressBar (#/components/progress)
 - `@nebula/tint/release-chart`: ReleaseChart (#/components/release-chart)
 - `@nebula/tint/scatter-plot`: ScatterPlot (#/components/release-chart)

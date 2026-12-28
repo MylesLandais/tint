@@ -12,6 +12,7 @@ const ROOT = path.resolve(import.meta.dirname, '../../..')
 
 type Case = { doc: string; source: string; names: readonly string[] }
 const cases: readonly Case[] = [
+  { doc: 'ImmersiveDoc.svelte', source: 'shell/WorkspaceLayout.svelte', names: ['Props'] },
   { doc: 'AudioInputDoc.svelte', source: 'audio-input/AudioInput.svelte', names: ['Props'] },
   { doc: 'MediaDoc.svelte', source: 'media/playerTypes.ts', names: ['MediaPlayerAudioProps', 'MediaPlayerVideoProps'] },
   { doc: 'MediaDoc.svelte', source: 'media/PlaybackQueue.svelte', names: ['Props'] },

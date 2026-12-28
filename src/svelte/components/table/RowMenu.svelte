@@ -53,7 +53,7 @@
 
 <style>
   .menu {
-    position: absolute; z-index: 50; min-width: 13rem; display: grid; padding: .25rem; background: var(--tint-panel); color: var(--tint-ink);
+    position: absolute; z-index: var(--tint-layer-row-menu); min-width: 13rem; display: grid; padding: .25rem; background: var(--tint-panel); color: var(--tint-ink);
     border: 1px solid var(--tint-muted); border-radius: var(--tint-radius-md); font-size: var(--tint-font-size-sm);
     box-shadow: 0 8px 24px color-mix(in srgb, var(--tint-shadow-color) 24%, transparent);
   }

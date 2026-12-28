@@ -104,7 +104,7 @@
     display: flex; flex-direction: column; min-width: 0; max-height: 100%; overflow: auto; background: var(--tint-panel);
     border: 1px solid var(--tint-border); border-radius: var(--tint-radius-md); outline: none; font-size: var(--tint-font-size-sm); color: var(--tint-ink);
   }
-  header { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .75rem 1rem; border-bottom: 1px solid var(--tint-border); position: sticky; top: 0; background: var(--tint-panel); z-index: 2; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .75rem 1rem; border-bottom: 1px solid var(--tint-border); position: sticky; top: 0; background: var(--tint-panel); z-index: var(--tint-layer-raised); }
   h3 { margin: 0; font-size: 1rem; overflow-wrap: anywhere; }
   .nav { display: flex; gap: .25rem; }
   .nav button, footer button {
@@ -119,7 +119,7 @@
     position: relative; display: grid; background: var(--tint-field); border-bottom: 1px solid var(--tint-border-strong); min-height: 3.5rem;
     transition: background-color 70ms cubic-bezier(.2, 0, .38, .9);
   }
-  .field:focus-within { outline: 2px solid var(--tint-focus); outline-offset: -2px; z-index: 1; }
+  .field:focus-within { outline: 2px solid var(--tint-focus); outline-offset: -2px; z-index: var(--tint-layer-decoration); }
   .field[data-invalid] { outline: 2px solid var(--tint-danger); outline-offset: -2px; }
   .field[data-invalid]:not(:focus-within) { outline-style: dotted; }
   .field[data-warn] { outline: 2px dotted var(--tint-warning); outline-offset: -2px; }

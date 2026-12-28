@@ -3,6 +3,8 @@
   import Icon from '../icon/Icon.svelte'
 
   type Props = {
+    /** Bind the action for focus return after closing a panel. */
+    element?: HTMLButtonElement
     label: string
     icon?: LucideIcon
     text?: string
@@ -13,12 +15,15 @@
     controls?: string
     /** A key that also triggers the action, announced and shown in the tooltip. */
     shortcut?: string
+    /** Keep focus on an active editor when clicking a tool. */
+    preserveFocus?: boolean
     disabled?: boolean
     class?: string
     onPress?: () => void
   }
 
   let {
+    element = $bindable(),
     label,
     icon,
     text,
@@ -27,6 +32,7 @@
     expanded,
     controls,
     shortcut,
+    preserveFocus = true,
     disabled = false,
     class: className,
     onPress,
@@ -34,6 +40,7 @@
 </script>
 
 <button
+  bind:this={element}
   type="button"
   aria-label={label}
   title={shortcut ? `${label} (${shortcut})` : label}
@@ -43,7 +50,7 @@
   aria-expanded={expanded}
   {disabled}
   class={['toolbar-action', Boolean(text) && 'has-text', className]}
-  onmousedown={(event) => event.preventDefault()}
+  onmousedown={(event) => { if (preserveFocus) event.preventDefault() }}
   onclick={() => onPress?.()}
 >
   {#if icon}
@@ -60,15 +67,15 @@
 <style>
   .toolbar-action {
     display: inline-flex;
-    min-width: 2rem;
-    height: 2rem;
+    min-width: var(--tint-toolbar-target);
+    height: var(--tint-toolbar-target);
     align-items: center;
     justify-content: center;
-    gap: 0.35rem;
+    gap: var(--tint-space-1);
     border: 0;
     border-radius: var(--tint-radius-sm);
     background: transparent;
-    padding: 0 0.35rem;
+    padding: 0 var(--tint-space-1);
     color: var(--tint-muted);
     cursor: pointer;
     font: inherit;
@@ -81,7 +88,21 @@
   }
 
   .toolbar-action.has-text {
-    padding: 0 0.55rem;
+    padding: 0 var(--tint-space-2);
+  }
+
+  /* A saved view name can be longer than the entire pane. */
+  :global([data-tint-floating-toolbar][data-appearance='inline']) .toolbar-action.has-text {
+    max-width: 100%;
+    min-height: var(--tint-toolbar-target);
+    height: auto;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .toolbar-action.has-text[aria-pressed='true'] .action-text {
+    text-decoration: underline;
+    text-underline-offset: var(--tint-space-1);
   }
 
   .toolbar-action:hover:not(:disabled) {
@@ -106,7 +127,7 @@
   }
 
   .action-badge {
-    font-size: 0.68rem;
+    font-size: var(--tint-font-size-xs);
     font-variant-numeric: tabular-nums;
     opacity: 0.85;
   }

@@ -122,7 +122,7 @@
 </Portal>
 
 <style>
-  :global(.tint-toast-viewport) { position: fixed; right: var(--tint-space-4); bottom: var(--tint-space-4); z-index: 1200; display: flex; width: min(20rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); flex-direction: column; gap: var(--tint-space-2); pointer-events: none; }
+  :global(.tint-toast-viewport) { position: fixed; right: var(--tint-space-4); bottom: var(--tint-space-4); z-index: var(--tint-layer-toast); display: flex; width: min(20rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); flex-direction: column; gap: var(--tint-space-2); pointer-events: none; }
   :global(.tint-toast) { display: flex; align-items: flex-start; gap: var(--tint-space-2); width: 100%; min-width: 0; border: 1px solid var(--tint-border); border-radius: var(--tint-radius-lg); padding: var(--tint-space-2) var(--tint-space-3); background: var(--tint-panel); color: var(--tint-ink); box-shadow: 0 12px 24px -6px var(--tint-shadow-color); pointer-events: auto; }
   :global(.tint-toast[data-tone='success']) { border-color: color-mix(in srgb, var(--tint-success) 40%, transparent); }
   :global(.tint-toast[data-tone='warning']) { border-color: color-mix(in srgb, var(--tint-warning) 40%, transparent); }

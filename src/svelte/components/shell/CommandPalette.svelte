@@ -70,7 +70,7 @@
 </script>
 
 {#if open}
-  <div {...rest} data-tint-command-palette class={['fixed inset-0 z-50 flex items-start justify-center p-4 pt-[15vh]', className]}>
+  <div {...rest} data-tint-command-palette class={['fixed inset-0 z-[var(--tint-layer-command)] flex items-start justify-center p-4 pt-[15vh]', className]}>
     <button type="button" tabindex="-1" aria-label={`Close ${label}`} onclick={() => onOpenChange(false)}
       data-tint-command-palette-backdrop class="absolute inset-0 bg-tint-ink/30"></button>
     <div bind:this={dialog} role="dialog" aria-modal="true" aria-label={label} tabindex="-1" onkeydown={trapTab}

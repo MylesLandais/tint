@@ -96,7 +96,7 @@
   .bar[data-selected='true'] { outline: 2px solid var(--tint-accent); outline-offset: 1px; }
   .bar-body { width: 100%; height: 100%; overflow: hidden; padding: 0 .5rem; border: 0; background: transparent; color: var(--tint-ink); font: inherit; text-align: left; cursor: pointer; }
   .bar-label { display: block; overflow: hidden; font-size: .6875rem; text-overflow: ellipsis; white-space: nowrap; }
-  .handle { position: absolute; z-index: 1; top: -.125rem; width: .5rem; height: 2.25rem; border-radius: var(--tint-radius-sm); background: var(--tint-accent); cursor: ew-resize; touch-action: none; }
+  .handle { position: absolute; z-index: var(--tint-layer-decoration); top: -.125rem; width: .5rem; height: 2.25rem; border-radius: var(--tint-radius-sm); background: var(--tint-accent); cursor: ew-resize; touch-action: none; }
   .handle[data-edge='start'] { left: -.25rem; }
   .handle[data-edge='end'] { right: -.25rem; }
   .handle:focus-visible, .bar-body:focus-visible { outline: 2px solid var(--tint-focus); outline-offset: 2px; }

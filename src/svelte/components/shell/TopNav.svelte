@@ -84,7 +84,7 @@
         </button>
         {#if open}
           <div bind:this={menu} role="menu" aria-label={overflowLabel} data-tint-top-nav-overflow tabindex="-1" onkeydown={menuKeydown}
-            class="absolute right-0 top-full z-50 mt-1 flex w-48 flex-col gap-1 rounded-xl border border-tint-border bg-tint-panel p-2 shadow-xl">
+            class="absolute right-0 top-full z-[var(--tint-layer-command)] mt-1 flex w-48 flex-col gap-1 rounded-xl border border-tint-border bg-tint-panel p-2 shadow-xl">
             {#each overflow as entry, index (entry.item.id)}
               {#if entry.divider && index > 0}<span aria-hidden="true" class="h-px bg-tint-border"></span>{/if}
               <a href={entry.item.href} role="menuitem" tabindex="-1"

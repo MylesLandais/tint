@@ -392,11 +392,11 @@
 <style>
   .graph { display: grid; grid-template-columns: minmax(0, 1fr) minmax(15rem, 28%); min-width: 0; min-height: 28rem; height: 100%; overflow: hidden; border: 1px solid var(--tint-border); border-radius: var(--tint-radius-lg); background: var(--tint-surface); color: var(--tint-ink); }
   .graph:not(:has(aside)) { grid-template-columns: 1fr; }
-  .graph.theater { position: fixed; z-index: 1000; inset: 0; width: 100vw; height: 100vh; border-radius: 0; }
+  .graph.theater { position: fixed; z-index: var(--tint-layer-portal); inset: 0; width: 100vw; height: 100vh; border-radius: 0; }
   .graph:fullscreen { width: 100vw; height: 100vh; border-radius: 0; }
   .canvas { position: relative; min-width: 0; min-height: 28rem; overflow: hidden; touch-action: none; background-color: var(--tint-surface); background-image: radial-gradient(var(--tint-border) 1px, transparent 1px); background-size: 18px 18px; cursor: grab; }
   .canvas:active { cursor: grabbing; }
-  .toolbar { position: absolute; z-index: 5; top: .75rem; right: .75rem; display: flex; gap: .25rem; padding: .25rem; border: 1px solid var(--tint-border); border-radius: var(--tint-radius-md); background: var(--tint-panel); box-shadow: 0 2px 6px rgb(0 0 0 / .1); }
+  .toolbar { position: absolute; z-index: var(--tint-layer-pinned); top: .75rem; right: .75rem; display: flex; gap: .25rem; padding: .25rem; border: 1px solid var(--tint-border); border-radius: var(--tint-radius-md); background: var(--tint-panel); box-shadow: 0 2px 6px rgb(0 0 0 / .1); }
   .toolbar button { min-width: 2rem; padding: .25rem .45rem; border: 0; border-radius: var(--tint-radius-sm); background: transparent; color: var(--tint-ink); font: inherit; font-size: .75rem; cursor: pointer; }
   .toolbar button:hover { background: var(--tint-accent-soft); }
   .world { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
@@ -416,7 +416,7 @@
   .kind { color: var(--tint-muted); font-size: .625rem; text-transform: uppercase; }
   strong { max-width: 100%; overflow: hidden; font-size: .8125rem; text-overflow: ellipsis; white-space: nowrap; }
   small, code { max-width: 100%; overflow: hidden; color: var(--tint-muted); font-size: .6875rem; text-overflow: ellipsis; white-space: nowrap; }
-  .port { position: absolute; z-index: 2; width: 14px; height: 14px; padding: 0; border: 2px solid var(--tint-panel); border-radius: 50%; background: var(--tint-accent); transform: translateY(-50%); cursor: crosshair; }
+  .port { position: absolute; z-index: var(--tint-layer-raised); width: 14px; height: 14px; padding: 0; border: 2px solid var(--tint-panel); border-radius: 50%; background: var(--tint-accent); transform: translateY(-50%); cursor: crosshair; }
   .port.input { left: -7px; }
   .port.output { right: -7px; }
   .port[aria-pressed='true'] { outline: 2px solid var(--tint-accent); outline-offset: 2px; }

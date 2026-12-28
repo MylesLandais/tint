@@ -74,7 +74,7 @@
 
 <style>
   .menu {
-    position: absolute; z-index: 30; top: 100%; inset-inline-start: 0; min-width: 14rem; padding: .25rem;
+    position: absolute; z-index: var(--tint-layer-local-menu); top: 100%; inset-inline-start: 0; min-width: 14rem; padding: .25rem;
     background: var(--tint-panel); border: 1px solid var(--tint-border-strong); border-radius: var(--tint-radius-md);
     box-shadow: 0 8px 24px color-mix(in srgb, var(--tint-shadow-color) 22%, transparent); text-align: start; font-weight: 400;
   }

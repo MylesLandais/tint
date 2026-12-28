@@ -30,7 +30,7 @@
 {/if}
 
 <style>
-  .selection-toolbar { position: fixed; z-index: 40; display: flex; gap: var(--tint-space-1); transform: translate(-50%, -100%); border: 1px solid var(--tint-border); border-radius: var(--tint-radius-md); background: var(--tint-panel); padding: var(--tint-space-1); box-shadow: 0 4px 10px -2px var(--tint-shadow-color); }
+  .selection-toolbar { position: fixed; z-index: var(--tint-layer-popover); display: flex; gap: var(--tint-space-1); transform: translate(-50%, -100%); border: 1px solid var(--tint-border); border-radius: var(--tint-radius-md); background: var(--tint-panel); padding: var(--tint-space-1); box-shadow: 0 4px 10px -2px var(--tint-shadow-color); }
   button { display: inline-flex; min-height: 2.25rem; align-items: center; gap: var(--tint-space-1); border: 0; border-radius: var(--tint-radius-sm); background: transparent; padding: 0 var(--tint-space-2); color: var(--tint-ink); cursor: pointer; font: inherit; font-size: var(--tint-font-size-sm); white-space: nowrap; }
   button:hover { background: var(--tint-surface); }
   button.danger { color: var(--tint-danger-ink); }

@@ -20,6 +20,271 @@
       "visualBaseline": 1.3
     }
   },
+  "tokens": [
+    "accent",
+    "accent-hover",
+    "accent-soft",
+    "bg",
+    "border",
+    "border-strong",
+    "button-lg",
+    "button-md",
+    "button-sm",
+    "cell-comfortable",
+    "cell-compact",
+    "cell-normal",
+    "chrome",
+    "chrome-border",
+    "chrome-ink",
+    "code",
+    "code-border",
+    "code-comment",
+    "code-function",
+    "code-ink",
+    "code-keyword",
+    "code-muted",
+    "code-number",
+    "code-punctuation",
+    "code-string",
+    "control-lg",
+    "control-md",
+    "control-sm",
+    "danger",
+    "danger-ink",
+    "danger-soft",
+    "display-scale",
+    "ease",
+    "field",
+    "focus",
+    "focus-offset",
+    "focus-width",
+    "font-size-lg",
+    "font-size-md",
+    "font-size-sm",
+    "font-size-xl",
+    "font-size-xs",
+    "info",
+    "info-ink",
+    "info-soft",
+    "ink",
+    "layer-active-cell",
+    "layer-backdrop",
+    "layer-base",
+    "layer-cluster",
+    "layer-command",
+    "layer-composer",
+    "layer-cursor",
+    "layer-decoration",
+    "layer-dialog",
+    "layer-drawer",
+    "layer-drawing",
+    "layer-error",
+    "layer-grid-gutter",
+    "layer-grid-head",
+    "layer-guide",
+    "layer-heading",
+    "layer-hint",
+    "layer-hover",
+    "layer-inline-editor",
+    "layer-inspector",
+    "layer-list",
+    "layer-local-menu",
+    "layer-marker",
+    "layer-navigation",
+    "layer-pinned",
+    "layer-popover",
+    "layer-portal",
+    "layer-raised",
+    "layer-readout",
+    "layer-resize",
+    "layer-row-menu",
+    "layer-search",
+    "layer-selection",
+    "layer-selection-cell",
+    "layer-shell-header",
+    "layer-sticky",
+    "layer-toast",
+    "layer-tools",
+    "layer-underlay",
+    "layer-validation",
+    "leading-normal",
+    "leading-tight",
+    "motion-base",
+    "motion-fast",
+    "muted",
+    "on-accent",
+    "overlay-blur",
+    "overlay-opacity",
+    "overlay-shadow",
+    "panel",
+    "radius-full",
+    "radius-lg",
+    "radius-md",
+    "radius-none",
+    "radius-sm",
+    "row-comfortable",
+    "row-compact",
+    "row-normal",
+    "selection",
+    "shadow-color",
+    "space-1",
+    "space-2",
+    "space-3",
+    "space-4",
+    "space-5",
+    "space-6",
+    "space-7",
+    "success",
+    "success-ink",
+    "success-soft",
+    "surface",
+    "toolbar-bottom-offset",
+    "toolbar-gap",
+    "toolbar-target",
+    "viewport-header",
+    "viewport-inset",
+    "viewport-inspector",
+    "warning",
+    "warning-ink",
+    "warning-soft"
+  ],
+  "compositions": [
+    {
+      "name": "Immersive tabletop",
+      "keywords": [
+        "tabletop",
+        "game",
+        "gameplay",
+        "games",
+        "vtt",
+        "commander",
+        "mtg",
+        "battlefield",
+        "immersive"
+      ],
+      "layout": "Use WorkspaceLayout immersive with one compact toolbar. Mount Canvas as primary for boards or RenderSurface for streams. Show selection details on demand.",
+      "verify": [
+        "Use representative content. Inspect a visible card by keyboard, then restore focus with Escape. Never request hidden art.",
+        "Reserve adjacent pieces and zoom controls. Fall back to the inspector when a label cannot fit.",
+        "Compare the active view at 360, 390, 997 and wide widths. Keep a single mounted play surface and one header."
+      ],
+      "docs": "#/components/immersive",
+      "imports": {
+        "@nebula/tint/shell": [
+          "WorkspaceLayout"
+        ],
+        "@nebula/tint/canvas": [
+          "Canvas"
+        ],
+        "@nebula/tint/framebuffer": [
+          "RenderSurface"
+        ],
+        "@nebula/tint/toolbar": [
+          "FloatingToolbar",
+          "ToolbarAction"
+        ],
+        "@nebula/tint/presentation": [
+          "placeCanvasOverlay"
+        ]
+      }
+    },
+    {
+      "name": "Docked editor",
+      "keywords": [
+        "editor",
+        "ide",
+        "workspace",
+        "desktop",
+        "window",
+        "dock",
+        "lua"
+      ],
+      "layout": "Keep a stable primary view. Place tools in named groups and let the user move or collapse them.",
+      "verify": [
+        "Move a tab by keyboard. Restore the layout with the same selection, editor draft and live surface."
+      ],
+      "docs": "#/components/patterns",
+      "imports": {
+        "@nebula/tint/window": [
+          "WindowLayer",
+          "PanelGroup",
+          "ViewMenu"
+        ],
+        "@nebula/tint/code-editor": [
+          "CodeEditor"
+        ]
+      }
+    },
+    {
+      "name": "Collection explorer",
+      "keywords": [
+        "collection",
+        "gallery",
+        "explorer",
+        "deck",
+        "catalog",
+        "dataset"
+      ],
+      "layout": "Reuse the collection projection. Offer views of the same records and a contextual inspector.",
+      "verify": [
+        "Keep entity identity across view changes. Check empty, denied and stale views with long labels."
+      ],
+      "docs": "#/components/collection",
+      "imports": {
+        "@nebula/tint/collection": [
+          "CollectionView",
+          "EntityInspector",
+          "ViewSettings"
+        ]
+      }
+    },
+    {
+      "name": "Conversation",
+      "keywords": [
+        "thread",
+        "conversation",
+        "chat",
+        "messages"
+      ],
+      "layout": "Keep one thread and one draft. Identify human and agent authors and show real pending work.",
+      "verify": [
+        "Check reply focus, offline drafts and a denied action. Keep private content out of notices."
+      ],
+      "docs": "#/components/chat",
+      "imports": {
+        "@nebula/tint/chat": [
+          "ChatMessageList",
+          "ChatComposer",
+          "ChatApproval"
+        ]
+      }
+    },
+    {
+      "name": "Shared playback",
+      "keywords": [
+        "watch",
+        "listen",
+        "playback",
+        "player",
+        "video",
+        "audio"
+      ],
+      "layout": "Give playback the primary pane. Reveal queue and communication on demand.",
+      "verify": [
+        "Resize without restarting playback. Verify disabled controls and return focus after closing settings."
+      ],
+      "docs": "#/components/media",
+      "imports": {
+        "@nebula/tint/media": [
+          "MediaPlayer",
+          "PlaybackQueue"
+        ],
+        "@nebula/tint/shell": [
+          "WorkspaceLayout"
+        ]
+      }
+    }
+  ],
   "modules": [
     {
       "importPath": "@nebula/tint/activity",
@@ -1279,6 +1544,12 @@
               "default": "'md'"
             },
             {
+              "name": "iconOnly",
+              "optional": true,
+              "type": "boolean",
+              "default": "false"
+            },
+            {
               "name": "loading",
               "optional": true,
               "type": "boolean",
@@ -1872,7 +2143,8 @@
         }
       ],
       "runtimeExports": [
-        "canvasTools"
+        "canvasTools",
+        "placeCanvasOverlay"
       ]
     },
     {
@@ -5946,6 +6218,23 @@
               "type": "string"
             },
             {
+              "name": "hideLabel",
+              "optional": true,
+              "type": "boolean",
+              "default": "false"
+            },
+            {
+              "name": "ref",
+              "optional": true,
+              "type": "HTMLInputElement | null",
+              "default": "$bindable(null)"
+            },
+            {
+              "name": "combobox",
+              "optional": true,
+              "type": "{ listId?: string; activeId?: string; autocomplete: 'list' | 'both' }"
+            },
+            {
               "name": "value",
               "optional": false,
               "type": "string"
@@ -8988,6 +9277,11 @@
               "default": "'bottom'"
             },
             {
+              "name": "theme",
+              "optional": true,
+              "type": "string"
+            },
+            {
               "name": "class",
               "optional": true,
               "type": "string"
@@ -9507,7 +9801,9 @@
       "docsRoute": "#/components/canvas",
       "description": "Spatial canvases, graphs and tiled maps with attached controls.",
       "components": [],
-      "runtimeExports": []
+      "runtimeExports": [
+        "placeCanvasOverlay"
+      ]
     },
     {
       "importPath": "@nebula/tint/progress",
@@ -11217,6 +11513,12 @@
           "source": "src/svelte/components/shell/WorkspaceLayout.svelte",
           "props": [
             {
+              "name": "immersive",
+              "optional": true,
+              "type": "boolean",
+              "default": "false"
+            },
+            {
               "name": "theme",
               "optional": true,
               "type": "string",
@@ -11269,7 +11571,7 @@
               "name": "inspectorWidth",
               "optional": true,
               "type": "string | number",
-              "default": "'20rem'"
+              "default": "'var(--tint-viewport-inspector)'"
             },
             {
               "name": "drawerHeight",
@@ -12835,6 +13137,12 @@
               "default": "'horizontal'"
             },
             {
+              "name": "appearance",
+              "optional": true,
+              "type": "'floating' | 'inline'",
+              "default": "'floating'"
+            },
+            {
               "name": "anchor",
               "optional": true,
               "type": "ToolbarAnchor",
@@ -12857,6 +13165,12 @@
           "name": "ToolbarAction",
           "source": "src/svelte/components/toolbar/ToolbarAction.svelte",
           "props": [
+            {
+              "name": "element",
+              "optional": true,
+              "type": "HTMLButtonElement",
+              "default": "$bindable()"
+            },
             {
               "name": "label",
               "optional": false,
@@ -12896,6 +13210,12 @@
               "name": "shortcut",
               "optional": true,
               "type": "string"
+            },
+            {
+              "name": "preserveFocus",
+              "optional": true,
+              "type": "boolean",
+              "default": "true"
             },
             {
               "name": "disabled",

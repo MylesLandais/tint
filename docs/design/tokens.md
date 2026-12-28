@@ -8,12 +8,11 @@ them, one way:
 --tint-*  ->  --cds-*  ->  components
 ```
 
-Carbon is a naming and pattern reference. It is not an npm dependency, and
-components are Tint-native Svelte (see "Button" below). The bridge is mapped by
+Carbon is a private implementation dependency. Hosts import Tint components. The bridge is mapped by
 purpose, not colour: a selected row is not `--cds-interactive` just because both
 happen to be blue in one theme.
 
-## Colour tokens (themed, all 7 themes)
+## Colour tokens (themed, all palettes)
 
 | Tint token | Meaning | Carbon analogue | Notes |
 |---|---|---|---|
@@ -48,21 +47,44 @@ Derived, no token of their own: `layer-hover-01` is `color-mix(panel, ink 6%)`.
 | Motion | `motion-fast`, `motion-base`, `ease` (durations go to 0 under `prefers-reduced-motion`) |
 
 Typefaces stay in Tailwind's `@theme` (`--font-sans`, `--font-mono`, IBM Plex).
-`.tint-button` still hard-codes its own radius, height and outline; moving it onto
-these tokens is a later chore.
+
+## Use a token
+
+Query `node scripts/tint-guide.mjs --tint-layer` for layer names. For checked
+custom property names, import the generated type from the theme entry point.
+
+```ts
+import type { TintToken } from '@nebula/tint/theme'
+
+const inspector: TintToken = '--tint-viewport-inspector'
+element.style.setProperty(inspector, '18rem')
+```
+
+CSS owns the values. The manifest generator reads names from the default
+palette and layout scale. Run `npm run docs:manifest` after changing names,
+then `npm run design:check` to verify the generated type, guide and theme
+contract. Conditional values stay in CSS so user preferences remain live.
+
+## Sizing and layers
+
+| Role | Contract |
+|---|---|
+| Button | `button-sm`, `button-md`, `button-lg` keep the existing 30, 44 and 48 CSS pixel minimums at a 16px root. An unsized anchor uses `control-md`. |
+| DataTable | Public densities `compact`, `comfortable`, `spacious` select suffixes `compact`, `normal`, `comfortable` respectively for `row-*` minimum height and `cell-*` block padding. Text size stays fixed across density choices. |
+| Workspace | `viewport-header`, `viewport-inspector` and `viewport-inset` size the primary controls, dock and edge clearance. |
+| Tools | `toolbar-target` increases for coarse pointers. `toolbar-gap` and `toolbar-bottom-offset` set spacing. |
+| Overlays | `overlay-blur` and `overlay-opacity` respect reduced transparency and forced colors. Combine `overlay-shadow` geometry with the local theme's `shadow-color`. |
+| Order | Keep `layer-marker`, `layer-selection`, `layer-tools` and `layer-inspector` inside the isolated primary pane. Use `layer-portal`, `layer-dialog` and `layer-toast` for their document hosts. |
+
+Use `z-index: var(--tint-layer-tools)` or `z-[var(--tint-layer-tools)]`.
+Data-driven ordering inside a layer can still vary per item. Fixed layer
+numbers in Svelte or shared CSS fail the theme tests.
 
 ## Theme scope
 
-The bridge is declared on `:root, [data-theme]` so a theme applied to a subtree
-re-resolves it there. Adding a colour token means: `src/styles/contract.css`
-(`@theme inline` bridge), all 7 files in `src/styles/themes/`, and, if it has a
-text role, a pair in `themes.test.ts` (`CONTRAST_PAIRS`).
-
-## Decision log
-
-- **Carbon dependency:** none. The isolation test bans `carbon-components-svelte`
-  outside `src/svelte/internal/carbon/`, so a Carbon-backed adapter can be added later without
-  touching consumers.
-- **Button:** Tint-native, keeping the `.tint-button` `data-variant`/`data-size`
-  contract, rather than wrapping Carbon Button. Reason: no dependency, and
-  Tint's existing public behaviour and styling are preserved.
+The bridge applies to `:root, [data-theme]` so a subtree resolves its local
+palette. A new colour belongs in [contract.css](../../src/styles/contract.css)
+and every palette in [themes](../../src/styles/themes/). Add a contrast pair
+in [themes.test.ts](../../src/styles/themes.test.ts) for each text role.
+The Button adapter uses Carbon internally and keeps Tint's class, variants
+and sizes available for native anchors and inputs.

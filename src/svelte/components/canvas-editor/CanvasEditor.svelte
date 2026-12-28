@@ -70,7 +70,7 @@
     display: flex;
     align-items: flex-start;
     gap: var(--tint-space-2);
-    z-index: 16;
+    z-index: var(--tint-layer-tools);
     pointer-events: none;
   }
   .dock[data-anchor='top-left'] { top: var(--tint-space-3); left: var(--tint-space-3); }
@@ -89,9 +89,9 @@
     padding: var(--tint-space-3);
     border: 1px solid var(--tint-border);
     border-radius: var(--tint-radius-md);
-    background: color-mix(in srgb, var(--tint-panel) 94%, transparent);
-    backdrop-filter: blur(12px);
-    box-shadow: 0 8px 24px var(--tint-shadow-color);
+    background: color-mix(in srgb, var(--tint-panel) var(--tint-overlay-opacity), transparent);
+    backdrop-filter: blur(var(--tint-overlay-blur));
+    box-shadow: var(--tint-overlay-shadow) var(--tint-shadow-color);
     color: var(--tint-ink);
     pointer-events: auto;
   }

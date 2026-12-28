@@ -517,16 +517,16 @@
   .floating-list {
     position: absolute;
     top: 3.35rem;
-    left: 0.75rem;
+    left: var(--tint-viewport-inset);
     bottom: 3.65rem;
     width: min(15.5rem, calc(100% - 1.5rem));
-    z-index: 17;
+    z-index: var(--tint-layer-list);
     border: 1px solid var(--tint-border);
     border-radius: var(--tint-radius-md);
-    background: color-mix(in srgb, var(--tint-panel) 94%, transparent);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    box-shadow: 0 12px 28px var(--tint-shadow-color);
+    background: color-mix(in srgb, var(--tint-panel) var(--tint-overlay-opacity), transparent);
+    backdrop-filter: blur(var(--tint-overlay-blur));
+    -webkit-backdrop-filter: blur(var(--tint-overlay-blur));
+    box-shadow: var(--tint-overlay-shadow) var(--tint-shadow-color);
     overflow: hidden;
     display: flex;
     flex-direction: column;
@@ -534,16 +534,16 @@
   .floating-inspector {
     position: absolute;
     top: 3.35rem;
-    right: 0.75rem;
+    right: var(--tint-viewport-inset);
     bottom: 3.65rem;
     width: min(20rem, calc(100% - 1.5rem));
-    z-index: 20;
+    z-index: var(--tint-layer-inspector);
     border: 1px solid var(--tint-border);
     border-radius: var(--tint-radius-md);
-    background: color-mix(in srgb, var(--tint-panel) 95%, transparent);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    box-shadow: 0 14px 32px var(--tint-shadow-color);
+    background: color-mix(in srgb, var(--tint-panel) var(--tint-overlay-opacity), transparent);
+    backdrop-filter: blur(var(--tint-overlay-blur));
+    -webkit-backdrop-filter: blur(var(--tint-overlay-blur));
+    box-shadow: var(--tint-overlay-shadow) var(--tint-shadow-color);
     overflow: hidden;
     display: flex;
     flex-direction: column;
@@ -560,14 +560,14 @@
   }
   .tool-hint {
     position: absolute;
-    top: 0.75rem;
+    top: var(--tint-viewport-inset);
     left: 50%;
     transform: translateX(-50%);
-    z-index: 18;
+    z-index: var(--tint-layer-hint);
     padding: 0.35rem 0.75rem;
     border: 1px solid var(--tint-accent);
     border-radius: 999px;
-    background: color-mix(in srgb, var(--tint-panel) 92%, transparent);
+    background: color-mix(in srgb, var(--tint-panel) var(--tint-overlay-opacity), transparent);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
     color: var(--tint-ink);
@@ -577,7 +577,7 @@
     width: max-content;
     max-width: calc(100% - 1.5rem);
     text-align: center;
-    box-shadow: 0 6px 18px var(--tint-shadow-color);
+    box-shadow: var(--tint-overlay-shadow) var(--tint-shadow-color);
   }
   /* On narrow canvases the hint would cover the layer and item controls. */
   @container (max-width: 34rem) {
@@ -586,18 +586,18 @@
   .composer {
     position: absolute;
     top: 3.35rem;
-    right: 0.75rem;
-    z-index: 22;
+    right: var(--tint-viewport-inset);
+    z-index: var(--tint-layer-composer);
     width: min(20rem, calc(100% - 1.5rem));
     display: grid;
     gap: 0.6rem;
     padding: 0.85rem;
     border: 1px solid var(--tint-border-strong);
     border-radius: var(--tint-radius-md);
-    background: color-mix(in srgb, var(--tint-panel) 96%, transparent);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    box-shadow: 0 12px 28px var(--tint-shadow-color);
+    background: color-mix(in srgb, var(--tint-panel) var(--tint-overlay-opacity), transparent);
+    backdrop-filter: blur(var(--tint-overlay-blur));
+    -webkit-backdrop-filter: blur(var(--tint-overlay-blur));
+    box-shadow: var(--tint-overlay-shadow) var(--tint-shadow-color);
     font-size: var(--tint-font-size-xs);
   }
   .composer-head {

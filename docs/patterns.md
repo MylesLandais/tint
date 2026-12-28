@@ -26,6 +26,12 @@ Requirements:
 - Split views and tabs are used only when the workflow compares or switches
   between items.
 
+## Immersive workspace
+
+Use a bounded `WorkspaceLayout` with `immersive` when one live view dominates.
+Put secondary information in an optional dock. Keep a single toolbar and one
+mounted primary view across width changes. See the [worked example](design/agent-workflow.md#compose-an-active-table).
+
 ## Interaction states
 
 Every control is designed in all the states that apply to it. A state is never

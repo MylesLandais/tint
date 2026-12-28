@@ -97,7 +97,7 @@
 {/if}
 
 <style>
-  :global(.tint-dialog-root) { position: fixed; inset: 0; z-index: 1100; display: flex; align-items: center; justify-content: center; padding: var(--tint-space-4); background: color-mix(in srgb, var(--tint-ink) 40%, transparent); }
+  :global(.tint-dialog-root) { position: fixed; inset: 0; z-index: var(--tint-layer-dialog); display: flex; align-items: center; justify-content: center; padding: var(--tint-space-4); background: color-mix(in srgb, var(--tint-ink) 40%, transparent); }
   :global(.tint-dialog-root[data-placement='right']) { justify-content: flex-end; padding: 0; }
   :global(.tint-dialog-panel) { display: flex; width: 100%; max-width: 32rem; max-height: min(90dvh, 40rem); flex-direction: column; overflow: hidden; border: 1px solid var(--tint-border); border-radius: var(--tint-radius-lg); background: var(--tint-panel); color: var(--tint-ink); box-shadow: 0 12px 24px -6px var(--tint-shadow-color); outline: none; }
   :global(.tint-dialog-root[data-placement='right'] .tint-dialog-panel) { width: min(95vw, 32rem); height: 100dvh; max-height: 100dvh; border-radius: 0; }
