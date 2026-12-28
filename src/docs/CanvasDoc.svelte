@@ -103,7 +103,7 @@ ${'<'}/script>
 
   const api: ApiRow[] = [
     { prop: 'FloatingToolbar', type: 'label / orientation / anchor / children', description: 'Arrow keys move between enabled buttons along the toolbar. Home and End jump to the first or last button.' },
-    { prop: 'ToolbarAction', type: 'label / icon / pressed / expanded / preserveFocus / onPress', description: 'Pointer clicks preserve editor focus by default. Set preserveFocus to false for an inspector trigger that needs focus returned on close.' },
+    { prop: 'ToolbarAction', type: 'label / icon / pressed / expanded / preserveFocus / element / onPress', description: 'Pointer clicks preserve editor focus by default. For an inspector, use preserveFocus={false} and bind:element={trigger}. After closing, await tick() and call trigger?.focus().' },
     { prop: 'placeCanvasOverlay', type: 'anchor, size, viewport, reserved?, preferred?, gap?', description: 'Try four positions in local CSS pixels. Return a rectangle or null when no candidate is clear. See Immersive Workspace.' },
     { prop: 'snapshot', type: 'ViewSnapshot', description: 'Authorized read projection from PresentationClient.queryView() containing view metadata, frames, sources, layers, items, links, and capabilities.' },
     { prop: 'selection', type: 'CanvasSelection', description: 'Controlled selection containing canonical entityId + renderItemId so Map and Graph views stay synchronized.' },

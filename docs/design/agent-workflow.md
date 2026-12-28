@@ -49,7 +49,8 @@ surrounding application before choosing which chrome belongs in this pane.
    thread and session headers above the board.
 3. Open chat or details on demand through the same inspector slot. Keep drafts
    in the host. Return focus when it closes. An editor tool normally preserves
-   focus on pointer press. Use `preserveFocus={false}` on a details trigger.
+   focus on pointer press. Use `preserveFocus={false}` and `bind:element={trigger}`
+   on a details trigger. After closing, `await tick()` and call `trigger?.focus()`.
 4. Measure labels in viewport-local CSS pixels after camera, size or font
    changes. Give `placeCanvasOverlay` the projected anchor, measured label size,
    viewport size and reserved rectangles. Include neighbors, terrain labels
