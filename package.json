@@ -168,6 +168,7 @@
     "svelte": ">=5"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.0",
     "@playwright/test": "^1.62.1",
     "@sveltejs/vite-plugin-svelte": "^7.3.1",
     "@tailwindcss/vite": "^4.3.3",
@@ -176,6 +177,7 @@
     "@types/node": "^24.13.3",
     "@types/three": "0.179.0",
     "@webgpu/types": "^0.1.72",
+    "fast-check": "4.10.2",
     "jsdom": "^30.0.1",
     "oxlint": "^1.75.0",
     "svelte": "^5.57.1",
