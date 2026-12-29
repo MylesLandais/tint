@@ -5,10 +5,11 @@
   import type { HTMLAttributes } from 'svelte/elements'
   import {
     AVATAR_CROSSFADE_SECONDS, createAvatarDirector, reduceAvatarDirector,
-    type AvatarClip, type AvatarDirectorEffect, type AvatarDirectorEvent, type AvatarPerformance, type AvatarStageStatus,
+    type AvatarClip, type AvatarDirectorEffect, type AvatarDirectorEvent, type AvatarMood, type AvatarPerformance,
+    type AvatarStageStatus,
   } from '../../../core/avatar'
   import Button from '../button/Button.svelte'
-  import type { AvatarEngine, AvatarFraming } from './engine'
+  import type { AvatarEngine, AvatarFraming, AvatarInspection, AvatarModelInfo } from './engine'
 
   type Props = Omit<HTMLAttributes<HTMLDivElement>, 'children'> & {
     /** VRM model URL; `null` shows the empty state. */
@@ -31,6 +32,24 @@
     framing?: AvatarFraming
     /** Let the user orbit and zoom the camera. */
     interactive?: boolean
+    /** Facial mood held until it changes; `neutral` shows none. Models lacking a mood fall back or stay neutral. */
+    mood?: AvatarMood
+    /** Strength of `mood`, 0 to 1. */
+    moodIntensity?: number
+    /**
+     * The element playing this avatar's speech. Its sound drives the mouth.
+     * The host owns the element and its playback; hiding or remounting the
+     * stage never stops it. Wrap it once with `speechTap` before first play.
+     */
+    speech?: HTMLMediaElement | null
+    /**
+     * Developer inspection (Character Studio): wireframe, skeleton, spring and
+     * collider overlays, pinned expression weights and spring response.
+     * Leave unset in product surfaces.
+     */
+    inspection?: AvatarInspection
+    /** The loaded model's expressions and spring groups, for inspection tools. */
+    onModelInfo?: (info: AvatarModelInfo) => void
     /** Height of the stage; any CSS length. */
     height?: string
     onStatusChange?: (status: AvatarStageStatus) => void
@@ -42,7 +61,7 @@
 
   let {
     modelUrl, modelSha256, subject, clips = [], idle = null, performance = null, framing = 'portrait',
-    interactive = false, height = '18rem', onStatusChange, onPerformanceEnd, children, class: className, ...rest
+    mood = 'neutral', moodIntensity = 1, speech = null, interactive = false, height = '18rem', inspection, onModelInfo, onStatusChange, onPerformanceEnd, children, class: className, ...rest
   }: Props = $props()
 
   let canvas = $state<HTMLCanvasElement | undefined>()
@@ -139,6 +158,7 @@
         const playing = director.playing
         if (playing?.performance && playing.clip === clip) dispatch({ type: 'finished', performance: playing.performance })
       }
+      created.onModelInfo = (info) => onModelInfo?.(info)
       engine = created
     })
     return () => {
@@ -151,6 +171,10 @@
   $effect(() => { engine?.setFraming(framing) })
   $effect(() => { engine?.setInteractive(interactive) })
   $effect(() => { engine?.setPaused(paused) })
+  $effect(() => { engine?.setMood(mood, moodIntensity) })
+  $effect(() => { engine?.setSpeech(speech) })
+  $effect(() => { engine?.setReducedMotion(reducedMotion) })
+  $effect(() => { engine?.setInspection(inspection ?? {}) })
 
   // Load the model whenever its URL changes.
   $effect(() => {
@@ -197,7 +221,8 @@
     if (request && status.kind === 'ready') dispatch({ type: 'perform', performance: request })
   })
 
-  const animating = $derived(status.kind === 'ready' && !reducedMotion && (Boolean(idle) || status.playing !== null))
+  // The face blinks and glances whenever a model is shown, so motion can always be paused.
+  const animating = $derived(status.kind === 'ready' && !reducedMotion)
 </script>
 
 <div

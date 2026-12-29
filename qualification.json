@@ -5,12 +5,12 @@
   "package": "@nebula/tint",
   "coverageSummary": {
     "publicSubpaths": 71,
-    "uniquePublicComponents": 240,
-    "withExtractedProps": 221,
-    "withDocsRoute": 240,
-    "withApiReference": 235,
+    "uniquePublicComponents": 241,
+    "withExtractedProps": 222,
+    "withDocsRoute": 241,
+    "withApiReference": 236,
     "withInteractivePlayground": 14,
-    "withAutomatedTests": 222,
+    "withAutomatedTests": 223,
     "withVisualBaseline": 3,
     "percentages": {
       "extractedProps": 92.1,
@@ -18,7 +18,7 @@
       "apiReference": 97.9,
       "interactivePlayground": 5.8,
       "automatedTests": 92.5,
-      "visualBaseline": 1.3
+      "visualBaseline": 1.2
     }
   },
   "declaredGates": [
