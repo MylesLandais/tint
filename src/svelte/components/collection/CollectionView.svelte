@@ -10,7 +10,7 @@
   import type { TableColumn } from '../table/types'
   import type { GraphSelection } from '../../../core/graph/document'
   import {
-    entityKey, formatScalar, humanize, toGraphDocument,
+    entityKey, formatScalar, humanize, isAsset, toGraphDocument,
     type CollectionDensity, type CollectionEntityRef, type CollectionField, type CollectionGraph,
     type CollectionRenderer, type CollectionRendererKind, type CollectionRow,
   } from '../../../core/collection'
@@ -68,7 +68,6 @@
   const tableColumns = $derived.by((): TableColumn<CollectionRow>[] => {
     if (active?.kind !== 'table') return []
     const cols: TableColumn<CollectionRow>[] = []
-    const leading = active.leading_media ? byId.get(active.leading_media) : undefined
     for (const column of active.columns) {
       const field = byId.get(column.field)
       if (!field) continue
@@ -80,11 +79,12 @@
         width: column.width ?? undefined,
         // Cells carry their field so one snippet renders every column.
         accessor: (row: CollectionRow): FieldCell => ({ field, value: row.values[field.id] }),
-        renderCell: field.semantic_role === 'core.title' && leading ? titleCell : valueCell,
+        renderCell: field.semantic_role === 'core.title' ? titleCell : valueCell,
       } as TableColumn<CollectionRow>)
     }
     return cols
   })
+  const titleColumn = $derived(tableColumns.find((column) => column.id === titleField?.id)?.id)
   const leadingField = $derived(active?.kind === 'table' && active.leading_media ? byId.get(active.leading_media) : undefined)
   const leadingAction = $derived(active?.kind === 'table' && onLeadingAction ? active.leading_action : undefined)
   const actionLabel = (id: string) => humanize(id.slice(id.lastIndexOf('.') + 1))
@@ -115,6 +115,7 @@
 
 {#snippet titleCell(row: CollectionRow, cell: unknown)}
   {@const c = cell as FieldCell}
+  {@const media = leadingField && row.values[leadingField.id]}
   <span class="title-cell">
     {#if leadingField && leadingAction}
       <button
@@ -124,9 +125,20 @@
         title={actionLabel(leadingAction)}
         disabled={actionPending}
         onclick={(event) => { event.stopPropagation(); onLeadingAction?.(leadingAction, row) }}
-      ><CollectionCell field={leadingField} value={row.values[leadingField.id]} mediaWidth={density === 'compact' ? 28 : 40} /></button>
-    {:else if leadingField}<CollectionCell field={leadingField} value={row.values[leadingField.id]} mediaWidth={density === 'compact' ? 28 : 40} />{/if}
-    <CollectionCell field={c.field} value={c.value} />
+      >
+        {#if isAsset(media)}<CollectionCell field={leadingField} value={media} mediaWidth={density === 'compact' ? 28 : 40} />
+        {:else}{actionLabel(leadingAction)}{/if}
+      </button>
+    {:else if leadingField && isAsset(media)}
+      <CollectionCell field={leadingField} value={media} mediaWidth={density === 'compact' ? 28 : 40} />
+    {/if}
+    {#if onSelect}
+      <button type="button" class="open-title" tabindex="-1"
+        aria-label={`Open ${rowName(row)}`}
+        onclick={() => onSelect?.(row.entity)}>{rowName(row)}</button>
+    {:else}
+      <CollectionCell field={c.field} value={c.value} />
+    {/if}
   </span>
 {/snippet}
 
@@ -136,7 +148,8 @@
       <ViewModeToggle value={active?.kind ?? mode} {modes} label="Presentation" onChange={(m: CollectionRendererKind) => onModeChange?.(m)} />
     {/if}
     {#if toolbar}<div class="toolbar">{@render toolbar()}</div>{/if}
-    {#if total !== null}<span class="count" aria-live="polite">{total.toLocaleString()} {total === 1 ? 'item' : 'items'}</span>{/if}
+    {#if loading && rows.length > 0}<span class="count" role="status">Loading items…</span>
+    {:else if total !== null && !loading}<span class="count" aria-live="polite">{total.toLocaleString()} {total === 1 ? 'item' : 'items'}</span>{/if}
   </div>
   {#if active?.kind === 'table' && selection.length}
     <div class="selection" role="group" aria-label="Actions for selected items">
@@ -149,8 +162,10 @@
     </div>
   {/if}
   <div class="body">
-    <div class="results">
-      {#if rows.length === 0 && !loading}
+    <div class="results" aria-busy={loading}>
+      {#if rows.length === 0 && loading}
+        <div class="empty" role="status">Loading items…</div>
+      {:else if rows.length === 0}
         <div class="empty">{#if empty}{@render empty()}{:else}Nothing matches this view.{/if}</div>
       {:else if active?.kind === 'table'}
         <DataTable
@@ -162,14 +177,16 @@
           sort={tableSort}
           onSortChange={(s) => onSortChange?.(s ? { field: s.column, direction: s.direction } : null)}
           activeRowId={selected ? entityKey(selected) : null}
-          onActiveRowChange={(id) => { const row = rowByKey.get(String(id)); if (row) onSelect?.(row.entity) }}
+          rowHeaderColumn={titleColumn}
+          resizing={{ columns: tableColumns.length > 1 }}
+          onActiveRowChange={onSelect ? (id) => { const row = rowByKey.get(String(id)); if (row) onSelect?.(row.entity) } : undefined}
           activateOnRowClick
           selection={onSelectionChange ? selection.map(entityKey) : undefined}
           onSelectionChange={onSelectionChange ? (change) => changeSelection(change.selection) : undefined}
           selectionLabel={rowName}
         />
         {#if hasMore}
-          <div class="more"><button type="button" disabled={loading} onclick={() => onLoadMore?.()}>{loading ? 'Loading…' : 'Load more'}</button></div>
+          <div class="more"><Button variant="secondary" disabled={loading} onclick={() => onLoadMore?.()}>{loading ? 'Loading…' : 'Load more'}</Button></div>
         {/if}
       {:else if active?.kind === 'gallery'}
         <CollectionGallery {rows} {fields} config={active} {selected} {onSelect} {label} {hasMore} {loading} {onLoadMore} />
@@ -186,7 +203,7 @@
 </section>
 
 <style>
-  .tint-collection-view { display: flex; min-width: 0; min-height: 0; flex-direction: column; gap: var(--tint-space-2); }
+  .tint-collection-view { container-type: inline-size; display: flex; min-width: 0; min-height: 0; flex-direction: column; gap: var(--tint-space-2); }
   .bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tint-space-2); }
   .toolbar { display: flex; min-width: 0; flex: 1; flex-wrap: wrap; align-items: center; gap: var(--tint-space-2); }
   .count { margin-left: auto; color: var(--tint-muted); font-size: var(--tint-font-size-sm); font-variant-numeric: tabular-nums; }
@@ -194,15 +211,20 @@
   [data-has-inspector] .body { grid-template-columns: minmax(0, 1fr) minmax(16rem, 22rem); }
   .results { min-width: 0; }
   .inspector { min-width: 0; border-left: 1px solid var(--tint-border); }
-  .selection { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tint-space-2); padding: var(--tint-space-2); border: 1px solid var(--tint-border); border-radius: var(--tint-radius-md); background: var(--tint-accent-soft); font-size: var(--tint-font-size-sm); }
-  .leading-action { display: inline-flex; border: 0; border-radius: var(--tint-radius-sm); background: none; padding: 0; cursor: pointer; }
+  .selection { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tint-space-2); padding: var(--tint-space-2); border: 1px solid var(--tint-border); border-radius: var(--tint-radius-md); background: var(--tint-selection); font-size: var(--tint-font-size-sm); }
+  .leading-action { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; min-width: var(--tint-control-sm); min-height: var(--tint-control-sm); color: var(--tint-accent); font-size: var(--tint-font-size-xs); border: 0; border-radius: var(--tint-radius-sm); background: none; padding: 0; cursor: pointer; }
+  .open-title { border: 0; background: none; color: inherit; font: inherit; padding: 0; min-width: min(10rem, 40cqi); min-height: var(--tint-space-6); overflow-wrap: anywhere; white-space: normal; text-align: start; cursor: pointer; }
+  :global(tr[aria-current='true']) .open-title { color: var(--tint-accent); font-weight: 700; }
+  .open-title:hover, .open-title:focus-visible { color: var(--tint-accent); text-decoration: underline; }
   .leading-action:hover { box-shadow: 0 0 0 1px var(--tint-accent); }
-  .leading-action:focus-visible { outline: var(--tint-focus-width) solid var(--tint-focus); outline-offset: 2px; }
+  .open-title:focus-visible, .leading-action:focus-visible { outline: var(--tint-focus-width) solid var(--tint-focus); outline-offset: 2px; }
   .leading-action:disabled { cursor: progress; opacity: 0.6; }
   .title-cell { display: inline-flex; min-width: 0; align-items: center; gap: var(--tint-space-2); font-weight: 500; }
   .more { display: flex; justify-content: center; padding: var(--tint-space-3); }
-  .more button { min-height: 2rem; border: 1px solid var(--tint-border); border-radius: var(--tint-radius-sm); background: var(--tint-panel); padding: 0 var(--tint-space-4); color: var(--tint-ink); cursor: pointer; font: inherit; }
-  .more button:focus-visible { outline: var(--tint-focus-width) solid var(--tint-focus); outline-offset: 2px; }
+  @media (pointer: coarse) {
+    .leading-action, .open-title { min-height: var(--tint-control-lg); }
+    .leading-action { min-width: var(--tint-control-lg); }
+  }
   .empty { padding: var(--tint-space-6) var(--tint-space-3); color: var(--tint-muted); text-align: center; }
   @container (max-width: 48rem) { [data-has-inspector] .body { grid-template-columns: minmax(0, 1fr); } .inspector { border-top: 1px solid var(--tint-border); border-left: 0; } }
   @media (max-width: 48rem) { [data-has-inspector] .body { grid-template-columns: minmax(0, 1fr); } .inspector { border-top: 1px solid var(--tint-border); border-left: 0; } }

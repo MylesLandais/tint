@@ -156,6 +156,52 @@ describe('CollectionGallery justified', () => {
 })
 
 describe('CollectionView', () => {
+  it('opens from the title once and moves from the focused row before selection', async () => {
+    const onSelect = vi.fn()
+    const plain: CollectionRenderer = { kind: 'table', columns: [{ field: 'g.year', width: null }, { field: 'g.title', width: null }], leading_media: null }
+    const { container } = render(CollectionView, { fields, rows, renderers: [plain], mode: 'table', onSelect, label: 'Games' })
+    const title = screen.getByRole('button', { name: 'Open Radiant Dawn' })
+    expect(title).toHaveTextContent(/^Radiant Dawn$/)
+    expect(screen.queryByText('Open')).toBeNull()
+    const resize = screen.getByRole('button', { name: /^Resize Title/ })
+    const original = resize.getAttribute('aria-label')
+    await fireEvent.keyDown(resize, { key: 'ArrowRight' })
+    expect(resize.getAttribute('aria-label')).not.toBe(original)
+    expect(onSelect).not.toHaveBeenCalled()
+    expect(screen.getByText('No year')).toBeInTheDocument()
+    const row = title.closest('tr')!
+    expect(title.closest('th')).toHaveAttribute('scope', 'row')
+    expect(row.tabIndex).toBe(0)
+    await fireEvent.click(title)
+    expect(onSelect).toHaveBeenCalledTimes(1)
+    expect(onSelect).toHaveBeenLastCalledWith(rows[0].entity)
+    row.focus()
+    await fireEvent.keyDown(row, { key: 'ArrowDown' })
+    expect(onSelect).toHaveBeenLastCalledWith(rows[1].entity)
+    const second = container.querySelectorAll('tbody tr')[1]
+    expect(second).toHaveFocus()
+    await fireEvent.keyDown(second, { key: 'Enter' })
+    expect(onSelect).toHaveBeenCalledTimes(3)
+    expect(onSelect).toHaveBeenLastCalledWith(rows[1].entity)
+  })
+
+  it('distinguishes initial loading, empty and read-only rows without phantom actions', async () => {
+    const base = { fields, rows: [], renderers, mode: 'table' as const, label: 'Games' }
+    const { rerender } = render(CollectionView, { ...base, total: 4, loading: true })
+    expect(screen.getByRole('status')).toHaveTextContent('Loading items')
+    expect(screen.queryByText('4 items')).toBeNull()
+    expect(screen.queryByText('Nothing to show.')).toBeNull()
+    await rerender({ ...base, total: 0, loading: false })
+    expect(screen.getByText('Nothing matches this view.')).toBeInTheDocument()
+    await rerender({ ...base, rows, total: 3, loading: true })
+    expect(screen.getByRole('table').closest('[aria-busy]')).toHaveAttribute('aria-busy', 'true')
+    expect(screen.getByRole('status')).toHaveTextContent('Loading items')
+    await rerender({ ...base, rows, total: 3, loading: false })
+    expect(screen.getByRole('table').closest('[aria-busy]')).toHaveAttribute('aria-busy', 'false')
+    expect(screen.queryAllByRole('button', { name: /^Open / })).toHaveLength(0)
+    expect(screen.getByText('Radiant Dawn').closest('tr')).not.toHaveAttribute('tabindex')
+  })
+
   it('runs the table leading action without selecting the row', async () => {
     const onSelect = vi.fn()
     const onLeadingAction = vi.fn()
@@ -163,6 +209,8 @@ describe('CollectionView', () => {
     render(CollectionView, { fields, rows, renderers: [table], mode: 'table', onSelect, onLeadingAction, label: 'Catalog' })
     await fireEvent.click(screen.getByRole('button', { name: 'Play album: Radiant Dawn' }))
     expect(onLeadingAction).toHaveBeenCalledWith('music.play_album', rows[0])
+    await fireEvent.click(screen.getByRole('button', { name: 'Play album: Awakening' }))
+    expect(onLeadingAction).toHaveBeenLastCalledWith('music.play_album', rows[1])
     expect(onSelect).not.toHaveBeenCalled()
   })
 
@@ -212,7 +260,7 @@ describe('CollectionView', () => {
   it('renders typed cells, leading media and the mode switch', async () => {
     const onModeChange = vi.fn()
     const { container } = render(CollectionView, { fields, rows, renderers, mode: 'table', onModeChange, label: 'Catalog', total: 3 })
-    expect(container.querySelectorAll('[data-tint-media-thumb]').length).toBe(3)
+    expect(container.querySelectorAll('[data-tint-media-thumb]').length).toBe(1)
     expect(screen.getAllByText('Owned').length).toBe(3)
     expect(screen.getByText('3 items')).toBeInTheDocument()
     await fireEvent.click(screen.getByRole('button', { name: 'Gallery' }))

@@ -65,7 +65,10 @@ export type DataTableProps<TRow> = LegacyWorkspaceTableProps & {
   editing?: TableEditConfig<TRow>
   activeRowId?: TableRowId | null
   onActiveRowChange?: (rowId: TableRowId) => void
-  /** Clicking a row (outside its controls) makes it active. Arrow, Home and End keys always move the active row when onActiveRowChange is set. */
+  /**
+   * Activate the row on click outside its controls. The row and Enter key
+   * replace the default Open button. A cell may provide a named action.
+   */
   activateOnRowClick?: boolean
   /** Fixed-height virtual rows use TanStack Virtual; expanded rows render normally. */
   virtual?: boolean

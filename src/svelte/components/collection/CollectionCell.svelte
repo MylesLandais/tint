@@ -27,7 +27,7 @@
     />
   </span>
 {:else if items.length === 0}
-  <span class="empty" aria-label={`No ${field.label.toLowerCase()}`}>—</span>
+  <span class="empty"><span aria-hidden="true">—</span><span class="sr-only">No {field.label.toLowerCase()}</span></span>
 {:else if field.value_type === 'enum'}
   {#each shown as item, i (i)}<span class="badge" data-value={String(item)}>{formatScalar(field, item)}</span>{/each}
 {:else if field.multiplicity === 'many' || isRef(items[0])}
@@ -43,13 +43,14 @@
 
 <style>
   .thumb { display: inline-block; flex: none; overflow: hidden; border-radius: var(--tint-radius-sm); }
-  .empty { color: var(--tint-muted); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+  .empty { position: relative; color: var(--tint-muted); }
   .text { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .num { font-variant-numeric: tabular-nums; }
-  .chips { display: inline-flex; min-width: 0; align-items: center; gap: var(--tint-space-1); }
+  .chips { display: inline-flex; flex-wrap: wrap; min-width: 0; align-items: center; gap: var(--tint-space-1); }
   .chip { overflow: hidden; max-width: 12rem; border-radius: var(--tint-radius-sm); background: var(--tint-surface); padding: 0 var(--tint-space-1); text-overflow: ellipsis; white-space: nowrap; }
   .more { color: var(--tint-muted); font-size: var(--tint-font-size-xs); }
-  .badge { display: inline-block; border: 1px solid var(--tint-border); border-radius: 999px; padding: 0 var(--tint-space-2); color: var(--tint-ink); font-size: var(--tint-font-size-xs); white-space: nowrap; }
+  .badge { display: inline-block; border: 1px solid var(--tint-border); border-radius: var(--tint-radius-sm); padding: 0 var(--tint-space-2); color: var(--tint-ink); font-size: var(--tint-font-size-xs); white-space: nowrap; }
   .flag { color: var(--tint-muted); }
   .flag[data-on] { color: var(--tint-ink); }
 </style>

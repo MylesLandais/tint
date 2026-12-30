@@ -62,7 +62,7 @@
   importPath="@nebula/tint/collection"
   {usage}
   {api}
-  accessibility="The table is a native table whose rows form one tab stop; arrow, Home and End keys move the active row and Enter opens it. Gallery cards are options in a listbox with arrow-key grid navigation that follows the rendered column count. Focus rings are visible on every interactive element. Media is decorative (empty alt); the title and metadata carry the name."
+  accessibility="The table is a native table whose rows form one tab stop; the Up, Down, Home and End keys move the active row and Enter opens it. Select a title to open its inspector. In a multi-column table, drag a column edge or focus its resize handle and press Left or Right. Shift increases the step. A leading artwork action is separate and shows its label when artwork is absent. Loading and empty results have distinct messages. Gallery cards are options in a listbox with arrow-key grid navigation that follows the rendered column count. Focus rings are visible on every interactive element. Media is decorative (empty alt); the title and metadata carry the name."
 >
   <section class="vocabulary" aria-labelledby="collection-vocabulary">
     <h2 id="collection-vocabulary">Vocabulary</h2>

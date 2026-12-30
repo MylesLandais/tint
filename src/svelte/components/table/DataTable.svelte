@@ -39,6 +39,10 @@
   let measuredWidth = $state(0)
   let scrolledRight = $state(false)
   let localColumnWidths = $state<Record<string, number>>({})
+  // Auto layout can make a column much wider than its preferred width.
+  // Start the next resize at the divider the user is actually looking at.
+  let measuredColumns = $state<Record<string, number>>({})
+  let resizeAnnouncement = $state('')
   let localRowHeights = $state<Record<string, number>>({})
   let editBusy = $state(false)
   let activeEdit = $state<{ rowId: string; columnId: string; draft: string; pending: boolean } | null>(null)
@@ -141,6 +145,18 @@
       else setRowHeight(id, size)
     }
     onResize?.({ axis, id, size, phase })
+    if (phase === 'end' && axis === 'column') {
+      const column = shown.find((item) => item.id === id)
+      if (column) void tick().then(() => {
+        const header = viewport?.querySelector<HTMLElement>(`thead th[data-column="${CSS.escape(id)}"]`)
+        resizeAnnouncement = `${headerLabel(column)}, ${header?.offsetWidth || Math.round(size)} pixels`
+      })
+    }
+  }
+
+  // A second key can arrive before ResizeObserver publishes the first change.
+  function currentWidth(handle: HTMLElement, fallback: number) {
+    return handle.closest('th')?.offsetWidth || fallback
   }
 
   function beginResize(event: PointerEvent, axis: TableResizeAxis, id: string, initial: number, minimum: number) {
@@ -248,7 +264,8 @@
     const target = event.target as HTMLElement | null
     if (!target || target.closest('input, textarea, select, [data-edit-input]')) return
     const ids = rows.map(idOf)
-    const current = activeRowId == null ? -1 : ids.indexOf(activeRowId)
+    const focused = target.closest<HTMLElement>('tr[data-row-id]')?.dataset.rowId
+    const current = focused == null ? -1 : ids.findIndex((id) => String(id) === focused)
     let next: number
     switch (event.key) {
       case 'ArrowDown': next = Math.min(ids.length - 1, current + 1); break
@@ -256,7 +273,7 @@
       case 'Home': next = 0; break
       case 'End': next = ids.length - 1; break
       case 'Enter':
-        if (target.matches('tr[data-row-id]')) { event.preventDefault(); onActiveRowChange(target.dataset.rowId as TableRowId) }
+        if (current >= 0 && target.matches('tr[data-row-id]')) { event.preventDefault(); onActiveRowChange(ids[current]) }
         return
       default: return
     }
@@ -278,6 +295,7 @@
 </script>
 
 <div bind:this={viewport} data-table="" data-density={density} data-scrolled={scrolledRight || undefined} data-virtual={virtualActive || undefined} data-workspace-responsive={responsive || undefined} {...legacyResponsiveAttributes(responsive)} class={className} class:virtual={virtualActive} style:max-height={virtualActive ? `${virtualHeight}px` : undefined} onscroll={() => scrolledRight = (viewport?.scrollLeft ?? 0) > 0}>
+  {#if resizing?.columns}<span class="sr-only" aria-live="polite" aria-atomic="true">{resizeAnnouncement}</span>{/if}
   {#if editing?.adapter.create}
     <div class="create-row"><button type="button" onclick={createRow} disabled={editBusy}>{editBusy ? 'Creating…' : 'New row'}</button></div>
   {/if}
@@ -302,7 +320,9 @@
       {/if}
       {#each shown as column (column.id)}
         {@const activeSort = sort?.column === column.id}
-        <th scope="col" data-column={column.id} data-pinned={column.pinned || undefined} aria-sort={column.sortable ? activeSort ? sort?.direction === 'asc' ? 'ascending' : 'descending' : 'none' : undefined} class:end={column.align ? column.align === 'end' : resolveFieldType(column.type).align === 'end'} class:pinned={column.pinned} style:left={column.pinned ? `${offsets.get(column.id) ?? 0}px` : undefined} style:width={widthFor(column) ? `${widthFor(column)}px` : undefined}>
+        <th scope="col" data-column={column.id} data-pinned={column.pinned || undefined} aria-sort={column.sortable ? activeSort ? sort?.direction === 'asc' ? 'ascending' : 'descending' : 'none' : undefined} class:end={column.align ? column.align === 'end' : resolveFieldType(column.type).align === 'end'} class:pinned={column.pinned} style:left={column.pinned ? `${offsets.get(column.id) ?? 0}px` : undefined} style:width={widthFor(column) ? `${widthFor(column)}px` : undefined}
+          style:min-width={resolvedColumnWidths[column.id] ? `${resolvedColumnWidths[column.id]}px` : undefined}
+          bind:offsetWidth={null, (width) => { if (resizing?.columns && width) measuredColumns[column.id] = width }}>
           {#if column.sortable}
             <button type="button" class="sort" aria-label={activeSort ? `${headerLabel(column)}, sorted ${sort?.direction === 'asc' ? 'ascending' : 'descending'}. Activate to change.` : `Sort by ${headerLabel(column)}`} onclick={() => onSortChange?.(nextSort(sort, column.id))}>
               {#if typeof column.header === 'string'}{column.header}{:else if column.header}{@render column.header()}{:else}{column.id}{/if}
@@ -312,9 +332,9 @@
           {:else if column.header}{@render column.header()}
           {:else}{column.id}{/if}
           {#if resizing?.columns}
-            {@const size = widthFor(column) ?? 120}
+            {@const size = measuredColumns[column.id] ?? widthFor(column) ?? 120}
             {@const minimum = resizing.minColumnWidth ?? 75}
-            <button type="button" class="resize-column" aria-label={`Resize ${headerLabel(column)}, ${Math.round(size)} pixels. Use left and right arrow keys.`} data-column-resize-handle={column.id} onpointerdown={(event) => beginResize(event, 'column', column.id, size, minimum)} onkeydown={(event) => resizeKey(event, 'column', column.id, size, minimum)}></button>
+            <button type="button" class="resize-column" aria-label={`Resize ${headerLabel(column)}, ${Math.round(size)} pixels. Use left and right arrow keys.`} data-column-resize-handle={column.id} onpointerdown={(event) => beginResize(event, 'column', column.id, currentWidth(event.currentTarget, size), minimum)} onkeydown={(event) => resizeKey(event, 'column', column.id, currentWidth(event.currentTarget, size), minimum)}></button>
           {/if}
         </th>
       {/each}
@@ -347,7 +367,7 @@
                   </button>
                 {:else if column.renderCell}{@render column.renderCell(row, getCellValue(row, column))}
                 {:else}{formatFieldValue(getCellValue(row, column), column.type)}{/if}
-                {#if onActiveRowChange && column.id === headerColumn}
+                {#if onActiveRowChange && !activateOnRowClick && column.id === headerColumn}
                   <button type="button" class="open-row" aria-label={`Open ${rowLabel(row)}`} onclick={() => onActiveRowChange?.(id)}>Open</button>
                 {/if}
                 {#if editing?.adapter.delete && columnIndex === shown.length - 1}
@@ -384,10 +404,21 @@
   [data-density='spacious'] tbody tr[data-row-id] > :is(th, td):not(.gutter) { padding-block: var(--tint-cell-comfortable); }
   th { position: relative; color: var(--tint-muted); font-weight: 500; }
   tbody th { color: var(--tint-ink); }
-  tr[data-selected] { background: var(--tint-accent-soft); }
-  tr[data-active] { box-shadow: inset 3px 0 var(--tint-accent); }
-  tr[data-row-id]:focus-visible { outline: var(--tint-focus-width) solid var(--tint-focus); outline-offset: -2px; }
   tbody tr:not(.spacer):hover { background: var(--tint-accent-soft); }
+  tbody tr[data-selected], tr[data-selected] > :is(.select-cell, .pinned) { background: var(--tint-selection); }
+  /* Sticky cells paint over a row outline. Draw the ring on the cells themselves. */
+  tr[data-active] > :first-child { box-shadow: inset 3px 0 var(--tint-accent); }
+  tr[data-row-id]:focus-visible { outline: none; }
+  tr[data-row-id]:focus-visible > :is(th, td) {
+    --row-start: 0px;
+    --row-end: 0px;
+    box-shadow: inset 0 var(--tint-focus-width) var(--tint-focus),
+      inset 0 calc(-1 * var(--tint-focus-width)) var(--tint-focus),
+      inset var(--row-start) 0 var(--tint-focus), inset var(--row-end) 0 var(--tint-focus);
+  }
+  tr[data-row-id]:focus-visible > :first-child { --row-start: var(--tint-focus-width); }
+  tr[data-row-id][data-active]:focus-visible > :first-child { --row-start: 4px; }
+  tr[data-row-id]:focus-visible > :last-child { --row-end: calc(-1 * var(--tint-focus-width)); }
   [data-density='compact'] tbody tr[data-row-id] { height: var(--tint-row-compact); }
   [data-density='comfortable'] tbody tr[data-row-id] { height: var(--tint-row-normal); }
   [data-density='spacious'] tbody tr[data-row-id] { height: var(--tint-row-comfortable); }
@@ -412,10 +443,18 @@
   .delete-row { color: var(--tint-danger-ink); }
   [data-edit-input] { min-width: 0; border: 1px solid var(--tint-accent); border-radius: var(--tint-radius-sm); background: var(--tint-panel); color: var(--tint-ink); padding: var(--tint-space-1); font: inherit; }
   .detail { background: var(--tint-surface); }
-  .resize-column, .resize-row { position: absolute; z-index: var(--tint-layer-resize); opacity: 0; }
-  .resize-column { top: 0; right: -4px; bottom: 0; width: 8px; cursor: col-resize; }
+  th:has(.resize-column) { --resize-target: var(--tint-space-6); padding-right: var(--resize-target); }
+  .resize-column, .resize-row { position: absolute; z-index: var(--tint-layer-resize); padding: 0; border: 0; background: transparent; touch-action: none; }
+  .resize-column { top: 0; right: 0; bottom: 0; width: var(--resize-target); cursor: col-resize; }
+  .resize-column::after { content: ''; position: absolute; top: 20%; bottom: 20%; right: 0; border-right: 2px solid var(--tint-border); }
+  .resize-column:focus-visible { outline-offset: -2px; }
   .resize-row { right: 0; bottom: -4px; left: 0; height: 8px; cursor: row-resize; }
-  .resize-column:hover, .resize-column:focus-visible, .resize-row:hover, .resize-row:focus-visible { opacity: 1; background: var(--tint-accent-soft); }
+  .resize-column:hover, .resize-column:focus-visible, .resize-row:hover, .resize-row:focus-visible { background: var(--tint-accent-soft); }
+  .resize-column:is(:hover, :focus-visible)::after { border-color: var(--tint-accent); }
+  @media (pointer: coarse) {
+    th:has(.resize-column) { --resize-target: var(--tint-control-lg); height: var(--resize-target); }
+    .sort, .check-hit { min-width: var(--tint-control-lg); min-height: var(--tint-control-lg); }
+  }
   .spacer td { border: 0; padding: 0; }
   .empty { padding: var(--tint-space-6) var(--tint-space-3); color: var(--tint-muted); text-align: center; }
   .create-row, .query-selection { display: flex; justify-content: flex-end; gap: var(--tint-space-2); border-bottom: 1px solid var(--tint-border); padding: var(--tint-space-2) var(--tint-space-3); font-size: var(--tint-font-size-xs); }
