@@ -54,6 +54,14 @@ test.describe('touch collection', () => {
     const kind = table.getByText('Illustrated reference book', { exact: true })
     await expect(kind).toBeVisible()
     expect(await kind.evaluate((el) => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight)).toBe(true)
+    // A reference may wrap at word boundaries without splitting ordinary words.
+    expect(await kind.evaluate((el) => {
+      const text = el.firstChild!
+      const range = document.createRange()
+      range.setStart(text, 0)
+      range.setEnd(text, 'Illustrated'.length)
+      return range.getClientRects().length
+    })).toBe(1)
     await table.getByRole('button', { name: 'Open Northern Lights' }).tap()
     await table.locator('tbody tr[data-row-id]').first().focus()
     await page.keyboard.press('End')

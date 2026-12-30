@@ -213,7 +213,7 @@
   .inspector { min-width: 0; border-left: 1px solid var(--tint-border); }
   .selection { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tint-space-2); padding: var(--tint-space-2); border: 1px solid var(--tint-border); border-radius: var(--tint-radius-md); background: var(--tint-selection); font-size: var(--tint-font-size-sm); }
   .leading-action { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; min-width: var(--tint-control-sm); min-height: var(--tint-control-sm); color: var(--tint-accent); font-size: var(--tint-font-size-xs); border: 0; border-radius: var(--tint-radius-sm); background: none; padding: 0; cursor: pointer; }
-  .open-title { border: 0; background: none; color: inherit; font: inherit; padding: 0; min-width: min(10rem, 40cqi); min-height: var(--tint-space-6); overflow-wrap: anywhere; white-space: normal; text-align: start; cursor: pointer; }
+  .open-title { border: 0; background: none; color: inherit; font: inherit; padding: 0; min-width: min(10rem, 36cqi); min-height: var(--tint-space-6); overflow-wrap: anywhere; white-space: normal; text-align: start; cursor: pointer; }
   :global(tr[aria-current='true']) .open-title { color: var(--tint-accent); font-weight: 700; }
   .open-title:hover, .open-title:focus-visible { color: var(--tint-accent); text-decoration: underline; }
   .leading-action:hover { box-shadow: 0 0 0 1px var(--tint-accent); }
