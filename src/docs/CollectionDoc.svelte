@@ -20,7 +20,7 @@
   const kind = (label: string) => [{ entity_type: 'Kind', id: `kind:${label.toLowerCase()}`, label }]
   const rows: CollectionRow[] = [
     { entity: { entity_type: 'Item', id: 'a' }, values: { 'item.title': 'Northern Lights', 'item.kind': kind('Album'), 'item.year': 2019, 'item.state': 'ready', 'item.cover': null } },
-    { entity: { entity_type: 'Item', id: 'b' }, values: { 'item.title': 'Harbor Atlas', 'item.kind': kind('Book'), 'item.year': 2004, 'item.state': 'pending', 'item.cover': null } },
+    { entity: { entity_type: 'Item', id: 'b' }, values: { 'item.title': 'Harbor Atlas', 'item.kind': kind('Illustrated reference book'), 'item.year': 2004, 'item.state': 'pending', 'item.cover': null } },
     { entity: { entity_type: 'Item', id: 'c' }, values: { 'item.title': 'Signal Path', 'item.kind': kind('Game'), 'item.year': null, 'item.state': 'ready', 'item.cover': null } },
   ]
   const initialRenderers: CollectionRenderer[] = [

@@ -48,7 +48,7 @@
   .text { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .num { font-variant-numeric: tabular-nums; }
   .chips { display: inline-flex; flex-wrap: wrap; min-width: 0; align-items: center; gap: var(--tint-space-1); }
-  .chip { overflow: hidden; max-width: 12rem; border-radius: var(--tint-radius-sm); background: var(--tint-surface); padding: 0 var(--tint-space-1); text-overflow: ellipsis; white-space: nowrap; }
+  .chip { min-width: 0; max-width: min(12rem, 40cqi); border-radius: var(--tint-radius-sm); background: var(--tint-surface); padding: 0 var(--tint-space-1); overflow-wrap: anywhere; white-space: normal; }
   .more { color: var(--tint-muted); font-size: var(--tint-font-size-xs); }
   .badge { display: inline-block; border: 1px solid var(--tint-border); border-radius: var(--tint-radius-sm); padding: 0 var(--tint-space-2); color: var(--tint-ink); font-size: var(--tint-font-size-xs); white-space: nowrap; }
   .flag { color: var(--tint-muted); }
